@@ -4,7 +4,30 @@ namespace App\Model;
 
 final class Catalog
 {
+    private static ?\PDO $db = null;
+
+    public static function useDatabase(\PDO $db): void
+    {
+        if ((int)$db->query('SELECT COUNT(*) FROM games')->fetchColumn() === 0) {
+            $insert = $db->prepare(($db->getAttribute(\PDO::ATTR_DRIVER_NAME) === 'sqlite' ? 'INSERT OR IGNORE' : 'INSERT IGNORE').' INTO games (id,data) VALUES (?,?)');
+            foreach (self::samples() as $id=>$game) $insert->execute([$id,json_encode($game,JSON_THROW_ON_ERROR)]);
+        }
+        self::$db = $db;
+    }
+
     public static function games(): array
+    {
+        if (!self::$db) return self::samples();
+        $games = [];
+        foreach (self::$db->query('SELECT id,data FROM games WHERE deleted=0 ORDER BY id') as $row) {
+            $game = json_decode($row['data'],true,512,JSON_THROW_ON_ERROR);
+            $game['id'] = (int)$row['id'];
+            $games[$game['id']] = $game;
+        }
+        return $games;
+    }
+
+    private static function samples(): array
     {
         return [
             1 => ['id'=>1,'name'=>'Catan','price'=>5999,'genre'=>'strategy','players'=>'3–4','age'=>10,'duration'=>'60–120','stock'=>12,'color'=>'ochre','symbol'=>'⬡','publisher'=>'CATAN Studio','languages'=>'EN / FR','locations'=>[1,2],'description_en'=>'Trade, build, and settle an island where every roll changes the story.','description_fr'=>'Échangez, construisez et colonisez une île où chaque lancer change l’histoire.','contents_en'=>'Hexagonal tiles, wooden settlements, resource cards and dice.','contents_fr'=>'Tuiles hexagonales, colonies en bois, cartes de ressources et dés.'],

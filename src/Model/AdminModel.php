@@ -1,0 +1,133 @@
+<?php
+declare(strict_types=1);
+namespace App\Model;
+
+use PDO;
+
+final class AdminModel
+{
+    public function __construct(private PDO $db) {}
+
+    public function reservation(int $id): ?array
+    {
+        $q = $this->db->prepare('SELECT * FROM reservations WHERE id=?');
+        $q->execute([$id]);
+        return $q->fetch() ?: null;
+    }
+
+    public function saveGame(?int $id, array $data): void
+    {
+        $game = [];
+        foreach (['name','players','duration','publisher','languages','description_en','description_fr','contents_en','contents_fr'] as $key) {
+            $game[$key] = trim($data[$key] ?? '');
+            if ($game[$key] === '' || mb_strlen($game[$key]) > (str_starts_with($key,'description') || str_starts_with($key,'contents') ? 4000 : 150)) throw new \InvalidArgumentException('admin_invalid');
+        }
+        foreach (['price'=>10000000,'stock'=>100000,'age'=>100] as $key=>$max) {
+            $value = filter_var($data[$key] ?? '',FILTER_VALIDATE_INT,['options'=>['min_range'=>0,'max_range'=>$max]]);
+            if ($value === false) throw new \InvalidArgumentException('admin_invalid');
+            $game[$key] = $value;
+        }
+        if (!in_array($data['genre'] ?? '',['strategy','family','party'],true)) throw new \InvalidArgumentException('admin_invalid');
+        $game['genre'] = $data['genre'];
+        $game['locations'] = [];
+        foreach (Catalog::locations() as $location) if (($data['location_'.$location['id']] ?? '') === 'yes') $game['locations'][] = $location['id'];
+        $game['color'] = 'sage'; $game['symbol'] = '✦';
+        if ($id) {
+            $old = Catalog::games()[$id] ?? null;
+            if (!$old) throw new \InvalidArgumentException('not_found');
+            $game['color'] = $old['color']; $game['symbol'] = $old['symbol'];
+            $this->db->prepare('UPDATE games SET data=? WHERE id=? AND deleted=0')->execute([json_encode($game,JSON_THROW_ON_ERROR),$id]);
+        } else $this->db->prepare('INSERT INTO games (data) VALUES (?)')->execute([json_encode($game,JSON_THROW_ON_ERROR)]);
+    }
+
+    public function delete(string $kind, int $id): void
+    {
+        $this->db->beginTransaction();
+        try {
+            if ($kind === 'games') {
+                $this->db->prepare('UPDATE games SET deleted=1 WHERE id=?')->execute([$id]);
+                $this->db->prepare('DELETE FROM cart_items WHERE game_id=?')->execute([$id]);
+                $this->db->prepare('DELETE FROM favorites WHERE game_id=?')->execute([$id]);
+            } else {
+                $this->db->prepare('DELETE FROM reservation_slots WHERE reservation_id=?')->execute([$id]);
+                $this->db->prepare('DELETE FROM reservations WHERE id=?')->execute([$id]);
+            }
+            $this->db->commit();
+        } catch (\Throwable $e) { $this->db->rollBack(); throw $e; }
+    }
+
+    public function saveReservation(?int $id, array $data): void
+    {
+        $model = new ReservationModel($this->db);
+        $model->validate($data);
+        if (!in_array($data['status'] ?? '',['Confirmed','Cancelled'],true)) throw new \InvalidArgumentException('admin_invalid');
+        // An explicit account selection controls ownership; contact email never grants access.
+        $userId = filter_var($data['user_id'] ?? '',FILTER_VALIDATE_INT,['options'=>['min_range'=>1]]);
+        $user = $userId ? (new UserModel($this->db))->find($userId) : null;
+        if (!$user) throw new \InvalidArgumentException('admin_invalid');
+        $this->db->beginTransaction();
+        try {
+            if ($id && !$this->reservation($id)) throw new \InvalidArgumentException('not_found');
+            if ($id) $this->db->prepare('DELETE FROM reservation_slots WHERE reservation_id=?')->execute([$id]);
+            $tables = $model->available((int)$data['location_id'],$data['seating'],$data['date'],$data['time']);
+            if (!$tables && $data['status'] === 'Confirmed') throw new \InvalidArgumentException('fully_booked');
+            $table = $tables[0] ?? 1;
+            $values = [$user['owner_token'],$data['location_id'],$table,$data['seating'],$data['date'],$data['time'],$data['guests'],trim($data['name']),trim($data['email']),trim($data['requests'] ?? ''),$data['status']];
+            if ($id) {
+                $values[] = $id;
+                $this->db->prepare('UPDATE reservations SET owner_token=?,location_id=?,table_number=?,seating=?,booking_date=?,booking_time=?,guests=?,name=?,email=?,requests=?,status=? WHERE id=?')->execute($values);
+            } else {
+                $values[] = 'TQ-'.strtoupper(bin2hex(random_bytes(5)));
+                $this->db->prepare('INSERT INTO reservations (owner_token,location_id,table_number,seating,booking_date,booking_time,guests,name,email,requests,status,confirmation) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)')->execute($values);
+                $id = (int)$this->db->lastInsertId();
+            }
+            if ($data['status'] === 'Confirmed') $this->db->prepare('INSERT INTO reservation_slots (location_id,table_number,seating,booking_date,booking_time,reservation_id) VALUES (?,?,?,?,?,?)')->execute([$data['location_id'],$table,$data['seating'],$data['date'],$data['time'],$id]);
+            $this->db->commit();
+        } catch (\Throwable $e) {
+            $this->db->rollBack();
+            if ($e instanceof \PDOException && in_array((string)$e->getCode(),['23000','23505'],true)) throw new \InvalidArgumentException('fully_booked');
+            throw $e;
+        }
+    }
+
+    public function ownerId(string $owner): string
+    {
+        $q = $this->db->prepare('SELECT id FROM users WHERE owner_token=?'); $q->execute([$owner]);
+        return (string)($q->fetchColumn() ?: '');
+    }
+
+    public function overview(): array
+    {
+        $today = $this->db->prepare("SELECT COUNT(*) FROM reservations WHERE booking_date=? AND status='Confirmed'");
+        $today->execute([date('Y-m-d')]);
+        $upcoming = $this->db->prepare("SELECT COUNT(*) FROM reservations WHERE status='Confirmed' AND (booking_date>? OR (booking_date=? AND booking_time>=?))");
+        $upcoming->execute([date('Y-m-d'),date('Y-m-d'),date('H:i')]);
+        return ['today'=>(int)$today->fetchColumn(),'upcoming'=>(int)$upcoming->fetchColumn(),'customers'=>(int)$this->db->query('SELECT COUNT(*) FROM users')->fetchColumn()];
+    }
+
+    public function reservations(array $filters, int $page): array
+    {
+        $where = []; $values = [];
+        foreach (['date'=>'booking_date','location'=>'location_id','status'=>'status'] as $key=>$column) {
+            if (($filters[$key] ?? '') !== '') { $where[] = "$column=?"; $values[] = $filters[$key]; }
+        }
+        $query = $this->db->prepare('SELECT id,confirmation,location_id,table_number,seating,booking_date,booking_time,guests,name,email,requests,status FROM reservations'.($where ? ' WHERE '.implode(' AND ',$where) : '').' ORDER BY booking_date DESC, booking_time DESC, id DESC LIMIT 26 OFFSET '.(($page-1)*25));
+        $query->execute($values);
+        return $query->fetchAll();
+    }
+
+    public function customers(int $page): array
+    {
+        return $this->db->query('SELECT u.id,u.name,u.email,u.created_at,s.verified_at,a.user_id AS admin_id FROM users u LEFT JOIN account_security s ON s.user_id=u.id LEFT JOIN admin_users a ON a.user_id=u.id ORDER BY u.id DESC LIMIT 26 OFFSET '.(($page-1)*25))->fetchAll();
+    }
+
+    public function cancel(int $id): bool
+    {
+        $query = $this->db->prepare('SELECT owner_token FROM reservations WHERE id=?');
+        $query->execute([$id]);
+        $owner = $query->fetchColumn();
+        if ($owner === false) return false;
+        (new ReservationModel($this->db))->cancel($id,$owner);
+        return true;
+    }
+}

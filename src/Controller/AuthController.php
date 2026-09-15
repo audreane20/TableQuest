@@ -61,7 +61,7 @@ final class AuthController
             if ($mode === 'register' && $this->email) $_SESSION['flash'] = ['key'=>$this->email->sendVerification($user) ? 'email_registered' : 'email_registered_pending'];
             $destination = $_SESSION['after_login'] ?? '/account';
             unset($_SESSION['after_login']);
-            if (!in_array($destination,['/account','/cart','/wishlist','/book','/reservations'],true) && !preg_match('~^/games/[0-9]+$~',$destination)) $destination = '/account';
+            if (!in_array($destination,['/admin','/account','/cart','/wishlist','/book','/reservations'],true) && !preg_match('~^/games/[0-9]+$~',$destination)) $destination = '/account';
             return $this->redirect($response,$destination);
         } catch (\InvalidArgumentException $e) {
             $status = $e->getMessage() === 'auth_throttled' ? 429 : 422;

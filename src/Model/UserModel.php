@@ -16,7 +16,13 @@ final class UserModel
     {
         $query = $this->db->prepare('SELECT u.id, u.name, u.email, u.owner_token, u.created_at, s.verified_at, COALESCE(s.session_version,0) AS session_version FROM users u LEFT JOIN account_security s ON s.user_id=u.id WHERE u.id=?');
         $query->execute([$id]);
-        return $query->fetch() ?: null;
+        $user = $query->fetch() ?: null;
+        if ($user) {
+            $admin = $this->db->prepare('SELECT user_id FROM admin_users WHERE user_id=?');
+            $admin->execute([$id]);
+            $user['is_admin'] = (bool)$admin->fetchColumn();
+        }
+        return $user;
     }
 
     public function register(string $name, string $email, string $password, string $confirmation): array

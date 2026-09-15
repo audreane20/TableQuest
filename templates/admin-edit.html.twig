@@ -1,0 +1,33 @@
+{% extends 'base.html.twig' %}
+{% block title %}{{ t('admin') }} · {{ t('admin_' ~ kind) }}{% endblock %}
+{% block content %}
+<section class="container admin-area">
+<a href="{{ url('/admin') }}?tab={{ kind }}">← {{ t('admin_dashboard') }}</a>
+<h1>{{ t(record_id == 'new' ? 'admin_create' : 'admin_edit') }} · {{ t('admin_' ~ kind) }}</h1>
+{% if admin_error %}<p class="flash" role="alert">{{ t(admin_error) }}</p>{% endif %}
+<form method="post" class="admin-form" action="{{ url('/admin/' ~ kind ~ '/' ~ record_id) }}">
+<input type="hidden" name="csrf" value="{{ csrf }}">
+{% if kind == 'games' %}
+{% for key in ['name','players','duration','publisher','languages'] %}<label>{{ t('admin_' ~ key) }}<input name="{{ key }}" value="{{ record[key] }}" maxlength="150" required></label>{% endfor %}
+{% for key in ['price','stock','age'] %}<label>{{ t('admin_' ~ key) }}<input type="number" name="{{ key }}" min="0" max="{{ key == 'price' ? 10000000 : (key == 'stock' ? 100000 : 100) }}" step="1" value="{{ record[key]|default(0) }}" required></label>{% endfor %}
+<label>{{ t('admin_genre') }}<select name="genre">{% for genre in ['strategy','family','party'] %}<option value="{{ genre }}" {{ record.genre == genre ? 'selected' }}>{{ t(genre) }}</option>{% endfor %}</select></label>
+<fieldset><legend>{{ t('admin_location') }}</legend>{% for l in locations %}<label><input type="checkbox" name="location_{{ l.id }}" value="yes" {{ l.id in record.locations|default([]) ? 'checked' }}> {{ l.name }}</label>{% endfor %}</fieldset>
+{% for key in ['description_en','description_fr','contents_en','contents_fr'] %}<label>{{ t('admin_' ~ key) }}<textarea name="{{ key }}" rows="4" maxlength="4000" required>{{ record[key] }}</textarea></label>{% endfor %}
+{% else %}
+<p class="admin-wide">{{ t('admin_owner_help') }} <a href="{{ url('/admin') }}?tab=customers">{{ t('admin_customers') }} ↗</a></p>
+<label>{{ t('admin_user_id') }}<input name="user_id" type="number" min="1" value="{{ record.user_id }}" required></label>
+<label>{{ t('admin_name') }}<input name="name" maxlength="100" value="{{ record.name }}" required></label>
+<label>{{ t('admin_email') }}<input name="email" type="email" maxlength="254" value="{{ record.email }}" required></label>
+<label>{{ t('admin_date') }}<input name="date" type="date" value="{{ record.date }}" required></label>
+<label>{{ t('admin_time') }}<select name="time">{% for time in ['12:00','14:00','16:00','18:00','20:00'] %}<option {{ record.time == time ? 'selected' }}>{{ time }}</option>{% endfor %}</select></label>
+<label>{{ t('admin_location') }}<select name="location_id">{% for l in locations %}<option value="{{ l.id }}" {{ record.location_id == l.id ? 'selected' }}>{{ l.name }}</option>{% endfor %}</select></label>
+<label>{{ t('admin_seating') }}<select name="seating">{% for s in ['indoor','outdoor'] %}<option value="{{ s }}" {{ record.seating == s ? 'selected' }}>{{ t('admin_' ~ s) }}</option>{% endfor %}</select></label>
+<label>{{ t('admin_guests') }}<input name="guests" type="number" min="1" max="6" value="{{ record.guests|default(2) }}" required></label>
+<label>{{ t('admin_status') }}<select name="status">{% for s in ['Confirmed','Cancelled'] %}<option value="{{ s }}" {{ record.status == s ? 'selected' }}>{{ t('admin_' ~ s) }}</option>{% endfor %}</select></label>
+<label>{{ t('admin_requests') }}<textarea name="requests" maxlength="2000" rows="4">{{ record.requests }}</textarea></label>
+{% endif %}
+<div class="admin-wide"><button class="button" name="action" value="save">{{ t('admin_save') }}</button></div>
+</form>
+{% if record_id != 'new' %}<details class="admin-delete"><summary>{{ t('admin_delete') }}</summary><p>{{ t('admin_delete_help') }}</p><form method="post" action="{{ url('/admin/' ~ kind ~ '/' ~ record_id) }}"><input type="hidden" name="csrf" value="{{ csrf }}"><label><input type="checkbox" name="confirm" value="yes" required> {{ t('admin_confirm') }}</label><button class="button" name="action" value="delete">{{ t('admin_delete') }}</button></form></details>{% endif %}
+</section>
+{% endblock %}

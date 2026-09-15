@@ -77,4 +77,5 @@ $escaped = (string)$controller->shop($request->withQueryParams(['q'=>'<script>al
 check(!str_contains($escaped,'<script>alert(1)</script>'),'Script not escaped');
 check($controller->availability($request->withQueryParams(['location'=>'3','seating'=>'outdoor','date'=>$data['date'],'time'=>'18:00']),new Response())->getStatusCode() === 422,'Invalid availability');
 require __DIR__.'/auth.php';
+require __DIR__.'/admin.php';
 echo "Passed $checks checks: bookings, accounts, passwords, throttling, session rotation, ownership, cancellation, CSRF, stock, cart, wishlist, templates, filters, escaping and translations.\n";

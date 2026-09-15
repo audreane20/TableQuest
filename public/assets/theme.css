@@ -1,0 +1,20 @@
+/* Theme reference: Images/Logo.png, supplied by the team and used without alteration. */
+:root{--cream:#fcfaf3;--paper:#fffef9;--ink:#103e34;--muted:#5e7168;--green:#103e34;--line:#e0ddcf;--orange:#ce9124;--gold:#cf9225;--gold-light:#f2c86c}
+.header{padding-block:10px;background:var(--paper);border-bottom-color:#dfc996}
+.brand{line-height:1;display:inline-flex}.brand img{width:160px;height:120px;object-fit:contain;margin:0;mix-blend-mode:multiply}
+.header .brand{flex-shrink:0}.footer-grid .brand img{width:180px;height:135px}
+.announcement{color:#f9e5ab}.announcement span{color:var(--gold-light)}
+.hero h1{font-weight:700}.hero h1 em{color:#b77c18}.page-title{font-weight:700}h2{font-weight:600}
+.eyebrow{color:#75602e}.tiny-dice{color:#b77c18}.hero-art>img{border:2px solid #d1a64b;box-shadow:10px 13px 0 #ead9ac50}
+.button:not(.outline){background:var(--gold);border-color:var(--gold);color:#143b30}.button:not(.outline):hover{background:#e6b350;border-color:#e6b350;color:#103e34}
+.button.outline:hover{background:#f6edda}.round-stamp{background:#f3ca70;outline-color:#f3ca70;border-color:#8f611c}
+.art-label>span{color:#b87d20}.experience-strip{background:#f1eddf;border-color:#e3d6b8}.step-number{color:#a77b2d}
+.underlined:hover,.text-button:hover{color:#9d6b18}.visit-banner{background:#edf0e5;border:1px solid #dbcaa0}.visit-art{background:#123f35;color:#fbf0d1}.visit-art em{color:#eac16b}.visit-art i{color:#3c604c}.visit-art>span{font-family:var(--serif);font-size:50px;letter-spacing:-2px}.visit-art em{font-size:.87em}
+.closing>span{color:#b6801e}.booking-illustration{background:#123f35;color:#eac16b;border:1px solid #c99333}.booking-illustration span{font-family:var(--serif)}
+.game-art.ochre{background:#f0e4c5}.game-box.ochre{background:#9e731d}.game-box.sage{background:#214f40}.game-tag{color:#103e34}.chips>*{background:#f3ebd5}.stock:before{background:#1e624c}
+footer{background:#f3f0e5;border-top:2px solid #d5af57}.footer-grid h3{color:#775923}.footer-bottom{border-color:#ded0ae}
+.location-art.sage{background:#b9c9af}.location-art.ochre{background:#e4c270}.location-art.coral{background:#ccbb8f}.filters{background:#f1eedf}.status{background:#e4eddc}.flash{background:#eef0db;border-color:#d4c78e}
+@media(max-width:1100px){.header{gap:12px}.header .brand img{width:140px;height:105px}.nav{padding-bottom:8px}}
+@media(max-width:760px){.header{padding:8px 18px 14px}.header .brand img{width:130px;height:98px}.header-actions{gap:23px}.nav{padding-bottom:0}.hero h1{font-size:50px}.visit-art>span{font-size:44px}.footer-grid .brand img{width:180px;height:135px}}
+@media(max-width:380px){.hero h1{font-size:42px}.header .brand img{width:118px;height:88px}.header-actions{gap:19px}}
+@media(max-width:760px){html[lang="fr"] .hero h1{font-size:43px;letter-spacing:-1.8px}}

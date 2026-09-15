@@ -2,6 +2,9 @@
 declare(strict_types=1);
 
 use App\Controller\PageController;
+use App\Controller\AuthController;
+use App\Model\UserModel;
+use App\Model\ProfileModel;
 use App\Model\Database;
 use App\Model\ReservationModel;
 use Slim\Factory\AppFactory;
@@ -37,7 +40,29 @@ $twig->addGlobal('current_path',$relativePath ?: '/');
 $languageQuery = $_GET;
 $languageQuery['lang'] = $lang === 'en' ? 'fr' : 'en';
 $twig->addGlobal('language_url',$base.($relativePath ?: '/').'?'.http_build_query($languageQuery));
-$controller = new PageController($view,new ReservationModel(Database::connect($config)),$base);
+$database = Database::connect($config);
+$users = new UserModel($database);
+$profile = new ProfileModel($database);
+$currentUser = isset($_SESSION['user_id']) ? $users->find((int)$_SESSION['user_id']) : null;
+if (isset($_SESSION['user_id']) && !$currentUser) {
+    $savedLanguage = $_SESSION['lang'] ?? 'en';
+    $_SESSION = ['lang'=>$savedLanguage,'owner'=>bin2hex(random_bytes(32)),'csrf'=>bin2hex(random_bytes(32))];
+    session_regenerate_id(true);
+    $twig->addGlobal('csrf',$_SESSION['csrf']);
+}
+if ($currentUser) {
+    $_SESSION['owner'] = $currentUser['owner_token'];
+    if (isset($_SESSION['cart']) || isset($_SESSION['wishlist'])) {
+        $profile->importLegacy((int)$currentUser['id'],$_SESSION['cart'] ?? [],$_SESSION['wishlist'] ?? []);
+        unset($_SESSION['cart'],$_SESSION['wishlist']);
+    }
+}
+$twig->addGlobal('current_user',$currentUser);
+$controller = new PageController($view,new ReservationModel($database),$base,$profile);
+$auth = new AuthController($controller,$users,$base,$profile);
+$app->get('/{mode:login|register}',[$auth,'form']);
+$app->post('/{mode:login|register|logout}',[$auth,'submit']);
+$app->get('/account',[$auth,'account']);
 $app->get('/',[$controller,'home']);
 $app->get('/shop',[$controller,'shop']);
 $app->get('/games/{id:[0-9]+}',[$controller,'game']);

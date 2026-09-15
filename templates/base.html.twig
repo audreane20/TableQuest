@@ -7,6 +7,7 @@
   <link rel="icon" href="{{ url('/assets/tablequest-logo.png') }}" type="image/png">
   <link rel="stylesheet" href="{{ url('/assets/styles.css') }}">
   <link rel="stylesheet" href="{{ url('/assets/theme.css') }}">
+  <link rel="stylesheet" href="{{ url('/assets/auth.css') }}">
   <script src="{{ url('/assets/app.js') }}" defer></script>
 </head>
 <body>
@@ -20,6 +21,7 @@
       <a class="{{ current_path == '/menus' ? 'active' }}" href="{{ url('/menus') }}">{{ t('menus') }}</a>
     </nav>
     <div class="header-actions">
+      <a class="account-link" href="{{ url(current_user ? '/account' : '/login') }}">{{ t(current_user ? 'account' : 'login') }}</a>
       <a class="language" href="{{ language_url }}" lang="{{ lang == 'en' ? 'fr' : 'en' }}">{{ lang == 'en' ? 'FR' : 'EN' }}</a>
       <a class="icon-link" href="{{ url('/wishlist') }}" aria-label="{{ t('wishlist') }}">♡<span class="count">{{ wishlist|length }}</span></a>
       <a class="icon-link bag" href="{{ url('/cart') }}" aria-label="{{ t('cart') }}">▢<span class="count">{{ cart_count }}</span></a>

@@ -26,7 +26,7 @@ For Apache, set the document root to `TableQuest/public`, enable `mod_rewrite` a
 
 ### Optional MySQL
 
-1. Import `db/schema.mysql.sql`; it creates a separate `tablequest` database.
+1. In phpMyAdmin, import `db/tablequest-phpmyadmin.sql`. This complete MySQL file creates and selects the `tablequest` database, then creates reservation and account tables without deleting existing data. Do not import `db/schema.sql` or `db/auth.sql`: those are SQLite files. The separate `schema.mysql.sql` and `auth.mysql.sql` files remain available for individual migrations.
 2. Copy `config.example.php` to `config.local.php`.
 3. Set `dsn` to `mysql:host=127.0.0.1;dbname=tablequest;charset=utf8mb4` and enter your database credentials.
 4. Enable `pdo_mysql` in the serving PHP runtime.
@@ -36,10 +36,11 @@ SQLite is the tested default. The MySQL schema is provided but has not been test
 ## Working features
 
 - EN/FR interface, responsive pages and persistent language selection.
+- Account registration, login, logout and a protected account page, with hashed passwords and login attempt limits.
 - Six sample games, details, CAD prices in integer cents, stock and per-location libraries.
 - Search by title; filter by genre, location and stock; sort by name or price.
-- Session cart with quantity updates, removal, subtotal and stock validation.
-- Session wishlist.
+- Account-saved cart with quantity updates, removal, subtotal and stock validation.
+- Account-saved wishlist.
 - Three fictional locations and bilingual sample menus.
 - Database-backed reservations, availability, confirmation number, history and cancellation.
 - Transactional slot allocation, unique slot keys, owner-scoped cancellation, CSRF validation and escaped templates.
@@ -48,9 +49,23 @@ Prototype booking rules: five indoor tables per location; two patio tables where
 
 ## Not connected yet
 
-This starter does not accept real purchases or restaurant reservations. Games, locations and menus are sample data in code. Cart/wishlist belong to the session and do not reserve inventory. Reservations persist in the database but require the creating browser session to access them. Use fictional contact details for testing.
+This starter does not accept real purchases or restaurant reservations. Games, locations and menus are sample data in code. Cart/wishlist are saved to the account and do not reserve inventory. Login is required for reservations, cart and favorites, including direct POST requests. Existing guest reservations from earlier versions can still be attached on login. Use fictional contact details for sample bookings.
 
-Accounts, reservation editing, admin management, live weather, email, checkout, taxes/shipping and real inventory are future work. Contact/policy pages explicitly explain their unfinished status. See `docs/ROADMAP.md`.
+Password reset/email verification, profile editing, admin management, reservation editing, live weather, email, checkout, taxes/shipping and real inventory are future work. Contact/policy pages explicitly explain their unfinished status. See `docs/ROADMAP.md`.
+
+## Accounts
+
+### Saved carts and favorites update
+
+SQLite adds `cart_items` and `favorites` automatically. For an existing MySQL database, import `db/profile.mysql.sql` in phpMyAdmin, or reimport the updated `db/tablequest-phpmyadmin.sql` containing all tables. Both use `CREATE TABLE IF NOT EXISTS` and preserve existing rows. MySQL is not the active configuration unless you have set `config.local.php`.
+
+Guests can browse games and menus. Cart/favorite buttons redirect guests to login; after login they return to the selected game to choose the action. Booking redirects back to the reservation form. No mutation is replayed automatically after login. Server-side checks protect cart, wishlist, booking and cancellation actions as well as private pages. User IDs always come from the verified session, never form fields.
+
+Open `/login` or click **Log in** in the header, then choose **Create account**. Registration signs you in automatically. Passwords must be 12–72 bytes, are hashed with PHP's `PASSWORD_DEFAULT`, and are never echoed into forms or stored in session data. Login rotates the session ID and CSRF token. Logout clears the browser session while preserving the language preference; saved cart items, favorites and reservations remain in the database.
+
+SQLite adds the account tables automatically without changing existing bookings. User IDs resolve through the database on every request; a private account ownership token connects the existing reservation schema to accounts. Only bookings owned by the current guest session are attached at login, never bookings matched by an unverified email address. Logged-in reservations are accessible across browser sessions. Cart/wishlist persist across logins. The account page displays saved games, cart quantities and upcoming reservations. Existing session items are imported once on sign-in or the next authenticated request.
+
+Registration and login share database-backed limits of 10 attempts per normalized email and 30 per IP in a rolling 15-minute window. Attempts include successes; requests beyond either threshold return HTTP 429. The app uses the direct client IP, not untrusted forwarding headers. Configure a trusted-proxy strategy if deploying behind a proxy. Password-reset emails and email verification are not connected yet.
 
 ## Structure
 

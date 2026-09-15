@@ -1,0 +1,73 @@
+<?php
+declare(strict_types=1);
+namespace App\Controller;
+
+use App\Model\UserModel;
+use App\Model\ProfileModel;
+use Psr\Http\Message\ResponseInterface as Response;
+use Psr\Http\Message\ServerRequestInterface as Request;
+
+final class AuthController
+{
+    public function __construct(private PageController $pages, private UserModel $users, private string $base, private ProfileModel $profile) {}
+
+    private function redirect(Response $response, string $path): Response
+    {
+        return $response->withHeader('Location',$this->base.$path)->withStatus(303);
+    }
+
+    public function form(Request $request, Response $response, array $args): Response
+    {
+        if (isset($_SESSION['user_id'])) return $this->redirect($response,'/account');
+        return $this->pages->render($response,'auth',['mode'=>$args['mode'],'old'=>[]]);
+    }
+
+    public function account(Request $request, Response $response): Response
+    {
+        if (!isset($_SESSION['user_id'])) return $this->redirect($response,'/login');
+        return $this->pages->account($response);
+    }
+
+    public function submit(Request $request, Response $response, array $args): Response
+    {
+        $data = (array)$request->getParsedBody();
+        foreach ($data as $value) if (!is_string($value)) return $this->pages->render($response->withStatus(400),'error',['message'=>'security_error']);
+        if (!hash_equals($_SESSION['csrf'], $data['csrf'] ?? '')) return $this->pages->render($response->withStatus(403),'error',['message'=>'security_error']);
+        $mode = $args['mode'];
+        if ($mode === 'logout') {
+            $language = $_SESSION['lang'] ?? 'en';
+            $_SESSION = ['lang'=>$language,'csrf'=>bin2hex(random_bytes(32)),'owner'=>bin2hex(random_bytes(32)),'flash'=>['key'=>'auth_logged_out']];
+            session_regenerate_id(true);
+            return $this->redirect($response,'/login');
+        }
+        if (isset($_SESSION['user_id'])) return $this->redirect($response,'/account');
+        try {
+            $this->users->attempt($data['email'] ?? '',(string)($request->getServerParams()['REMOTE_ADDR'] ?? 'unknown'));
+            if ($mode === 'register') {
+                $user = $this->users->register($data['name'] ?? '',$data['email'] ?? '',$data['password'] ?? '',$data['password_confirmation'] ?? '');
+            } else {
+                $user = $this->users->authenticate($data['email'] ?? '',$data['password'] ?? '');
+                if (!$user) throw new \InvalidArgumentException('auth_invalid_login');
+            }
+            $this->users->claimReservations($_SESSION['owner'],$user['owner_token']);
+            $this->profile->importLegacy((int)$user['id'],$_SESSION['cart'] ?? [],$_SESSION['wishlist'] ?? []);
+            session_regenerate_id(true);
+            $_SESSION['user_id'] = $user['id'];
+            $_SESSION['owner'] = $user['owner_token'];
+            $_SESSION['csrf'] = bin2hex(random_bytes(32));
+            unset($_SESSION['old_booking'],$_SESSION['cart'],$_SESSION['wishlist']);
+            $_SESSION['flash'] = ['key'=>$mode === 'register' ? 'auth_registered' : 'auth_welcome'];
+            $destination = $_SESSION['after_login'] ?? '/account';
+            unset($_SESSION['after_login']);
+            if (!in_array($destination,['/account','/cart','/wishlist','/book','/reservations'],true) && !preg_match('~^/games/[0-9]+$~',$destination)) $destination = '/account';
+            return $this->redirect($response,$destination);
+        } catch (\InvalidArgumentException $e) {
+            $status = $e->getMessage() === 'auth_throttled' ? 429 : 422;
+            if ($status === 429) $response = $response->withHeader('Retry-After','900');
+            return $this->pages->render($response->withStatus($status),'auth',[
+                'mode'=>$mode,'auth_error'=>$e->getMessage(),
+                'old'=>['name'=>mb_substr($data['name'] ?? '',0,100),'email'=>substr($data['email'] ?? '',0,254)],
+            ]);
+        }
+    }
+}

@@ -4,13 +4,22 @@ namespace App\Controller;
 
 use App\Model\Catalog;
 use App\Model\ReservationModel;
+use App\Model\ProfileModel;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
 use Slim\Views\Twig;
 
 final class PageController
 {
-    public function __construct(private Twig $view, private ReservationModel $reservations, private string $base) {}
+    public function __construct(private Twig $view, private ReservationModel $reservations, private string $base, private ProfileModel $profile) {}
+
+    public function requireLogin(Response $response, string $destination): ?Response
+    {
+        if (isset($_SESSION['user_id'])) return null;
+        $_SESSION['after_login'] = $destination;
+        $_SESSION['flash'] = ['key'=>'login_required'];
+        return $response->withHeader('Location',$this->base.'/login')->withStatus(303);
+    }
 
     public function render(Response $response, string $template, array $data = []): Response
     {
@@ -18,11 +27,22 @@ final class PageController
         unset($_SESSION['flash']);
         return $this->view->render($response, $template.'.html.twig', $data + [
             'games'=>Catalog::games(), 'locations'=>Catalog::locations(), 'flash'=>$flash,
-            'cart_count'=>array_sum($_SESSION['cart'] ?? []), 'wishlist'=>$_SESSION['wishlist'] ?? [],
+            'cart_count'=>isset($_SESSION['user_id']) ? array_sum($this->profile->cart((int)$_SESSION['user_id'])) : 0,
+            'wishlist'=>isset($_SESSION['user_id']) ? $this->profile->favorites((int)$_SESSION['user_id']) : [],
         ]);
     }
 
     public function home(Request $request, Response $response): Response { return $this->render($response, 'home'); }
+
+    public function account(Response $response): Response
+    {
+        if ($redirect = $this->requireLogin($response,'/account')) return $redirect;
+        $cart = $this->profile->cart((int)$_SESSION['user_id']);
+        $favorites = $this->profile->favorites((int)$_SESSION['user_id']);
+        $upcoming = array_filter($this->reservations->history($_SESSION['owner']),static fn($r)=> $r['status'] === 'Confirmed' && $r['booking_date'].' '.$r['booking_time'] >= date('Y-m-d H:i'));
+        usort($upcoming,static fn($a,$b)=>strcmp($a['booking_date'].$a['booking_time'],$b['booking_date'].$b['booking_time']));
+        return $this->render($response,'account',['saved_cart'=>$cart,'saved_favorites'=>$favorites,'upcoming'=>$upcoming]);
+    }
 
     public function shop(Request $request, Response $response): Response
     {
@@ -55,13 +75,16 @@ final class PageController
 
     public function wishlist(Request $request, Response $response): Response
     {
-        return $this->render($response,'shop',['is_wishlist'=>true,'games'=>array_intersect_key(Catalog::games(),$_SESSION['wishlist'] ?? []),'filters'=>[]]);
+        if ($redirect = $this->requireLogin($response,'/wishlist')) return $redirect;
+        return $this->render($response,'shop',['is_wishlist'=>true,'games'=>array_intersect_key(Catalog::games(),$this->profile->favorites((int)$_SESSION['user_id'])),'filters'=>[]]);
     }
 
     public function cart(Request $request, Response $response): Response
     {
+        if ($redirect = $this->requireLogin($response,'/cart')) return $redirect;
         $items = []; $total = 0;
-        foreach ($_SESSION['cart'] ?? [] as $id=>$quantity) {
+        foreach ($this->profile->cart((int)$_SESSION['user_id']) as $id=>$quantity) {
+            if (!isset(Catalog::games()[$id])) continue;
             $game = Catalog::games()[$id];
             $items[] = ['game'=>$game,'quantity'=>$quantity,'total'=>$quantity*$game['price']];
             $total += $quantity*$game['price'];
@@ -71,6 +94,7 @@ final class PageController
 
     public function booking(Request $request, Response $response): Response
     {
+        if ($redirect = $this->requireLogin($response,'/book')) return $redirect;
         $old = $_SESSION['old_booking'] ?? [];
         unset($_SESSION['old_booking']);
         return $this->render($response,'booking',['times'=>ReservationModel::TIMES,'today'=>date('Y-m-d'),'max_date'=>date('Y-m-d',strtotime('+90 days')),'old'=>$old]);
@@ -78,6 +102,7 @@ final class PageController
 
     public function history(Request $request, Response $response): Response
     {
+        if ($redirect = $this->requireLogin($response,'/reservations')) return $redirect;
         return $this->render($response,'history',['reservations'=>$this->reservations->history($_SESSION['owner'])]);
     }
 
@@ -103,11 +128,14 @@ final class PageController
         foreach ($data as $value) if (!is_scalar($value)) return $this->render($response->withStatus(400),'error',['message'=>'security_error']);
         if (!hash_equals($_SESSION['csrf'], (string)($data['csrf'] ?? ''))) return $this->render($response->withStatus(403),'error',['message'=>'security_error']);
         $action = $args['action'];
+        $destination = match ($action) { 'cart'=>'/cart', 'wishlist'=>'/wishlist', 'book'=>'/book', 'cancel'=>'/reservations', default=>null };
+        if (in_array($action,['cart','wishlist'],true) && isset(Catalog::games()[(int)($data['id'] ?? 0)])) $destination = '/games/'.(int)$data['id'];
+        if ($destination && ($login = $this->requireLogin($response,$destination))) return $login;
         $redirect = '/shop';
         if ($action === 'wishlist') {
             $id = (int)($data['id'] ?? 0);
             if (isset(Catalog::games()[$id])) {
-                if (isset($_SESSION['wishlist'][$id])) unset($_SESSION['wishlist'][$id]); else $_SESSION['wishlist'][$id] = true;
+                $this->profile->toggleFavorite((int)$_SESSION['user_id'],$id);
                 $_SESSION['flash'] = ['key'=>'saved'];
             }
             $redirect = '/wishlist';
@@ -115,12 +143,12 @@ final class PageController
             $id = (int)($data['id'] ?? 0);
             $game = Catalog::games()[$id] ?? null;
             $quantity = filter_var($data['quantity'] ?? '1',FILTER_VALIDATE_INT);
-            if (($data['mode'] ?? '') === 'add' && $quantity !== false) $quantity += $_SESSION['cart'][$id] ?? 0;
-            if (!$game || $quantity === false || $quantity < 0 || $quantity > $game['stock']) {
-                $_SESSION['flash'] = ['key'=>'invalid_cart'];
-            } else {
-                if ($quantity === 0) unset($_SESSION['cart'][$id]); else $_SESSION['cart'][$id] = $quantity;
+            try {
+                if ($quantity === false) throw new \InvalidArgumentException('invalid_cart');
+                $this->profile->changeCart((int)$_SESSION['user_id'],$id,$quantity,($data['mode'] ?? '') === 'add');
                 $_SESSION['flash'] = ['key'=>'cart_updated'];
+            } catch (\InvalidArgumentException $e) {
+                $_SESSION['flash'] = ['key'=>$e->getMessage()];
             }
             $redirect = '/cart';
         } elseif ($action === 'book') {

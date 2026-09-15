@@ -12,6 +12,8 @@ final class Database
             $pdo->exec('PRAGMA foreign_keys = ON');
             $pdo->exec('PRAGMA busy_timeout = 5000');
             $pdo->exec(file_get_contents(__DIR__.'/../../db/schema.sql'));
+            $pdo->exec(file_get_contents(__DIR__.'/../../db/auth.sql'));
+            $pdo->exec(file_get_contents(__DIR__.'/../../db/profile.sql'));
         }
         return $pdo;
     }

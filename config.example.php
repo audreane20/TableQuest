@@ -1,7 +1,7 @@
 <?php
 return [
     'timezone' => 'America/Toronto',
-    // SQLite works immediately. To use MySQL, import db/schema.mysql.sql first.
+    // SQLite works immediately. For MySQL, import db/tablequest-phpmyadmin.sql first.
     'dsn' => 'sqlite:' . __DIR__ . '/var/tablequest.sqlite',
     'db_user' => null,
     'db_password' => null,

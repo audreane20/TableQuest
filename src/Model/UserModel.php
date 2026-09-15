@@ -14,7 +14,7 @@ final class UserModel
 
     public function find(int $id): ?array
     {
-        $query = $this->db->prepare('SELECT id, name, email, owner_token, created_at FROM users WHERE id=?');
+        $query = $this->db->prepare('SELECT u.id, u.name, u.email, u.owner_token, u.created_at, s.verified_at, COALESCE(s.session_version,0) AS session_version FROM users u LEFT JOIN account_security s ON s.user_id=u.id WHERE u.id=?');
         $query->execute([$id]);
         return $query->fetch() ?: null;
     }

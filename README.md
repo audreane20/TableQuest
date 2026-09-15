@@ -26,7 +26,7 @@ For Apache, set the document root to `TableQuest/public`, enable `mod_rewrite` a
 
 ### Optional MySQL
 
-1. In phpMyAdmin, import `db/tablequest-phpmyadmin.sql`. This complete MySQL file creates and selects the `tablequest` database, then creates reservation and account tables without deleting existing data. Do not import `db/schema.sql` or `db/auth.sql`: those are SQLite files. The separate `schema.mysql.sql` and `auth.mysql.sql` files remain available for individual migrations.
+1. In phpMyAdmin, import `db/tablequest-phpmyadmin.sql`. This is the single schema: it creates and selects `tablequest`, then creates all reservation, account, cart, favorite and email-security tables without deleting existing data. The SQLite connection automatically adapts this same file for local use.
 2. Copy `config.example.php` to `config.local.php`.
 3. Set `dsn` to `mysql:host=127.0.0.1;dbname=tablequest;charset=utf8mb4` and enter your database credentials.
 4. Enable `pdo_mysql` in the serving PHP runtime.
@@ -51,13 +51,13 @@ Prototype booking rules: five indoor tables per location; two patio tables where
 
 This starter does not accept real purchases or restaurant reservations. Games, locations and menus are sample data in code. Cart/wishlist are saved to the account and do not reserve inventory. Login is required for reservations, cart and favorites, including direct POST requests. Existing guest reservations from earlier versions can still be attached on login. Use fictional contact details for sample bookings.
 
-Password reset/email verification, profile editing, admin management, reservation editing, live weather, email, checkout, taxes/shipping and real inventory are future work. Contact/policy pages explicitly explain their unfinished status. See `docs/ROADMAP.md`.
+Verification and password-reset flows are implemented; Gmail delivery needs private SMTP credentials. Profile editing, admin management, reservation editing, live weather, booking/order emails, checkout, taxes/shipping and real inventory are future work. Contact/policy pages explicitly explain their unfinished status. See `docs/ROADMAP.md`.
 
 ## Accounts
 
 ### Saved carts and favorites update
 
-SQLite adds `cart_items` and `favorites` automatically. For an existing MySQL database, import `db/profile.mysql.sql` in phpMyAdmin, or reimport the updated `db/tablequest-phpmyadmin.sql` containing all tables. Both use `CREATE TABLE IF NOT EXISTS` and preserve existing rows. MySQL is not the active configuration unless you have set `config.local.php`.
+SQLite adds `cart_items` and `favorites` automatically. For an existing MySQL database, reimport `db/tablequest-phpmyadmin.sql` containing all tables. It uses `CREATE TABLE IF NOT EXISTS` and preserves existing rows. MySQL is not the active configuration unless you have set `config.local.php`.
 
 Guests can browse games and menus. Cart/favorite buttons redirect guests to login; after login they return to the selected game to choose the action. Booking redirects back to the reservation form. No mutation is replayed automatically after login. Server-side checks protect cart, wishlist, booking and cancellation actions as well as private pages. User IDs always come from the verified session, never form fields.
 
@@ -65,7 +65,7 @@ Open `/login` or click **Log in** in the header, then choose **Create account**.
 
 SQLite adds the account tables automatically without changing existing bookings. User IDs resolve through the database on every request; a private account ownership token connects the existing reservation schema to accounts. Only bookings owned by the current guest session are attached at login, never bookings matched by an unverified email address. Logged-in reservations are accessible across browser sessions. Cart/wishlist persist across logins. The account page displays saved games, cart quantities and upcoming reservations. Existing session items are imported once on sign-in or the next authenticated request.
 
-Registration and login share database-backed limits of 10 attempts per normalized email and 30 per IP in a rolling 15-minute window. Attempts include successes; requests beyond either threshold return HTTP 429. The app uses the direct client IP, not untrusted forwarding headers. Configure a trusted-proxy strategy if deploying behind a proxy. Password-reset emails and email verification are not connected yet.
+Registration, login and email-link requests share database-backed limits of 10 attempts per normalized email and 30 per IP in a rolling 15-minute window. Attempts include successes; requests beyond either threshold return HTTP 429. The app uses the direct client IP, not untrusted forwarding headers. Configure a trusted-proxy strategy if deploying behind a proxy. See `docs/EMAIL_SETUP.md` to connect Gmail and use verification/password-reset emails.
 
 ## Structure
 
@@ -75,7 +75,7 @@ src/Controller/         Page rendering and form actions
 src/Model/              Catalogue, PDO connection and reservation persistence
 src/translations/       English / French dictionaries
 templates/              Twig layout, pages and shared game cards
-db/                     SQLite and MySQL schemas
+db/                     Single SQL schema (MySQL import, automatically adapted for SQLite)
 var/                    Private runtime data (ignored)
 tests/                  Isolated in-memory checks
 docs/                   Development roadmap

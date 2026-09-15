@@ -9,7 +9,7 @@ use Psr\Http\Message\ServerRequestInterface as Request;
 
 final class AuthController
 {
-    public function __construct(private PageController $pages, private UserModel $users, private string $base, private ProfileModel $profile) {}
+    public function __construct(private PageController $pages, private UserModel $users, private string $base, private ProfileModel $profile, private ?EmailController $email = null) {}
 
     private function redirect(Response $response, string $path): Response
     {
@@ -53,10 +53,12 @@ final class AuthController
             $this->profile->importLegacy((int)$user['id'],$_SESSION['cart'] ?? [],$_SESSION['wishlist'] ?? []);
             session_regenerate_id(true);
             $_SESSION['user_id'] = $user['id'];
+            $_SESSION['session_version'] = (int)$user['session_version'];
             $_SESSION['owner'] = $user['owner_token'];
             $_SESSION['csrf'] = bin2hex(random_bytes(32));
             unset($_SESSION['old_booking'],$_SESSION['cart'],$_SESSION['wishlist']);
             $_SESSION['flash'] = ['key'=>$mode === 'register' ? 'auth_registered' : 'auth_welcome'];
+            if ($mode === 'register' && $this->email) $_SESSION['flash'] = ['key'=>$this->email->sendVerification($user) ? 'email_registered' : 'email_registered_pending'];
             $destination = $_SESSION['after_login'] ?? '/account';
             unset($_SESSION['after_login']);
             if (!in_array($destination,['/account','/cart','/wishlist','/book','/reservations'],true) && !preg_match('~^/games/[0-9]+$~',$destination)) $destination = '/account';

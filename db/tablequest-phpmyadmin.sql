@@ -1,4 +1,6 @@
--- Create a separate TableQuest database; never import into the reference projects.
+-- TableQuest: the single schema for reservations, accounts, carts, favorites and email security.
+-- Import this file directly in phpMyAdmin. Existing rows are preserved.
+-- The local SQLite connection adapts this same schema automatically.
 CREATE DATABASE IF NOT EXISTS tablequest CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE tablequest;
 CREATE TABLE IF NOT EXISTS reservations (
@@ -28,8 +30,6 @@ CREATE TABLE IF NOT EXISTS reservation_slots (
  FOREIGN KEY (reservation_id) REFERENCES reservations(id)
 ) ENGINE=InnoDB;
 
--- Run once on existing MySQL installations; SQLite upgrades automatically.
-USE tablequest;
 CREATE TABLE IF NOT EXISTS users (
  id INTEGER PRIMARY KEY AUTO_INCREMENT,
  name VARCHAR(100) NOT NULL,
@@ -47,11 +47,10 @@ CREATE TABLE IF NOT EXISTS auth_attempts (
  INDEX auth_attempt_ip (ip_key, attempted_at)
 ) ENGINE=InnoDB;
 
-USE tablequest;
 CREATE TABLE IF NOT EXISTS cart_items (
  user_id INTEGER NOT NULL,
  game_id INTEGER NOT NULL,
- quantity INTEGER NOT NULL,
+ quantity INTEGER NOT NULL CHECK (quantity > 0),
  PRIMARY KEY (user_id, game_id),
  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 ) ENGINE=InnoDB;
@@ -59,5 +58,20 @@ CREATE TABLE IF NOT EXISTS favorites (
  user_id INTEGER NOT NULL,
  game_id INTEGER NOT NULL,
  PRIMARY KEY (user_id, game_id),
+ FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS account_security (
+ user_id INTEGER PRIMARY KEY,
+ verified_at VARCHAR(19) NULL,
+ session_version INTEGER NOT NULL DEFAULT 0,
+ FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+CREATE TABLE IF NOT EXISTS account_tokens (
+ token_hash VARCHAR(64) PRIMARY KEY,
+ user_id INTEGER NOT NULL,
+ purpose VARCHAR(10) NOT NULL,
+ expires_at INTEGER NOT NULL,
+ UNIQUE (user_id, purpose),
  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 ) ENGINE=InnoDB;

@@ -3,6 +3,7 @@
 {% block content %}
 <section class="container section">
   <div class="eyebrow">{{ t('account') }}</div><h1 class="page-title">{{ current_user.name }}</h1><p class="lead">{{ t('auth_account_intro') }}</p>
+  <div class="panel"><strong>{{ t(current_user.verified_at ? 'email_verified' : 'email_unverified') }}</strong>{% if not current_user.verified_at %}<p>{{ t('email_verify_account') }}</p><form action="{{ url('/resend-verification') }}" method="post"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="button outline small">{{ t('resend-verification') }}</button></form>{% endif %}</div>
   <div class="account-grid"><div class="panel"><h2>{{ t('account') }}</h2><dl class="account-details"><dt>{{ t('name') }}</dt><dd>{{ current_user.name }}</dd><dt>{{ t('email') }}</dt><dd>{{ current_user.email }}</dd><dt>{{ t('auth_member_since') }}</dt><dd>{{ current_user.created_at|date('Y-m-d') }}</dd></dl><p class="fineprint muted">{{ t('profile_saved') }}</p><form action="{{ url('/logout') }}" method="post"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="button outline">{{ t('logout') }}</button></form></div>
   <div class="panel"><h2>{{ t('history') }}</h2><p>{{ t('auth_reservations_note') }}</p><div class="account-links"><a class="button" href="{{ url('/reservations') }}">{{ t('history') }} →</a><a class="button outline" href="{{ url('/book') }}">{{ t('book') }} ↗</a></div></div></div>
   <div class="profile-grid">

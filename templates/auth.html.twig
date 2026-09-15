@@ -15,7 +15,7 @@
       <button class="button">{{ t(mode) }} →</button>
     </form>
     <p class="auth-switch">{{ t(mode == 'register' ? 'auth_have_account' : 'auth_no_account') }} <a class="underlined" href="{{ url(mode == 'register' ? '/login' : '/register') }}">{{ t(mode == 'register' ? 'login' : 'register') }}</a></p>
-    <p class="fineprint muted">{{ t('auth_email_note') }}</p>
+    {% if mode == 'login' %}<p class="fineprint"><a class="underlined" href="{{ url('/forgot-password') }}">{{ t('forgot-password') }}</a></p>{% endif %}
   </div>
 </section>
 {% endblock %}

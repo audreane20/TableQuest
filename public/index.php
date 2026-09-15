@@ -5,6 +5,9 @@ use App\Controller\PageController;
 use App\Controller\AuthController;
 use App\Model\UserModel;
 use App\Model\ProfileModel;
+use App\Model\AccountTokenModel;
+use App\Service\AccountMailer;
+use App\Controller\EmailController;
 use App\Model\Database;
 use App\Model\ReservationModel;
 use Slim\Factory\AppFactory;
@@ -44,11 +47,12 @@ $database = Database::connect($config);
 $users = new UserModel($database);
 $profile = new ProfileModel($database);
 $currentUser = isset($_SESSION['user_id']) ? $users->find((int)$_SESSION['user_id']) : null;
-if (isset($_SESSION['user_id']) && !$currentUser) {
+if (isset($_SESSION['user_id']) && (!$currentUser || (int)($_SESSION['session_version'] ?? 0) !== (int)$currentUser['session_version'])) {
     $savedLanguage = $_SESSION['lang'] ?? 'en';
     $_SESSION = ['lang'=>$savedLanguage,'owner'=>bin2hex(random_bytes(32)),'csrf'=>bin2hex(random_bytes(32))];
     session_regenerate_id(true);
     $twig->addGlobal('csrf',$_SESSION['csrf']);
+    $currentUser = null;
 }
 if ($currentUser) {
     $_SESSION['owner'] = $currentUser['owner_token'];
@@ -59,7 +63,10 @@ if ($currentUser) {
 }
 $twig->addGlobal('current_user',$currentUser);
 $controller = new PageController($view,new ReservationModel($database),$base,$profile);
-$auth = new AuthController($controller,$users,$base,$profile);
+$emailController = new EmailController($controller,$users,new AccountTokenModel($database),new AccountMailer($config),$base);
+$auth = new AuthController($controller,$users,$base,$profile,$emailController);
+$app->get('/{email_mode:forgot-password|reset-password|verify-email|resend-verification}',[$emailController,'form']);
+$app->post('/{email_mode:forgot-password|reset-password|verify-email|resend-verification}',[$emailController,'submit']);
 $app->get('/{mode:login|register}',[$auth,'form']);
 $app->post('/{mode:login|register|logout}',[$auth,'submit']);
 $app->get('/account',[$auth,'account']);

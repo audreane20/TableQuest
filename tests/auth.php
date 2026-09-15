@@ -68,4 +68,5 @@ foreach (['en','fr'] as $language) {
  check($auth->account($request,new Response())->getStatusCode() === 200,'Account template failed');
 }
 require __DIR__.'/profile.php';
+require __DIR__.'/email.php';
 session_destroy();

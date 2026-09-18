@@ -90,3 +90,25 @@ Run `composer test` with a configured PHP installation, or:
 ```
 
 Tests use an in-memory database and do not change sample reservations. They cover capacity, simulated insert conflicts, cancellation, ownership, dates, patio rules, CSRF, cart quantities, stock, wishlist, EN/FR rendering, filters and escaping.
+
+
+
+
+
+
+
+TODO:
+
+- Change requirements for password
+- Add game pictures
+- Check on admin side
+- Looks like cart icon is a square?
+- Complete these page: 
+    - About us
+    - FAQs
+    - Policies
+    - Contact
+- Add proper opening hours
+- Make sure that when you book you can choose your preferences for where you sit
+- Maybe add pictures for the food/menu
+- Add more in menu, ex: Alcoholic drinks with their name and contents

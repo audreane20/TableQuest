@@ -112,3 +112,4 @@ TODO:
 - Make sure that when you book you can choose your preferences for where you sit
 - Maybe add pictures for the food/menu
 - Add more in menu, ex: Alcoholic drinks with their name and contents
+- Create an error 404 page

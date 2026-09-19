@@ -12,7 +12,7 @@
       {% if mode == 'forgot-password' %}
         <p>{{ t('email_reset_intro') }}</p><label>{{ t('email') }}<input name="email" type="email" autocomplete="email" maxlength="254" required></label>
       {% elseif mode == 'reset-password' %}
-        <label>{{ t('password') }}<input type="password" name="password" autocomplete="new-password" aria-describedby="reset-hint" required></label><p class="muted fineprint" id="reset-hint">{{ t('auth_password_rule') }}</p>
+        <label>{{ t('password') }}<input type="password" name="password" autocomplete="new-password" minlength="8" maxlength="72" aria-describedby="reset-hint" required></label><p class="muted fineprint" id="reset-hint">{{ t('auth_password_rule') }}</p>
         <label>{{ t('password_confirmation') }}<input type="password" name="password_confirmation" autocomplete="new-password" required></label>
       {% else %}<p>{{ t('email_verify_intro') }}</p>{% endif %}
       <button class="button">{{ t(mode == 'forgot-password' ? 'email_send_reset' : mode) }} →</button>

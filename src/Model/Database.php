@@ -13,7 +13,22 @@ final class Database
             $pdo->exec('PRAGMA busy_timeout = 5000');
             $pdo->exec(self::sqliteSchema(file_get_contents(__DIR__.'/../../db/tablequest-phpmyadmin.sql')));
         }
+        self::ensurePhoneColumns($pdo);
         return $pdo;
+    }
+
+    private static function ensurePhoneColumns(PDO $pdo): void
+    {
+        $sqlite = $pdo->getAttribute(PDO::ATTR_DRIVER_NAME) === 'sqlite';
+        foreach (['users','reservations'] as $table) {
+            if ($sqlite) {
+                $columns = $pdo->query('PRAGMA table_info('.$table.')')->fetchAll(PDO::FETCH_ASSOC);
+                $exists = in_array('phone', array_column($columns, 'name'), true);
+            } else {
+                $exists = (bool)$pdo->query("SHOW COLUMNS FROM `$table` LIKE 'phone'")->fetch();
+            }
+            if (!$exists) $pdo->exec('ALTER TABLE '.$table." ADD COLUMN phone VARCHAR(30) NOT NULL DEFAULT ''");
+        }
     }
 
     /** Adapt our canonical MySQL schema for local SQLite; not a general SQL converter. */

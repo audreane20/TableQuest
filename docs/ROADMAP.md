@@ -7,7 +7,7 @@ Slim/Twig/PDO structure; bilingual responsive storefront themed from the team's 
 ## Phase 2 — accounts, database content and admin
 
 - Replace code-based catalogue and menus with database repositories/migrations: games, translations, genres, locations, menus, tables, opening hours, closures and location game libraries.
-- Implemented: register/login/logout, password hashing, database-backed attempt limits, session ID rotation, account page, account-owned reservations, email verification and password-reset links. Gmail credentials are required for delivery. Remaining: saved addresses, profile editing, roles and notification preferences.
+- Implemented: register/login/logout, password hashing, database-backed attempt limits, session ID rotation, profile editing with optional phone, account-owned reservations, email verification and password-reset links. Gmail credentials are required for delivery. Remaining: saved addresses, roles and notification preferences.
 - Implemented: carts, favorites and reservations persist on the account. All changes and their pages require login; account summaries show upcoming reservations and saved items.
 - Admin authorization on every request; CRUD for games, categories, locations, users and menus; dashboard with bookings, orders and low stock.
 - Configurable table capacities and closures, special requests and reservation statuses. Atomic reservation modification must retain the old slot if the new slot cannot be acquired.

@@ -31,12 +31,12 @@ For Apache, set the document root to `TableQuest/public`, enable `mod_rewrite` a
 3. Set `dsn` to `mysql:host=127.0.0.1;dbname=tablequest;charset=utf8mb4` and enter your database credentials.
 4. Enable `pdo_mysql` in the serving PHP runtime.
 
-SQLite is the tested default. The MySQL schema is provided but has not been tested against a running MySQL server. Switching databases does not migrate SQLite reservations.
+SQLite remains the default when `config.local.php` does not set a database DSN. The Wampoon installation can use MySQL with `pdo_mysql` enabled. Switching the DSN alone does not migrate SQLite data; `bin/migrate-sqlite-to-mysql.php` copies an existing SQLite database into an empty imported MySQL schema when `TABLEQUEST_MYSQL_DSN`, `TABLEQUEST_MYSQL_USER` and `TABLEQUEST_MYSQL_PASSWORD` are set. Back up `var/tablequest.sqlite` before running it.
 
 ## Working features
 
 - EN/FR interface, responsive pages and persistent language selection.
-- Account registration, login, logout and a protected account page, with hashed passwords and login attempt limits.
+- Account registration, login, logout and profile editing, with hashed passwords and login attempt limits. Accounts and reservations can each store an optional phone number.
 - Six sample games, details, CAD prices in integer cents, stock and per-location libraries.
 - Search by title; filter by genre, location and stock; sort by name or price.
 - Account-saved cart with quantity updates, removal, subtotal and stock validation.
@@ -45,25 +45,27 @@ SQLite is the tested default. The MySQL schema is provided but has not been test
 - Database-backed reservations, availability, confirmation number, history and cancellation.
 - Transactional slot allocation, unique slot keys, owner-scoped cancellation, CSRF validation and escaped templates.
 
-Prototype booking rules: five indoor tables per location; two patio tables where offered; each table seats 1–6 guests. Daily opening hours are 12:00–22:00. Fixed two-hour slots start at 12:00, 14:00, 16:00, 18:00 and 20:00, up to 90 days ahead. Cancellation releases capacity.
+Prototype booking rules: five indoor tables per location; two patio tables where offered; each table seats 1–6 guests. Sample hours are Monday–Thursday and Sunday 12:00–22:00, Friday–Saturday 12:00–23:00. Fixed two-hour slots start at 12:00, 14:00, 16:00, 18:00 and 20:00, up to 90 days ahead. Guests can request a quieter table, window, or seat near the game library; these preferences are recorded in special requests and are not guaranteed. Cancellation releases capacity.
 
 ## Not connected yet
 
 This starter does not accept real purchases or restaurant reservations. Games, locations and menus are sample data in code. Cart/wishlist are saved to the account and do not reserve inventory. Login is required for reservations, cart and favorites, including direct POST requests. Existing guest reservations from earlier versions can still be attached on login. Use fictional contact details for sample bookings.
 
-Verification and password-reset flows are implemented; Gmail delivery needs private SMTP credentials. Profile editing, admin management, reservation editing, live weather, booking/order emails, checkout, taxes/shipping and real inventory are future work. Contact/policy pages explicitly explain their unfinished status. See `docs/ROADMAP.md`.
+Verification and password-reset flows are implemented; Gmail delivery needs private SMTP credentials. Account holders can edit their contact details, and admins can edit customer contact details and reservations. Live weather, booking/order emails, checkout, taxes/shipping and real inventory are future work. Contact/policy pages explicitly explain their unfinished status. See `docs/ROADMAP.md`.
 
 ## Accounts
 
 ### Saved carts and favorites update
 
-SQLite adds `cart_items` and `favorites` automatically. For an existing MySQL database, reimport `db/tablequest-phpmyadmin.sql` containing all tables. It uses `CREATE TABLE IF NOT EXISTS` and preserves existing rows. MySQL is not the active configuration unless you have set `config.local.php`.
+SQLite adds `cart_items` and `favorites` automatically. For an existing MySQL database, reimport `db/tablequest-phpmyadmin.sql` containing all tables. It uses `CREATE TABLE IF NOT EXISTS` and preserves existing rows. The active database is selected by the `dsn` in `config.local.php`, if present.
 
 Guests can browse games and menus. Cart/favorite buttons redirect guests to login; after login they return to the selected game to choose the action. Booking redirects back to the reservation form. No mutation is replayed automatically after login. Server-side checks protect cart, wishlist, booking and cancellation actions as well as private pages. User IDs always come from the verified session, never form fields.
 
-Open `/login` or click **Log in** in the header, then choose **Create account**. Registration signs you in automatically. Passwords must be 12–72 bytes, are hashed with PHP's `PASSWORD_DEFAULT`, and are never echoed into forms or stored in session data. Login rotates the session ID and CSRF token. Logout clears the browser session while preserving the language preference; saved cart items, favorites and reservations remain in the database.
+Open `/login` or click **Log in** in the header, then choose **Create account**. Registration signs you in automatically. Passwords must be at least 8 characters and include an uppercase letter, a lowercase letter and a number; the bcrypt-backed `PASSWORD_DEFAULT` currently limits them to 72 bytes. They are hashed and never echoed into forms or stored in session data. Login rotates the session ID and CSRF token. Logout clears the browser session while preserving the language preference; saved cart items, favorites and reservations remain in the database.
 
 SQLite adds the account tables automatically without changing existing bookings. User IDs resolve through the database on every request; a private account ownership token connects the existing reservation schema to accounts. Only bookings owned by the current guest session are attached at login, never bookings matched by an unverified email address. Logged-in reservations are accessible across browser sessions. Cart/wishlist persist across logins. The account page displays saved games, cart quantities and upcoming reservations. Existing session items are imported once on sign-in or the next authenticated request.
+
+The account page lets signed-in users update their name, email and optional phone number. A changed email needs verification again. The booking form copies the current account phone number into an editable reservation phone field; later account changes do not alter past reservations. Existing SQLite and MySQL databases gain blank phone columns automatically on connection, preserving current records.
 
 Registration, login and email-link requests share database-backed limits of 10 attempts per normalized email and 30 per IP in a rolling 15-minute window. Attempts include successes; requests beyond either threshold return HTTP 429. The app uses the direct client IP, not untrusted forwarding headers. Configure a trusted-proxy strategy if deploying behind a proxy. See `docs/EMAIL_SETUP.md` to connect Gmail and use verification/password-reset emails.
 

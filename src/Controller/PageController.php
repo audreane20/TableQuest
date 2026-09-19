@@ -34,14 +34,14 @@ final class PageController
 
     public function home(Request $request, Response $response): Response { return $this->render($response, 'home'); }
 
-    public function account(Response $response): Response
+    public function account(Response $response, array $extra = []): Response
     {
         if ($redirect = $this->requireLogin($response,'/account')) return $redirect;
         $cart = $this->profile->cart((int)$_SESSION['user_id']);
         $favorites = $this->profile->favorites((int)$_SESSION['user_id']);
         $upcoming = array_filter($this->reservations->history($_SESSION['owner']),static fn($r)=> $r['status'] === 'Confirmed' && $r['booking_date'].' '.$r['booking_time'] >= date('Y-m-d H:i'));
         usort($upcoming,static fn($a,$b)=>strcmp($a['booking_date'].$a['booking_time'],$b['booking_date'].$b['booking_time']));
-        return $this->render($response,'account',['saved_cart'=>$cart,'saved_favorites'=>$favorites,'upcoming'=>$upcoming]);
+        return $this->render($response,'account',['saved_cart'=>$cart,'saved_favorites'=>$favorites,'upcoming'=>$upcoming] + $extra);
     }
 
     public function shop(Request $request, Response $response): Response

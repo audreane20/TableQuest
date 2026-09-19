@@ -1,10 +1,11 @@
 <?php
+use Slim\Psr7\Response;
 // Run after existing tests so catalogue mutations remain isolated from their fixtures.
 $db = \App\Model\Database::connect(['dsn'=>'sqlite::memory:','db_user'=>null,'db_password'=>null]);
 \App\Model\Catalog::useDatabase($db);
 $users = new \App\Model\UserModel($db);
-$member = $users->register('Member','member@example.com','test password twelve','test password twelve');
-$manager = $users->register('Manager','manager@example.com','test password twelve','test password twelve');
+$member = $users->register('Member','member@example.com','Test password twelve1','Test password twelve1');
+$manager = $users->register('Manager','manager@example.com','Test password twelve1','Test password twelve1');
 $profile = new \App\Model\ProfileModel($db);
 $model = new \App\Model\ReservationModel($db);
 $controller = new \App\Controller\PageController($view,$model,'',$profile);
@@ -19,6 +20,10 @@ $_SESSION['user_id'] = $manager['id'];
 $_SESSION['session_version'] = 0;
 check($users->find((int)$manager['id'])['is_admin'],'Admin flag missing');
 $save = fn($kind,$id,$data)=>$admin->save($factory->createServerRequest('POST','/admin/'.$kind.'/'.$id)->withParsedBody($data),new Response(),['kind'=>$kind,'id'=>(string)$id]);
+check($save('customers',$member['id'],['csrf'=>'bad'])->getStatusCode() === 403,'Customer edit CSRF bypass');
+check($save('customers',$member['id'],['csrf'=>'admin-csrf','name'=>'Member Updated','email'=>'member@example.com','phone'=>'514-555-0188'])->getStatusCode() === 303,'Admin customer edit failed');
+check($users->find((int)$member['id'])['name'] === 'Member Updated' && $users->find((int)$member['id'])['phone'] === '514-555-0188','Admin customer changes not saved');
+check($save('customers',$member['id'],['csrf'=>'admin-csrf','action'=>'delete'])->getStatusCode() === 422 && $users->find((int)$member['id']) !== null,'Customer delete unexpectedly allowed');
 check($save('games','new',[])->getStatusCode() === 403,'Missing admin CSRF accepted');
 check($save('games','new',['csrf'=>[]])->getStatusCode() === 400,'Array admin input accepted');
 $game = \App\Model\Catalog::games()[1];
@@ -38,10 +43,12 @@ foreach (['en','fr'] as $language) {
         check(!str_contains((string)$result->getBody(),'<script>Board</script>'),'Admin XSS');
     }
     foreach (['games','reservations'] as $kind) check($admin->edit($request,new Response(),['kind'=>$kind,'id'=>'new'])->getStatusCode() === 200,'Admin form rendering');
+    check($admin->edit($request,new Response(),['kind'=>'customers','id'=>(string)$member['id']])->getStatusCode() === 200,'Customer edit form rendering');
 }
-$booking = ['csrf'=>'admin-csrf','user_id'=>(string)$member['id'],'name'=>'Guest','email'=>'guest@example.com','location_id'=>'1','seating'=>'indoor','date'=>date('Y-m-d',strtotime('+2 days')),'time'=>'18:00','guests'=>'3','requests'=>'','status'=>'Confirmed'];
+$booking = ['csrf'=>'admin-csrf','user_id'=>(string)$member['id'],'name'=>'Guest','email'=>'guest@example.com','phone'=>'514-555-0199','location_id'=>'1','seating'=>'indoor','date'=>date('Y-m-d',strtotime('+2 days')),'time'=>'18:00','guests'=>'3','requests'=>'','status'=>'Confirmed'];
 check($save('reservations','new',$booking)->getStatusCode() === 303,'Admin reservation create');
 $r = $model->history($member['owner_token'])[0];
+check($r['phone'] === '514-555-0199','Admin reservation phone not saved');
 check($save('reservations',$r['id'],array_replace($booking,['time'=>'20:00']))->getStatusCode() === 303,'Admin reservation update');
 check($store->reservation((int)$r['id'])['confirmation'] === $r['confirmation'],'Confirmation changed');
 check(count($model->available(1,'indoor',$booking['date'],'18:00')) === 5,'Old capacity retained');

@@ -8,6 +8,7 @@ use InvalidArgumentException;
 final class ReservationModel
 {
     public const TIMES = ['12:00','14:00','16:00','18:00','20:00'];
+    public const SEATING_PREFERENCES = ['none','quiet','window','near_games'];
     public function __construct(private PDO $db) {}
 
     public function validate(array $data): void
@@ -16,17 +17,27 @@ final class ReservationModel
         $date = \DateTimeImmutable::createFromFormat('!Y-m-d', (string)($data['date'] ?? ''));
         if (!$location || !$date || $date->format('Y-m-d') !== ($data['date'] ?? '') || $date < new \DateTimeImmutable('today') || $date > new \DateTimeImmutable('today +90 days')
             || !in_array($data['time'] ?? '', self::TIMES, true)
+            || !self::withinHours($date, (string)($data['time'] ?? ''))
             || !in_array($data['seating'] ?? '', ['indoor','outdoor'], true)
+            || !in_array($data['seating_preference'] ?? 'none', self::SEATING_PREFERENCES, true)
             || (($data['seating'] ?? '') === 'outdoor' && !$location['patio'])
             || filter_var($data['guests'] ?? '', FILTER_VALIDATE_INT, ['options'=>['min_range'=>1,'max_range'=>6]]) === false
             || trim((string)($data['name'] ?? '')) === '' || strlen($data['name']) > 100
             || !filter_var($data['email'] ?? '', FILTER_VALIDATE_EMAIL) || strlen($data['email']) > 254
+            || !UserModel::validPhone((string)($data['phone'] ?? ''))
             || strlen($data['requests'] ?? '') > 2000) {
             throw new InvalidArgumentException('invalid_booking');
         }
         if (new \DateTimeImmutable($data['date'].' '.$data['time']) <= new \DateTimeImmutable()) {
             throw new InvalidArgumentException('invalid_booking');
         }
+    }
+
+    public static function withinHours(\DateTimeImmutable $date, string $time): bool
+    {
+        // Each booking occupies two hours; Friday and Saturday close at 23:00.
+        $closingHour = in_array((int)$date->format('w'), [5,6], true) ? 23 : 22;
+        return in_array($time, self::TIMES, true) && (int)substr($time, 0, 2) + 2 <= $closingHour;
     }
 
     public function available(int $location, string $seating, string $date, string $time): array
@@ -44,8 +55,11 @@ final class ReservationModel
             $this->db->beginTransaction();
             try {
                 $code = 'TQ-'.strtoupper(bin2hex(random_bytes(5)));
-                $query = $this->db->prepare('INSERT INTO reservations (confirmation,owner_token,location_id,table_number,seating,booking_date,booking_time,guests,name,email,requests) VALUES (?,?,?,?,?,?,?,?,?,?,?)');
-                $query->execute([$code,$owner,$data['location_id'],$table,$data['seating'],$data['date'],$data['time'],$data['guests'],trim($data['name']),trim($data['email']),trim($data['requests'] ?? '')]);
+                $query = $this->db->prepare('INSERT INTO reservations (confirmation,owner_token,location_id,table_number,seating,booking_date,booking_time,guests,name,email,phone,requests) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)');
+                $requests = trim($data['requests'] ?? '');
+                $preference = $data['seating_preference'] ?? 'none';
+                if ($preference !== 'none') $requests = 'Seating preference: '.str_replace('_',' ',$preference).($requests !== '' ? "\n".$requests : '');
+                $query->execute([$code,$owner,$data['location_id'],$table,$data['seating'],$data['date'],$data['time'],$data['guests'],trim($data['name']),trim($data['email']),trim($data['phone'] ?? ''),$requests]);
                 $id = $this->db->lastInsertId();
                 $query = $this->db->prepare('INSERT INTO reservation_slots (location_id,table_number,seating,booking_date,booking_time,reservation_id) VALUES (?,?,?,?,?,?)');
                 $query->execute([$data['location_id'],$table,$data['seating'],$data['date'],$data['time'],$id]);

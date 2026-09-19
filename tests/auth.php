@@ -5,7 +5,7 @@ use App\Controller\AuthController;
 use Slim\Psr7\Response;
 
 $users = new UserModel($db);
-$password = 'A long test passphrase!';
+$password = 'A long test passphrase1!';
 $alice = $users->register('Alice Example',' ALICE@example.com ',$password,$password);
 check($alice['email'] === 'alice@example.com','Email normalization failed');
 $hash = $db->query("SELECT password_hash FROM users WHERE email='alice@example.com'")->fetchColumn();
@@ -17,6 +17,21 @@ check($users->authenticate('nobody@example.com',$password) === null,'Unknown use
 rejects(fn()=> $users->register('Duplicate','alice@example.com',$password,$password),'auth_register_failed');
 rejects(fn()=> $users->register('Name','bad','long test password','long test password'),'auth_invalid_fields');
 rejects(fn()=> $users->register('Name','test@example.com','short','short'),'auth_password_rule');
+rejects(fn()=> $users->register('Name','test@example.com','longpassword1','longpassword1'),'auth_password_rule');
+rejects(fn()=> $users->register('Name','test@example.com','Longpassword','Longpassword'),'auth_password_rule');
+rejects(fn()=> $users->register('Name','test@example.com','LONGPASSWORD1','LONGPASSWORD1'),'auth_password_rule');
+$eight = $users->register('Eight Char','eight@example.com','Abcdefg1','Abcdefg1','+1 (514) 555-0111');
+check($eight['email'] === 'eight@example.com' && $eight['phone'] === '+1 (514) 555-0111','Account phone or eight-character password rejected');
+rejects(fn()=> $users->saveProfile((int)$eight['id'],'Eight Char','eight@example.com','invalid-phone'),'profile_invalid_phone');
+rejects(fn()=> $users->saveProfile((int)$eight['id'],'Eight Char','alice@example.com',''),'profile_email_taken');
+$profileTokens = new \App\Model\AccountTokenModel($db);
+$verify = $profileTokens->issue((int)$eight['id'],'verify');
+$profileTokens->consume($verify,'verify');
+$resetLink = $profileTokens->issue((int)$eight['id'],'reset');
+$oldVersion = (int)$users->find((int)$eight['id'])['session_version'];
+$changed = $users->saveProfile((int)$eight['id'],'Eight Updated','eight-new@example.com','514-555-0111');
+check($changed['name'] === 'Eight Updated' && $changed['phone'] === '514-555-0111' && !$changed['verified_at'],'Profile change or verification reset failed');
+check((int)$changed['session_version'] === $oldVersion+1 && !$profileTokens->lookup($resetLink,'reset'),'Email change kept old sessions or reset token');
 rejects(fn()=> $users->register('Name','test@example.com',str_repeat('a',73),str_repeat('a',73)),'auth_password_rule');
 rejects(fn()=> $users->register('Name','test@example.com',$password,'different'),'auth_password_mismatch');
 for ($i=0; $i<10; $i++) $users->attempt('limited@example.com','192.0.2.10');
@@ -67,6 +82,11 @@ foreach (['en','fr'] as $language) {
  $twig->addGlobal('current_user',$users->find((int)$_SESSION['user_id']));
  check($auth->account($request,new Response())->getStatusCode() === 200,'Account template failed');
 }
+$profilePost = fn(array $payload)=>$auth->updateProfile($factory->createServerRequest('POST','/account/profile')->withParsedBody($payload),new Response());
+check($profilePost(['name'=>'Bob Example','email'=>'bob@example.com','phone'=>'514-555-0123'])->getStatusCode() === 403,'Profile CSRF bypass');
+check($profilePost(['csrf'=>$_SESSION['csrf'],'name'=>'Bob Example','email'=>'bob@example.com','phone'=>'bad'])->getStatusCode() === 422,'Invalid profile phone accepted');
+check($profilePost(['csrf'=>$_SESSION['csrf'],'name'=>'Bob Example','email'=>'bob@example.com','phone'=>'514-555-0123'])->getStatusCode() === 303,'Profile update failed');
+check($users->find((int)$_SESSION['user_id'])['phone'] === '514-555-0123','Profile phone not saved');
 require __DIR__.'/profile.php';
 require __DIR__.'/email.php';
 session_destroy();

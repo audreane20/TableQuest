@@ -72,13 +72,13 @@ final class AdminModel
             $tables = $model->available((int)$data['location_id'],$data['seating'],$data['date'],$data['time']);
             if (!$tables && $data['status'] === 'Confirmed') throw new \InvalidArgumentException('fully_booked');
             $table = $tables[0] ?? 1;
-            $values = [$user['owner_token'],$data['location_id'],$table,$data['seating'],$data['date'],$data['time'],$data['guests'],trim($data['name']),trim($data['email']),trim($data['requests'] ?? ''),$data['status']];
+            $values = [$user['owner_token'],$data['location_id'],$table,$data['seating'],$data['date'],$data['time'],$data['guests'],trim($data['name']),trim($data['email']),trim($data['phone'] ?? ''),trim($data['requests'] ?? ''),$data['status']];
             if ($id) {
                 $values[] = $id;
-                $this->db->prepare('UPDATE reservations SET owner_token=?,location_id=?,table_number=?,seating=?,booking_date=?,booking_time=?,guests=?,name=?,email=?,requests=?,status=? WHERE id=?')->execute($values);
+                $this->db->prepare('UPDATE reservations SET owner_token=?,location_id=?,table_number=?,seating=?,booking_date=?,booking_time=?,guests=?,name=?,email=?,phone=?,requests=?,status=? WHERE id=?')->execute($values);
             } else {
                 $values[] = 'TQ-'.strtoupper(bin2hex(random_bytes(5)));
-                $this->db->prepare('INSERT INTO reservations (owner_token,location_id,table_number,seating,booking_date,booking_time,guests,name,email,requests,status,confirmation) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)')->execute($values);
+                $this->db->prepare('INSERT INTO reservations (owner_token,location_id,table_number,seating,booking_date,booking_time,guests,name,email,phone,requests,status,confirmation) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)')->execute($values);
                 $id = (int)$this->db->lastInsertId();
             }
             if ($data['status'] === 'Confirmed') $this->db->prepare('INSERT INTO reservation_slots (location_id,table_number,seating,booking_date,booking_time,reservation_id) VALUES (?,?,?,?,?,?)')->execute([$data['location_id'],$table,$data['seating'],$data['date'],$data['time'],$id]);
@@ -111,14 +111,14 @@ final class AdminModel
         foreach (['date'=>'booking_date','location'=>'location_id','status'=>'status'] as $key=>$column) {
             if (($filters[$key] ?? '') !== '') { $where[] = "$column=?"; $values[] = $filters[$key]; }
         }
-        $query = $this->db->prepare('SELECT id,confirmation,location_id,table_number,seating,booking_date,booking_time,guests,name,email,requests,status FROM reservations'.($where ? ' WHERE '.implode(' AND ',$where) : '').' ORDER BY booking_date DESC, booking_time DESC, id DESC LIMIT 26 OFFSET '.(($page-1)*25));
+        $query = $this->db->prepare('SELECT id,confirmation,location_id,table_number,seating,booking_date,booking_time,guests,name,email,phone,requests,status FROM reservations'.($where ? ' WHERE '.implode(' AND ',$where) : '').' ORDER BY booking_date DESC, booking_time DESC, id DESC LIMIT 26 OFFSET '.(($page-1)*25));
         $query->execute($values);
         return $query->fetchAll();
     }
 
     public function customers(int $page): array
     {
-        return $this->db->query('SELECT u.id,u.name,u.email,u.created_at,s.verified_at,a.user_id AS admin_id FROM users u LEFT JOIN account_security s ON s.user_id=u.id LEFT JOIN admin_users a ON a.user_id=u.id ORDER BY u.id DESC LIMIT 26 OFFSET '.(($page-1)*25))->fetchAll();
+        return $this->db->query('SELECT u.id,u.name,u.email,u.phone,u.created_at,s.verified_at,a.user_id AS admin_id FROM users u LEFT JOIN account_security s ON s.user_id=u.id LEFT JOIN admin_users a ON a.user_id=u.id ORDER BY u.id DESC LIMIT 26 OFFSET '.(($page-1)*25))->fetchAll();
     }
 
     public function cancel(int $id): bool

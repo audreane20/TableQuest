@@ -63,7 +63,7 @@ final class AccountTokenModel
     public function consume(string $token, string $purpose, string $password = '', string $confirmation = ''): void
     {
         if ($purpose === 'reset') {
-            if (strlen($password)<12 || strlen($password)>72 || str_contains($password,"\0")) throw new InvalidArgumentException('auth_password_rule');
+            if (!UserModel::validPassword($password)) throw new InvalidArgumentException('auth_password_rule');
             if ($password !== $confirmation) throw new InvalidArgumentException('auth_password_mismatch');
         }
         $record = $this->lookup($token,$purpose);

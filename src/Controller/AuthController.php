@@ -28,6 +28,25 @@ final class AuthController
         return $this->pages->account($response);
     }
 
+    public function updateProfile(Request $request, Response $response): Response
+    {
+        if (!isset($_SESSION['user_id'])) return $this->redirect($response,'/login');
+        $data = (array)$request->getParsedBody();
+        foreach ($data as $value) if (!is_string($value)) return $this->pages->render($response->withStatus(400),'error',['message'=>'security_error']);
+        if (empty($_SESSION['csrf']) || !hash_equals($_SESSION['csrf'],$data['csrf'] ?? '')) return $this->pages->render($response->withStatus(403),'error',['message'=>'security_error']);
+        try {
+            $updated = $this->users->saveProfile((int)$_SESSION['user_id'],$data['name'] ?? '', $data['email'] ?? '', $data['phone'] ?? '');
+            $_SESSION['session_version'] = (int)$updated['session_version'];
+            $_SESSION['flash'] = ['key'=>'profile_updated'];
+            return $this->redirect($response,'/account');
+        } catch (\InvalidArgumentException $e) {
+            return $this->pages->account($response->withStatus(422),[
+                'profile_error'=>$e->getMessage(),
+                'profile_old'=>['name'=>mb_substr($data['name'] ?? '',0,100),'email'=>substr($data['email'] ?? '',0,254),'phone'=>substr($data['phone'] ?? '',0,30)],
+            ]);
+        }
+    }
+
     public function submit(Request $request, Response $response, array $args): Response
     {
         $data = (array)$request->getParsedBody();
@@ -44,7 +63,7 @@ final class AuthController
         try {
             $this->users->attempt($data['email'] ?? '',(string)($request->getServerParams()['REMOTE_ADDR'] ?? 'unknown'));
             if ($mode === 'register') {
-                $user = $this->users->register($data['name'] ?? '',$data['email'] ?? '',$data['password'] ?? '',$data['password_confirmation'] ?? '');
+                $user = $this->users->register($data['name'] ?? '',$data['email'] ?? '',$data['password'] ?? '',$data['password_confirmation'] ?? '',$data['phone'] ?? '');
             } else {
                 $user = $this->users->authenticate($data['email'] ?? '',$data['password'] ?? '');
                 if (!$user) throw new \InvalidArgumentException('auth_invalid_login');
@@ -68,7 +87,7 @@ final class AuthController
             if ($status === 429) $response = $response->withHeader('Retry-After','900');
             return $this->pages->render($response->withStatus($status),'auth',[
                 'mode'=>$mode,'auth_error'=>$e->getMessage(),
-                'old'=>['name'=>mb_substr($data['name'] ?? '',0,100),'email'=>substr($data['email'] ?? '',0,254)],
+                'old'=>['name'=>mb_substr($data['name'] ?? '',0,100),'email'=>substr($data['email'] ?? '',0,254),'phone'=>substr($data['phone'] ?? '',0,30)],
             ]);
         }
     }

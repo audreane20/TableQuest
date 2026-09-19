@@ -14,11 +14,13 @@ function check(bool $ok, string $message): void { global $checks; if (!$ok) thro
 function rejects(callable $action, string $key): void { try { $action(); } catch (InvalidArgumentException $e) { check($e->getMessage() === $key, 'Unexpected error'); return; } throw new RuntimeException('Expected '.$key); }
 $db = Database::connect(['dsn'=>'sqlite::memory:','db_user'=>null,'db_password'=>null]);
 $model = new ReservationModel($db);
-$data = ['location_id'=>1,'seating'=>'outdoor','date'=>date('Y-m-d',strtotime('+1 day')),'time'=>'18:00','guests'=>'4','name'=>'Test Guest','email'=>'guest@example.com','requests'=>'Test request'];
+$data = ['location_id'=>1,'seating'=>'outdoor','seating_preference'=>'quiet','date'=>date('Y-m-d',strtotime('+1 day')),'time'=>'18:00','guests'=>'4','name'=>'Test Guest','email'=>'guest@example.com','phone'=>'+1 (514) 555-0134','requests'=>'Test request'];
 check(str_starts_with($model->book($data,'owner-a'),'TQ-'),'Confirmation missing');
 $model->book($data,'owner-b');
 rejects(fn()=> $model->book($data,'owner-c'),'fully_booked');
 check(count($model->history('owner-a')) === 1,'Owner isolation failed');
+check(str_contains($model->history('owner-a')[0]['requests'],'Seating preference: quiet'),'Seating preference not saved');
+check($model->history('owner-a')[0]['phone'] === '+1 (514) 555-0134','Reservation phone not saved');
 $id = (int)$model->history('owner-a')[0]['id'];
 $model->cancel($id,'owner-b');
 check(count($model->available(1,'outdoor',$data['date'],'18:00')) === 0,'Other owner cancelled');
@@ -27,7 +29,7 @@ check(count($model->available(1,'outdoor',$data['date'],'18:00')) === 1,'Capacit
 check($model->history('owner-a')[0]['status'] === 'Cancelled','History lost');
 $model->book($data,'owner-c');
 check((int)$db->query('SELECT COUNT(*) FROM reservations')->fetchColumn() === 3,'Orphan row');
-foreach ([['guests'=>'7'],['guests'=>'2.5'],['date'=>'2026-02-30'],['date'=>date('Y-m-d',strtotime('-1 day'))],['date'=>date('Y-m-d',strtotime('+91 days'))],['time'=>'18:30'],['email'=>'invalid'],['location_id'=>3],['name'=>' '],['seating'=>'roof']] as $invalid) rejects(fn()=> $model->book(array_replace($data,$invalid),'test'),'invalid_booking');
+foreach ([['guests'=>'7'],['guests'=>'2.5'],['date'=>'2026-02-30'],['date'=>date('Y-m-d',strtotime('-1 day'))],['date'=>date('Y-m-d',strtotime('+91 days'))],['time'=>'18:30'],['email'=>'invalid'],['phone'=>'abc'],['location_id'=>3],['name'=>' '],['seating'=>'roof'],['seating_preference'=>'roof']] as $invalid) rejects(fn()=> $model->book(array_replace($data,$invalid),'test'),'invalid_booking');
 $model->book(array_replace($data,['time'=>'20:00']),'owner-a');
 check(count($model->available(1,'outdoor',$data['date'],'20:00')) === 1,'Separate slots collide');
 $model->book(array_replace($data,['seating'=>'indoor']),'owner-a');
@@ -49,7 +51,7 @@ $twig->addFunction(new TwigFunction('url',fn($path='/')=>$path));
 $twig->addFunction(new TwigFunction('money',fn($cents)=>'$'.number_format($cents/100,2)));
 $twig->addGlobal('lang','en'); $twig->addGlobal('csrf','test-csrf'); $twig->addGlobal('current_user',null);
 $profile = new \App\Model\ProfileModel($db);
-$testUser = (new \App\Model\UserModel($db))->register('Store Test','store@example.com','long store password','long store password');
+$testUser = (new \App\Model\UserModel($db))->register('Store Test','store@example.com','Long store password1','Long store password1');
 $_SESSION['user_id'] = $testUser['id'];
 $_SESSION['owner'] = $testUser['owner_token'];
 $controller = new PageController($view,$model,'',$profile); $factory = new ServerRequestFactory();
@@ -68,6 +70,9 @@ foreach (['en','fr'] as $language) {
  $twig->addGlobal('lang',$language); $dictionary = $language === 'fr' ? $fr : $en;
  foreach (['home','shop','wishlist','cart','booking','history'] as $method) check($controller->$method($request,new Response())->getStatusCode() === 200,'Page: '.$method);
  foreach (['locations','menus','about','faq','policies','contact'] as $page) check($controller->page($request,new Response(),['page'=>$page])->getStatusCode() === 200,'Page: '.$page);
+ $menuHtml = (string)$controller->page($request,new Response(),['page'=>'menus'])->getBody();
+ check(substr_count($menuHtml,'class="signature-badge"') === 6,'Expected one signature item per menu category');
+ check(str_contains($menuHtml,'brownie-sundae.webp') && str_contains($menuHtml,'apple-crisp.webp') && str_contains($menuHtml,'lemon-cheesecake.webp') && str_contains($menuHtml,'strawberry-shortcake.webp'),'Four dessert photos missing from menu');
  check($controller->game($request,new Response(),['id'=>1])->getStatusCode() === 200,'Game detail');
 }
 check($controller->game($request,new Response(),['id'=>999])->getStatusCode() === 404,'Missing game status');
@@ -78,4 +83,5 @@ check(!str_contains($escaped,'<script>alert(1)</script>'),'Script not escaped');
 check($controller->availability($request->withQueryParams(['location'=>'3','seating'=>'outdoor','date'=>$data['date'],'time'=>'18:00']),new Response())->getStatusCode() === 422,'Invalid availability');
 require __DIR__.'/auth.php';
 require __DIR__.'/admin.php';
+require __DIR__.'/migration.php';
 echo "Passed $checks checks: bookings, accounts, passwords, throttling, session rotation, ownership, cancellation, CSRF, stock, cart, wishlist, templates, filters, escaping and translations.\n";

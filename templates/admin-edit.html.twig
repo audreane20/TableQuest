@@ -7,7 +7,12 @@
 {% if admin_error %}<p class="flash" role="alert">{{ t(admin_error) }}</p>{% endif %}
 <form method="post" class="admin-form" action="{{ url('/admin/' ~ kind ~ '/' ~ record_id) }}">
 <input type="hidden" name="csrf" value="{{ csrf }}">
-{% if kind == 'games' %}
+{% if kind == 'customers' %}
+<p class="admin-wide">{{ t('admin_customer_edit_note') }}</p>
+<label>{{ t('admin_name') }}<input name="name" value="{{ record.name }}" maxlength="100" required></label>
+<label>{{ t('admin_email') }}<input name="email" type="email" value="{{ record.email }}" maxlength="254" required></label>
+<label>{{ t('phone') }}<input name="phone" type="tel" value="{{ record.phone }}" maxlength="30"></label>
+{% elseif kind == 'games' %}
 {% for key in ['name','players','duration','publisher','languages'] %}<label>{{ t('admin_' ~ key) }}<input name="{{ key }}" value="{{ record[key] }}" maxlength="150" required></label>{% endfor %}
 {% for key in ['price','stock','age'] %}<label>{{ t('admin_' ~ key) }}<input type="number" name="{{ key }}" min="0" max="{{ key == 'price' ? 10000000 : (key == 'stock' ? 100000 : 100) }}" step="1" value="{{ record[key]|default(0) }}" required></label>{% endfor %}
 <label>{{ t('admin_genre') }}<select name="genre">{% for genre in ['strategy','family','party'] %}<option value="{{ genre }}" {{ record.genre == genre ? 'selected' }}>{{ t(genre) }}</option>{% endfor %}</select></label>
@@ -18,6 +23,7 @@
 <label>{{ t('admin_user_id') }}<input name="user_id" type="number" min="1" value="{{ record.user_id }}" required></label>
 <label>{{ t('admin_name') }}<input name="name" maxlength="100" value="{{ record.name }}" required></label>
 <label>{{ t('admin_email') }}<input name="email" type="email" maxlength="254" value="{{ record.email }}" required></label>
+<label>{{ t('phone') }}<input name="phone" type="tel" maxlength="30" value="{{ record.phone }}"></label>
 <label>{{ t('admin_date') }}<input name="date" type="date" value="{{ record.date }}" required></label>
 <label>{{ t('admin_time') }}<select name="time">{% for time in ['12:00','14:00','16:00','18:00','20:00'] %}<option {{ record.time == time ? 'selected' }}>{{ time }}</option>{% endfor %}</select></label>
 <label>{{ t('admin_location') }}<select name="location_id">{% for l in locations %}<option value="{{ l.id }}" {{ record.location_id == l.id ? 'selected' }}>{{ l.name }}</option>{% endfor %}</select></label>
@@ -28,6 +34,6 @@
 {% endif %}
 <div class="admin-wide"><button class="button" name="action" value="save">{{ t('admin_save') }}</button></div>
 </form>
-{% if record_id != 'new' %}<details class="admin-delete"><summary>{{ t('admin_delete') }}</summary><p>{{ t('admin_delete_help') }}</p><form method="post" action="{{ url('/admin/' ~ kind ~ '/' ~ record_id) }}"><input type="hidden" name="csrf" value="{{ csrf }}"><label><input type="checkbox" name="confirm" value="yes" required> {{ t('admin_confirm') }}</label><button class="button" name="action" value="delete">{{ t('admin_delete') }}</button></form></details>{% endif %}
+{% if record_id != 'new' and kind != 'customers' %}<details class="admin-delete"><summary>{{ t('admin_delete') }}</summary><p>{{ t('admin_delete_help') }}</p><form method="post" action="{{ url('/admin/' ~ kind ~ '/' ~ record_id) }}"><input type="hidden" name="csrf" value="{{ csrf }}"><label><input type="checkbox" name="confirm" value="yes" required> {{ t('admin_confirm') }}</label><button class="button" name="action" value="delete">{{ t('admin_delete') }}</button></form></details>{% endif %}
 </section>
 {% endblock %}

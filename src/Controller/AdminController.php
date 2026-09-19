@@ -42,9 +42,14 @@ final class AdminController
     public function edit(Request $request, Response $response, array $args): Response
     {
         if ($denied = $this->authorize($response)) return $denied;
+        if ($args['kind'] === 'customers' && $args['id'] === 'new') return $this->pages->render($response->withStatus(404),'error',['message'=>'not_found']);
         $record = [];
         if ($args['id'] !== 'new') {
-            $record = $args['kind'] === 'games' ? (Catalog::games()[(int)$args['id']] ?? null) : $this->admin->reservation((int)$args['id']);
+            $record = match ($args['kind']) {
+                'games'=>Catalog::games()[(int)$args['id']] ?? null,
+                'customers'=>$this->users->find((int)$args['id']),
+                default=>$this->admin->reservation((int)$args['id']),
+            };
             if (!$record) return $this->pages->render($response->withStatus(404),'error',['message'=>'not_found']);
             if ($args['kind'] === 'reservations') {
                 $record['date'] = $record['booking_date']; $record['time'] = $record['booking_time'];
@@ -62,12 +67,17 @@ final class AdminController
         if (empty($_SESSION['csrf']) || !hash_equals($_SESSION['csrf'],$data['csrf'] ?? '')) return $this->pages->render($response->withStatus(403),'error',['message'=>'security_error']);
         $id = $args['id'] === 'new' ? null : (int)$args['id'];
         try {
-            if ($id && !($args['kind'] === 'games' ? (Catalog::games()[$id] ?? null) : $this->admin->reservation($id))) return $this->pages->render($response->withStatus(404),'error',['message'=>'not_found']);
+            if ($args['kind'] === 'customers' && !$id) return $this->pages->render($response->withStatus(404),'error',['message'=>'not_found']);
+            if ($id && !(match ($args['kind']) { 'games'=>Catalog::games()[$id] ?? null, 'customers'=>$this->users->find($id), default=>$this->admin->reservation($id) })) return $this->pages->render($response->withStatus(404),'error',['message'=>'not_found']);
             if (($data['action'] ?? '') === 'delete') {
+                if ($args['kind'] === 'customers') throw new \InvalidArgumentException('admin_invalid');
                 if (!$id || ($data['confirm'] ?? '') !== 'yes') throw new \InvalidArgumentException('admin_confirm');
                 $this->admin->delete($args['kind'],$id);
             } elseif ($args['kind'] === 'games') $this->admin->saveGame($id,$data);
-            else $this->admin->saveReservation($id,$data);
+            elseif ($args['kind'] === 'customers') {
+                $updated = $this->users->saveProfile($id,$data['name'] ?? '',$data['email'] ?? '',$data['phone'] ?? '');
+                if ($id === (int)$_SESSION['user_id']) $_SESSION['session_version'] = (int)$updated['session_version'];
+            } else $this->admin->saveReservation($id,$data);
             $_SESSION['flash'] = ['key'=>'admin_saved'];
             return $response->withHeader('Location',$this->base.'/admin?tab='.$args['kind'])->withStatus(303);
         } catch (\InvalidArgumentException $e) {

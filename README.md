@@ -47,7 +47,7 @@ locations, menus, reservations, customer orders, promotions, reviews, blog, and 
 
 The TableQuest API is documented using the OpenAPI 3.0 specification.
 
-[View the TableQuest OpenAPI specification](openapi.yaml)
+[View the TableQuest OpenAPI specification](docs/openapi.yaml)
 
 ## Main API Resources
 

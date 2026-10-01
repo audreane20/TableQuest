@@ -77,4 +77,3 @@ TODO:
 - Add more in menu, ex: Alcoholic drinks with their name and contents
 - Create an error 404 page
 
-- 

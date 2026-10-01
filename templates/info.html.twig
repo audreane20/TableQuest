@@ -1,0 +1,13 @@
+{% extends 'base.html.twig' %}
+{% block title %}{{ t(page) }}{% endblock %}
+{% block content %}<section class="container section prose"><div class="eyebrow">TABLEQUEST</div><h1 class="page-title">{{ t(page) }}</h1>
+{% if page == 'about' %}
+<p class="lead">{{ t('about_text') }}</p><div class="info-grid"><article class="panel"><h2>{{ t('about_cafe_title') }}</h2><p>{{ t('about_cafe_text') }}</p></article><article class="panel"><h2>{{ t('about_shop_title') }}</h2><p>{{ t('about_shop_text') }}</p></article></div><div class="panel"><h2>{{ t('about_project_title') }}</h2><p>{{ t('about_project_text') }}</p></div>
+{% elseif page == 'faq' %}
+<p class="lead">{{ t('faq_intro') }}</p>{% for id in 1..6 %}<details class="panel faq-item" {{ loop.first ? 'open' }}><summary>{{ t('faq_q' ~ id) }}</summary><p>{{ t('faq_a' ~ id) }}</p></details>{% endfor %}
+{% elseif page == 'policies' %}
+<p class="lead">{{ t('policies_intro') }}</p>{% for id in 1..5 %}<article class="panel policy-item"><h2>{{ t('policy_title' ~ id) }}</h2><p>{{ t('policy_text' ~ id) }}</p></article>{% endfor %}
+{% elseif page == 'contact' %}
+<p class="lead">{{ t('contact_intro') }}</p><div class="panel"><h2>{{ t('contact_help_title') }}</h2><p>{{ t('contact_help_text') }}</p><p><a class="underlined" href="{{ url('/faq') }}">{{ t('faq') }} →</a></p></div><div class="panel"><h2>{{ t('contact_visit_title') }}</h2><p>{{ t('contact_visit_text') }}</p><a class="underlined" href="{{ url('/locations') }}">{{ t('locations') }} →</a></div><p class="muted">{{ t('contact_sample_note') }}</p>
+{% endif %}
+<a class="button" href="{{ url('/shop') }}">{{ t('explore') }} →</a></section>{% endblock %}

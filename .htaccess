@@ -1,0 +1,6 @@
+Options -Indexes
+RewriteEngine On
+# Build the redirect from the URL, not Apache's Windows filesystem path.
+RewriteCond %{REQUEST_URI} ^(.*/)$
+RewriteRule ^$ %1public/ [R=302,L]
+RewriteRule ^(?!public(?:/|$)). - [F,L]

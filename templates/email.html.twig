@@ -1,0 +1,24 @@
+{% extends 'base.html.twig' %}
+{% block title %}{{ t(mode) }}{% endblock %}
+{% block content %}
+<section class="container section prose">
+  <div class="eyebrow">TABLEQUEST</div><h1 class="page-title">{{ t(mode) }}</h1>
+  <div class="panel auth-panel">
+    {% if email_error %}<div class="auth-error" role="alert">{{ t(email_error) }}</div>{% endif %}
+    {% if email_notice %}<p role="status">{{ t(email_notice) }}</p>{% endif %}
+    {% if not invalid_link and mode != 'resend-verification' %}
+    <form method="post" action="{{ url('/' ~ mode) }}" class="auth-form">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      {% if mode == 'forgot-password' %}
+        <p>{{ t('email_reset_intro') }}</p><label>{{ t('email') }}<input name="email" type="email" autocomplete="email" maxlength="254" required></label>
+      {% elseif mode == 'reset-password' %}
+        <label>{{ t('password') }}<input type="password" name="password" autocomplete="new-password" minlength="8" maxlength="72" aria-describedby="reset-hint" required></label><p class="muted fineprint" id="reset-hint">{{ t('auth_password_rule') }}</p>
+        <label>{{ t('password_confirmation') }}<input type="password" name="password_confirmation" autocomplete="new-password" required></label>
+      {% else %}<p>{{ t('email_verify_intro') }}</p>{% endif %}
+      <button class="button">{{ t(mode == 'forgot-password' ? 'email_send_reset' : mode) }} →</button>
+    </form>
+    {% endif %}
+    <div class="account-links"><a class="underlined" href="{{ url('/login') }}">{{ t('login') }}</a>{% if invalid_link %}<a class="underlined" href="{{ url(mode == 'verify-email' ? '/account' : '/forgot-password') }}">{{ t('email_new_link') }}</a>{% endif %}</div>
+  </div>
+</section>
+{% endblock %}

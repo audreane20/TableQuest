@@ -1,0 +1,102 @@
+<?php
+declare(strict_types=1);
+
+use App\Controller\PageController;
+use App\Controller\AuthController;
+use App\Model\UserModel;
+use App\Model\ProfileModel;
+use App\Model\AccountTokenModel;
+use App\Service\AccountMailer;
+use App\Controller\EmailController;
+use App\Model\Database;
+use App\Model\ReservationModel;
+use Slim\Factory\AppFactory;
+use Slim\Views\Twig;
+use Slim\Views\TwigMiddleware;
+use Twig\TwigFunction;
+
+require __DIR__.'/../vendor/autoload.php';
+$config = require __DIR__.'/../config.example.php';
+if (is_file(__DIR__.'/../config.local.php')) $config = array_replace($config, require __DIR__.'/../config.local.php');
+date_default_timezone_set($config['timezone']);
+session_name('tablequest');
+session_start(['cookie_httponly'=>true,'cookie_samesite'=>'Lax','cookie_secure'=>!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off','use_strict_mode'=>true]);
+$_SESSION['csrf'] ??= bin2hex(random_bytes(32));
+$_SESSION['owner'] ??= bin2hex(random_bytes(32));
+if (isset($_GET['lang']) && in_array($_GET['lang'],['en','fr'],true)) $_SESSION['lang'] = $_GET['lang'];
+$lang = $_SESSION['lang'] ?? 'en';
+$translations = require __DIR__.'/../src/translations/'.$lang.'.php';
+$base = rtrim(str_replace('\\','/',dirname($_SERVER['SCRIPT_NAME'] ?? '')), '/.');
+if (PHP_SAPI === 'cli-server') $base = '';
+$app = AppFactory::create();
+$app->setBasePath($base);
+$view = Twig::create(__DIR__.'/../templates',['cache'=>false,'strict_variables'=>false]);
+$twig = $view->getEnvironment();
+$twig->addFunction(new TwigFunction('t',static fn(string $key): string => $translations[$key] ?? $key));
+$twig->addFunction(new TwigFunction('url',static fn(string $path='/'): string => $base.$path));
+$twig->addFunction(new TwigFunction('money',static fn(int $cents): string => $lang === 'fr' ? number_format($cents/100,2,',',' ').' $' : '$'.number_format($cents/100,2)));
+$twig->addGlobal('lang',$lang);
+$twig->addGlobal('csrf',$_SESSION['csrf']);
+$path = parse_url($_SERVER['REQUEST_URI'],PHP_URL_PATH) ?: '/';
+$relativePath = $base !== '' && str_starts_with($path,$base) ? substr($path,strlen($base)) : $path;
+$twig->addGlobal('current_path',$relativePath ?: '/');
+$languageQuery = $_GET;
+$languageQuery['lang'] = $lang === 'en' ? 'fr' : 'en';
+$twig->addGlobal('language_url',$base.($relativePath ?: '/').'?'.http_build_query($languageQuery));
+$database = Database::connect($config);
+\App\Model\Catalog::useDatabase($database);
+$users = new UserModel($database);
+$profile = new ProfileModel($database);
+$currentUser = isset($_SESSION['user_id']) ? $users->find((int)$_SESSION['user_id']) : null;
+if (isset($_SESSION['user_id']) && (!$currentUser || (int)($_SESSION['session_version'] ?? 0) !== (int)$currentUser['session_version'])) {
+    $savedLanguage = $_SESSION['lang'] ?? 'en';
+    $_SESSION = ['lang'=>$savedLanguage,'owner'=>bin2hex(random_bytes(32)),'csrf'=>bin2hex(random_bytes(32))];
+    session_regenerate_id(true);
+    $twig->addGlobal('csrf',$_SESSION['csrf']);
+    $currentUser = null;
+}
+if ($currentUser) {
+    $_SESSION['owner'] = $currentUser['owner_token'];
+    if (isset($_SESSION['cart']) || isset($_SESSION['wishlist'])) {
+        $profile->importLegacy((int)$currentUser['id'],$_SESSION['cart'] ?? [],$_SESSION['wishlist'] ?? []);
+        unset($_SESSION['cart'],$_SESSION['wishlist']);
+    }
+}
+$twig->addGlobal('current_user',$currentUser);
+$controller = new PageController($view,new ReservationModel($database),$base,$profile);
+$emailController = new EmailController($controller,$users,new AccountTokenModel($database),new AccountMailer($config),$base);
+$auth = new AuthController($controller,$users,$base,$profile,$emailController);
+$admin = new \App\Controller\AdminController($controller,$users,new \App\Model\AdminModel($database),$base);
+$app->get('/admin',[$admin,'dashboard']);
+$app->post('/admin/reservations/cancel',[$admin,'cancel']);
+$app->get('/admin/{kind:games|reservations|customers}/{id:new|[0-9]+}',[$admin,'edit']);
+$app->post('/admin/{kind:games|reservations|customers}/{id:new|[0-9]+}',[$admin,'save']);
+$app->get('/{email_mode:forgot-password|reset-password|verify-email|resend-verification}',[$emailController,'form']);
+$app->post('/{email_mode:forgot-password|reset-password|verify-email|resend-verification}',[$emailController,'submit']);
+$app->get('/{mode:login|register}',[$auth,'form']);
+$app->post('/{mode:login|register|logout}',[$auth,'submit']);
+$app->get('/account',[$auth,'account']);
+$app->post('/account/profile',[$auth,'updateProfile']);
+$app->get('/',[$controller,'home']);
+$app->get('/shop',[$controller,'shop']);
+$app->get('/games/{id:[0-9]+}',[$controller,'game']);
+$app->get('/wishlist',[$controller,'wishlist']);
+$app->get('/cart',[$controller,'cart']);
+$app->get('/book',[$controller,'booking']);
+$app->get('/reservations',[$controller,'history']);
+$app->get('/api/availability',[$controller,'availability']);
+$app->post('/actions/{action}',[$controller,'action']);
+$app->get('/{page}',[$controller,'page']);
+$app->add(TwigMiddleware::create($app,$view));
+$app->addBodyParsingMiddleware();
+$app->addRoutingMiddleware();
+$errors = $app->addErrorMiddleware((bool)$config['debug'],true,true);
+$errors->setDefaultErrorHandler(function ($request, $exception) use ($app,$controller) {
+    $status = $exception instanceof \Slim\Exception\HttpException ? $exception->getCode() : 500;
+    if ($status >= 500) error_log((string)$exception);
+    return $controller->render($app->getResponseFactory()->createResponse($status),'error',['message'=>$status === 404 ? 'not_found' : 'error']);
+});
+$app->add(function ($request,$handler) {
+    return $handler->handle($request)->withHeader('X-Content-Type-Options','nosniff')->withHeader('Referrer-Policy','strict-origin-when-cross-origin')->withHeader('X-Frame-Options','DENY')->withHeader('Cache-Control','no-store')->withHeader('Content-Security-Policy',"default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'");
+});
+$app->run();

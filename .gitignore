@@ -1,0 +1,6 @@
+/vendor/
+/var/*
+!/var/.gitkeep
+/config.local.php
+/.env
+/.phpunit.cache/

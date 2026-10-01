@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="{{ lang }}">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="{{ t('footer') }}"><meta name="robots" content="noindex,nofollow">
+  <title>{% block title %}{{ t('home') }}{% endblock %} · TableQuest</title>
+  <link rel="icon" href="{{ url('/assets/tablequest-logo.png') }}" type="image/png">
+  <link rel="stylesheet" href="{{ url('/assets/styles.css') }}">
+  <link rel="stylesheet" href="{{ url('/assets/theme.css') }}">
+  <link rel="stylesheet" href="{{ url('/assets/auth.css') }}">
+  {% if current_path starts with '/admin' %}<link rel="stylesheet" href="{{ url('/assets/admin.css') }}">{% endif %}
+  <script src="{{ url('/assets/app.js') }}" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">{{ lang == 'fr' ? 'Aller au contenu' : 'Skip to content' }}</a>
+  <div class="announcement">{{ t('tagline') }} <span>✦</span> MONTRÉAL & QUÉBEC</div>
+  <header class="header">
+    <a class="brand" href="{{ url('/') }}" aria-label="TableQuest — {{ t('home') }}"><img src="{{ url('/assets/tablequest-logo.png') }}" width="160" height="120" alt="TableQuest"></a>
+    <nav class="nav" aria-label="{{ lang == 'fr' ? 'Navigation principale' : 'Main navigation' }}">
+      <a class="{{ current_path == '/shop' ? 'active' }}" href="{{ url('/shop') }}">{{ t('shop') }}</a>
+      <a class="{{ current_path == '/locations' ? 'active' }}" href="{{ url('/locations') }}">{{ t('locations') }}</a>
+      <a class="{{ current_path == '/menus' ? 'active' }}" href="{{ url('/menus') }}">{{ t('menus') }}</a>
+    </nav>
+    <div class="header-actions">
+      {% if current_user.is_admin %}<a class="account-link" href="{{ url('/admin') }}">{{ t('admin') }}</a>{% endif %}
+      <a class="account-link" href="{{ url(current_user ? '/account' : '/login') }}">{{ t(current_user ? 'account' : 'login') }}</a>
+      <a class="language" href="{{ language_url }}" lang="{{ lang == 'en' ? 'fr' : 'en' }}">{{ lang == 'en' ? 'FR' : 'EN' }}</a>
+      <a class="icon-link" href="{{ url('/wishlist') }}" aria-label="{{ t('wishlist') }}">♡<span class="count">{{ wishlist|length }}</span></a>
+      <a class="icon-link bag" href="{{ url('/cart') }}" aria-label="{{ t('cart') }}"><svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h18l-1.4 12H4.4L3 8Z"/><path d="M8 9V6a4 4 0 0 1 8 0v3"/></svg><span class="count">{{ cart_count }}</span></a>
+      <a class="button small" href="{{ url('/book') }}">{{ t('book') }} <span>↗</span></a>
+    </div>
+  </header>
+  <main id="main">
+    {% if flash %}<div class="flash container" role="status">{{ t(flash.key) }} <strong>{{ flash.detail }}</strong></div>{% endif %}
+    {% block content %}{% endblock %}
+  </main>
+  <footer>
+    <div class="container footer-grid">
+      <div><a class="brand" href="{{ url('/') }}"><img src="{{ url('/assets/tablequest-logo.png') }}" width="180" height="135" alt="TableQuest"></a><p>{{ t('footer') }}</p><p class="muted">{{ t('team') }}</p></div>
+      <div><h3>{{ t('browse') }}</h3><a href="{{ url('/shop') }}">{{ t('shop') }}</a><a href="{{ url('/wishlist') }}">{{ t('wishlist') }}</a><a href="{{ url('/cart') }}">{{ t('cart') }}</a></div>
+      <div><h3>{{ t('visit_us') }}</h3><a href="{{ url('/book') }}">{{ t('book') }}</a><a href="{{ url('/reservations') }}">{{ t('history') }}</a><a href="{{ url('/locations') }}">{{ t('locations') }}</a><a href="{{ url('/menus') }}">{{ t('menus') }}</a></div>
+      <div><h3>{{ t('learn') }}</h3><a href="{{ url('/about') }}">{{ t('about') }}</a><a href="{{ url('/faq') }}">{{ t('faq') }}</a><a href="{{ url('/policies') }}">{{ t('policies') }}</a><a href="{{ url('/contact') }}">{{ t('contact') }}</a></div>
+    </div>
+    <div class="container footer-bottom"><span>© {{ 'now'|date('Y') }} TableQuest</span><span>{{ t('demo') }}</span></div>
+  </footer>
+</body>
+</html>

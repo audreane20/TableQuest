@@ -2,7 +2,7 @@
 
 Tester: Kiara Bartuccio
 Date: 2026-10-10
-Tested commit SHA: git rev-parse HEAD 74e4423a4191d00ee97c02ea15f7b20b98f8b7f5
+Tested commit SHA: git rev-parse HEAD 5b0debacabcd2fa6237ec1b0acaf4223796f06f8
 
 | Check | Database | Expected | Actual | Pass/fail |
 |---|---|---|---|---|

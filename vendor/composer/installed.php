@@ -3,7 +3,7 @@
         'name' => 'tablequest/tablequest',
         'pretty_version' => 'dev-main',
         'version' => 'dev-main',
-        'reference' => 'c84730b57dfa7a58d9de1ade58f2f17ea4429851',
+        'reference' => '74e4423a4191d00ee97c02ea15f7b20b98f8b7f5',
         'type' => 'library',
         'install_path' => __DIR__ . '/../../',
         'aliases' => array(),
@@ -178,7 +178,7 @@
         'tablequest/tablequest' => array(
             'pretty_version' => 'dev-main',
             'version' => 'dev-main',
-            'reference' => 'c84730b57dfa7a58d9de1ade58f2f17ea4429851',
+            'reference' => '74e4423a4191d00ee97c02ea15f7b20b98f8b7f5',
             'type' => 'library',
             'install_path' => __DIR__ . '/../../',
             'aliases' => array(),

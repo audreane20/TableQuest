@@ -19,6 +19,16 @@ require __DIR__.'/../vendor/autoload.php';
 $config = require __DIR__.'/../config.example.php';
 if (is_file(__DIR__.'/../config.local.php')) $config = array_replace($config, require __DIR__.'/../config.local.php');
 date_default_timezone_set($config['timezone']);
+// Use a project-local folder for PHP sessions.
+$sessionDirectory = __DIR__ . '/../var/sessions';
+if (
+    !is_dir($sessionDirectory)
+    && !mkdir($sessionDirectory, 0700, true)
+    && !is_dir($sessionDirectory)
+) {
+    throw new \RuntimeException('Cannot create session directory');
+}
+session_save_path($sessionDirectory);
 session_name('tablequest');
 session_start(['cookie_httponly'=>true,'cookie_samesite'=>'Lax','cookie_secure'=>!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off','use_strict_mode'=>true]);
 $_SESSION['csrf'] ??= bin2hex(random_bytes(32));
@@ -86,6 +96,9 @@ $app->get('/book',[$controller,'booking']);
 $app->get('/reservations',[$controller,'history']);
 $app->get('/api/availability',[$controller,'availability']);
 $app->post('/actions/{action}',[$controller,'action']);
+$gameApi = new \App\Controller\GameApiController($database);
+$app->get('/api/v1/games', [$gameApi, 'index']);
+$app->get('/api/v1/games/{gameId:[0-9]+}', [$gameApi, 'show']);
 $app->get('/{page}',[$controller,'page']);
 $app->add(TwigMiddleware::create($app,$view));
 $app->addBodyParsingMiddleware();

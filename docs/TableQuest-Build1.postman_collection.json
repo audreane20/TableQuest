@@ -1,0 +1,162 @@
+{
+  "info": {
+    "_postman_id": "56b0ea0e-04aa-4fd0-aa6f-3ca2a415df07",
+    "name": "TableQuest Build 1",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "58480142",
+    "_collection_link": "https://go.postman.co/collection/58480142-56b0ea0e-04aa-4fd0-aa6f-3ca2a415df07?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "01-Existing game-200",
+      "item": [
+        {
+          "name": "01 — Existing game — 200",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8085/api/v1/games/1",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8085",
+              "path": [
+                "api",
+                "v1",
+                "games",
+                "1"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "02 — Missing game — 404",
+      "item": [
+        {
+          "name": "02 — Missing game — 404",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8085/api/v1/games/999999",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8085",
+              "path": [
+                "api",
+                "v1",
+                "games",
+                "999999"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "03 — Populated games list — 200",
+      "item": [
+        {
+          "name": "01 — Existing game — 200",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8085/api/v1/games",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8085",
+              "path": [
+                "api",
+                "v1",
+                "games"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "04 — Empty games list — 200",
+      "item": [
+        {
+          "name": "04 — Empty games list — 200",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8085/api/v1/games",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8085",
+              "path": [
+                "api",
+                "v1",
+                "games"
+              ]
+            },
+            "description": "Fixture: tablequest_build1_empty.\n\nBefore running:\n\n- Configure the backend to use tablequest_build1_empty.\n    \n- Keep its games table empty.\n    \n- Do not run the seed command.\n    \n- Restart PHP.\n    \n\nExpected: HTTP 200 with \\[\\].\n\nAfter running:  \nRestore the backend configuration to tablequest,  \nrestart PHP and verify the populated list."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "TableQuest Build1",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:8085/api/v1/games/999999",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8085",
+          "path": [
+            "api",
+            "v1",
+            "games",
+            "999999"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "01 — Existing game — 200",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:8085/api/v1/games/999999",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8085",
+          "path": [
+            "api",
+            "v1",
+            "games",
+            "999999"
+          ]
+        }
+      },
+      "response": []
+    }
+  ]
+}

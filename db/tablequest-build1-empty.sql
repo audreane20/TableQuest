@@ -1,0 +1,90 @@
+-- TableQuest: the single schema for reservations, accounts, carts, favorites and email security.
+-- Import this file directly in phpMyAdmin. Existing rows are preserved.
+-- The local SQLite connection adapts this same schema automatically.
+CREATE DATABASE IF NOT EXISTS tablequest_build1_empty CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE tablequest_build1_empty;
+CREATE TABLE IF NOT EXISTS reservations (
+ id INTEGER PRIMARY KEY AUTO_INCREMENT,
+ confirmation VARCHAR(24) NOT NULL UNIQUE,
+ owner_token VARCHAR(64) NOT NULL,
+ location_id INTEGER NOT NULL,
+ table_number INTEGER NOT NULL,
+ seating VARCHAR(10) NOT NULL,
+ booking_date VARCHAR(10) NOT NULL,
+ booking_time VARCHAR(5) NOT NULL,
+ guests INTEGER NOT NULL,
+ name VARCHAR(100) NOT NULL,
+ email VARCHAR(254) NOT NULL,
+ phone VARCHAR(30) NOT NULL DEFAULT '',
+ requests TEXT NOT NULL,
+ status VARCHAR(12) NOT NULL DEFAULT 'Confirmed',
+ created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB;
+CREATE TABLE IF NOT EXISTS reservation_slots (
+ location_id INTEGER NOT NULL,
+ table_number INTEGER NOT NULL,
+ seating VARCHAR(10) NOT NULL,
+ booking_date VARCHAR(10) NOT NULL,
+ booking_time VARCHAR(5) NOT NULL,
+ reservation_id INTEGER NOT NULL,
+ PRIMARY KEY (location_id, table_number, seating, booking_date, booking_time),
+ FOREIGN KEY (reservation_id) REFERENCES reservations(id)
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS users (
+ id INTEGER PRIMARY KEY AUTO_INCREMENT,
+ name VARCHAR(100) NOT NULL,
+ email VARCHAR(254) NOT NULL UNIQUE,
+ phone VARCHAR(30) NOT NULL DEFAULT '',
+ password_hash VARCHAR(255) NOT NULL,
+ owner_token VARCHAR(64) NOT NULL UNIQUE,
+ created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB;
+CREATE TABLE IF NOT EXISTS auth_attempts (
+ id INTEGER PRIMARY KEY AUTO_INCREMENT,
+ identity_key VARCHAR(64) NOT NULL,
+ ip_key VARCHAR(64) NOT NULL,
+ attempted_at INTEGER NOT NULL,
+ INDEX auth_attempt_identity (identity_key, attempted_at),
+ INDEX auth_attempt_ip (ip_key, attempted_at)
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS cart_items (
+ user_id INTEGER NOT NULL,
+ game_id INTEGER NOT NULL,
+ quantity INTEGER NOT NULL CHECK (quantity > 0),
+ PRIMARY KEY (user_id, game_id),
+ FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+CREATE TABLE IF NOT EXISTS favorites (
+ user_id INTEGER NOT NULL,
+ game_id INTEGER NOT NULL,
+ PRIMARY KEY (user_id, game_id),
+ FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS account_security (
+ user_id INTEGER PRIMARY KEY,
+ verified_at VARCHAR(19) NULL,
+ session_version INTEGER NOT NULL DEFAULT 0,
+ FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+CREATE TABLE IF NOT EXISTS account_tokens (
+ token_hash VARCHAR(64) PRIMARY KEY,
+ user_id INTEGER NOT NULL,
+ purpose VARCHAR(10) NOT NULL,
+ expires_at INTEGER NOT NULL,
+ UNIQUE (user_id, purpose),
+ FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS admin_users (
+ user_id INTEGER PRIMARY KEY,
+ FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS games (
+ id INTEGER PRIMARY KEY AUTO_INCREMENT,
+ data TEXT NOT NULL,
+ deleted INTEGER NOT NULL DEFAULT 0
+) ENGINE=InnoDB;

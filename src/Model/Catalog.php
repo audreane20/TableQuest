@@ -8,10 +8,7 @@ final class Catalog
 
     public static function useDatabase(\PDO $db): void
     {
-        if ((int)$db->query('SELECT COUNT(*) FROM games')->fetchColumn() === 0) {
-            $insert = $db->prepare(($db->getAttribute(\PDO::ATTR_DRIVER_NAME) === 'sqlite' ? 'INSERT OR IGNORE' : 'INSERT IGNORE').' INTO games (id,data) VALUES (?,?)');
-            foreach (self::samples() as $id=>$game) $insert->execute([$id,json_encode($game,JSON_THROW_ON_ERROR)]);
-        }
+       
         self::$db = $db;
     }
 

@@ -4,8 +4,8 @@
 
 | Method | URI | Status |
 |---|---|---|
-| GET | /api/v1/games | Implemented; verification pending |
-| GET | /api/v1/games/{gameId} | Implemented; verification pending |
+| GET | /api/v1/games | Verified 200 array, populated and empty, 2026-10-12 |
+| GET | /api/v1/games/{gameId} | Verified 200 object and unknown-ID 404, 2026-10-12 |
 | POST | /api/v1/games | Planned — Build 2 |
 | PATCH | /api/v1/games/{gameId} | Planned — Build 2 |
 | DELETE | /api/v1/games/{gameId} | Planned — Build 2 |

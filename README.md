@@ -1,4 +1,7 @@
 # TableQuest
+
+**Build 1:** [Start the demo, import Postman requests, and review verified results](docs/BUILD1-GUIDE.md). [Database ER diagram](docs/SCHEMA.md).
+
 TableQuest is a bilingual restaurant booking and online board game store
 platform inspired by board game cafés such as Randolph. Customers can reserve
 tables, view restaurant locations and menus, find games available at specific
@@ -8,7 +11,7 @@ Users will have accounts for managing reservations, orders, addresses, and
 wishlists. Administrators will be able to manage games, inventory, restaurant
 locations, menus, reservations, customer orders, promotions, reviews, blog, and website policies, and add games.
 
-## Main Features
+## Product scope (implemented and planned features)
 
 - English and French support
 - Restaurant table reservations
@@ -49,8 +52,8 @@ locations, menus, reservations, customer orders, promotions, reviews, blog, and 
 
 - PHP 8.2 or newer within PHP 8.x.
 - Composer 2.
-- MySQL.
-- PHP PDO and `pdo_mysql`.
+- MySQL for Wampoon, or SQLite for the isolated demonstration.
+- PHP PDO and `pdo_mysql` (MySQL) or `pdo_sqlite` (SQLite).
 - Wampoon on Windows for the commands below.
 
 ### Install dependencies
@@ -60,14 +63,14 @@ Open a PowerShell terminal in the TableQuest folder containing `composer.json`.
 Run:
 
 ```powershell
-& "E:\Wampoon\composer.bat" install
+& "E:\eCommerce\Wampoon\composer.bat" install
 ```
 
 If Composer and PHP are configured on PATH, use `composer install`.
 
 ### Import the database
 
-1. Open `E:\Wampoon\WampoonControl.exe`.
+1. Open `E:\eCommerce\Wampoon\WampoonControl.exe`.
 2. Start MySQL and the services required to open phpMyAdmin.
 3. Open phpMyAdmin.
 4. Select **Import**.
@@ -108,10 +111,10 @@ The supplied synthetic games are:
 | 5 | Dixit | 4999 | 0 |
 | 6 | Ticket to Ride | 6999 | 9 |
 
-After adding the explicit `bin/seed-games.php` script and `Catalog::seed()` method, populate the configured database with:
+Populate an empty configured database with the explicit seed command below. It preserves any nonempty games table:
 
 ```powershell
-& "E:\Wampoon\apps\php\php.exe" -d "extension_dir=E:/Wampoon/apps/php/ext" -d "browscap=" bin/seed-games.php
+& "E:\eCommerce\Wampoon\apps\php\php.exe" -d "extension_dir=E:/eCommerce/Wampoon/apps/php/ext" -d "browscap=" bin/seed-games.php
 ```
 
 Normal HTTP startup must not automatically reseed an empty database.
@@ -127,13 +130,13 @@ SELECT id, data, deleted FROM games ORDER BY id;
 Create the session directory once:
 
 ```powershell
-New-Item -ItemType Directory -Force -Path "E:\Wampoon\apps\temp\sessions"
+New-Item -ItemType Directory -Force -Path "E:\eCommerce\Wampoon\apps\temp\sessions"
 ```
 
 From the TableQuest repository root, start PHP:
 
 ```powershell
-& "E:\Wampoon\apps\php\php.exe" -d "extension_dir=E:/Wampoon/apps/php/ext" -d "browscap=" -d "session.save_path=E:/Wampoon/apps/temp/sessions" -S localhost:8085 -t public public/router.php
+& "E:\eCommerce\Wampoon\apps\php\php.exe" -d "extension_dir=E:/eCommerce/Wampoon/apps/php/ext" -d "browscap=" -d "session.save_path=E:/eCommerce/Wampoon/apps/temp/sessions" -S localhost:8085 -t public public/router.php
 ```
 
 Keep the terminal running. Press **Ctrl+C** to stop the server.
@@ -149,9 +152,9 @@ The overrides correct Wampoon's extension and session paths and disable the unav
 | HTML game detail | http://localhost:8085/games/1 |
 | JSON game collection | http://localhost:8085/api/v1/games |
 | JSON individual game | http://localhost:8085/api/v1/games/1 |
-| API demonstration page, once implemented | http://localhost:8085/build1 |
+| API demonstration page | http://localhost:8085/build1 |
 
-The collection handler has returned six games during development. Clean JSON and HTTP status checks must still be recorded. The individual handler and demonstration page require verification.
+The current isolated SQLite checks pass all four required HTTP cases and browser states. See [Build 1 demonstration guide](docs/BUILD1-GUIDE.md) for the two test servers, Postman requests, actual results, and remaining submission evidence.
 
 ### Project structure
 
@@ -189,4 +192,4 @@ The TableQuest API is documented using the OpenAPI 3.0 specification.
 - Reservations
 - Orders
 - Users
-- 
+-

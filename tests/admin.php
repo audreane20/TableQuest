@@ -3,6 +3,7 @@ use Slim\Psr7\Response;
 // Run after existing tests so catalogue mutations remain isolated from their fixtures.
 $db = \App\Model\Database::connect(['dsn'=>'sqlite::memory:','db_user'=>null,'db_password'=>null]);
 \App\Model\Catalog::useDatabase($db);
+\App\Model\Catalog::seed($db);
 $users = new \App\Model\UserModel($db);
 $member = $users->register('Member','member@example.com','Test password twelve1','Test password twelve1');
 $manager = $users->register('Manager','manager@example.com','Test password twelve1','Test password twelve1');

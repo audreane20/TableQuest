@@ -1,0 +1,92 @@
+{
+    "testedAt": "2026-10-12T21:16:50+00:00",
+    "database": "isolated SQLite fixtures",
+    "checks": 38,
+    "databaseRow": {
+        "id": 1,
+        "name": "Catan",
+        "price": 5999
+    },
+    "fixtureRestored": true,
+    "results": [
+        {
+            "url": "http://127.0.0.1:8086/api/v1/games/1",
+            "expectedStatus": 200,
+            "actualStatus": 200,
+            "contentType": "application/json",
+            "body": {
+                "id": 1,
+                "name": "Catan",
+                "priceCents": 5999,
+                "genre": "strategy",
+                "stock": 12
+            }
+        },
+        {
+            "url": "http://127.0.0.1:8086/api/v1/games/999999",
+            "expectedStatus": 404,
+            "actualStatus": 404,
+            "contentType": "application/json",
+            "body": {
+                "error": "Game not found"
+            }
+        },
+        {
+            "url": "http://127.0.0.1:8086/api/v1/games",
+            "expectedStatus": 200,
+            "actualStatus": 200,
+            "contentType": "application/json",
+            "body": [
+                {
+                    "id": 1,
+                    "name": "Catan",
+                    "priceCents": 5999,
+                    "genre": "strategy",
+                    "stock": 12
+                },
+                {
+                    "id": 2,
+                    "name": "Azul",
+                    "priceCents": 4499,
+                    "genre": "family",
+                    "stock": 8
+                },
+                {
+                    "id": 3,
+                    "name": "Wingspan",
+                    "priceCents": 7499,
+                    "genre": "strategy",
+                    "stock": 5
+                },
+                {
+                    "id": 4,
+                    "name": "Codenames",
+                    "priceCents": 2999,
+                    "genre": "party",
+                    "stock": 20
+                },
+                {
+                    "id": 5,
+                    "name": "Dixit",
+                    "priceCents": 4999,
+                    "genre": "party",
+                    "stock": 0
+                },
+                {
+                    "id": 6,
+                    "name": "Ticket to Ride",
+                    "priceCents": 6999,
+                    "genre": "family",
+                    "stock": 9
+                }
+            ]
+        },
+        {
+            "url": "http://127.0.0.1:8087/api/v1/games",
+            "expectedStatus": 200,
+            "actualStatus": 200,
+            "contentType": "application/json",
+            "body": []
+        }
+    ]
+}

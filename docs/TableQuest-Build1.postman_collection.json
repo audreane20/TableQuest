@@ -1,162 +1,123 @@
 {
   "info": {
-    "_postman_id": "56b0ea0e-04aa-4fd0-aa6f-3ca2a415df07",
-    "name": "TableQuest Build 1",
+    "name": "TableQuest Build 1 — four checks",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
-    "_exporter_id": "58480142",
-    "_collection_link": "https://go.postman.co/collection/58480142-56b0ea0e-04aa-4fd0-aa6f-3ca2a415df07?source=collection_link"
+    "description": "Start the two isolated fixture servers described in docs/BUILD1-GUIDE.md. Assertions use the supplied synthetic seed."
   },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:8086"
+    },
+    {
+      "key": "emptyBaseUrl",
+      "value": "http://127.0.0.1:8087"
+    }
+  ],
   "item": [
     {
-      "name": "01-Existing game-200",
-      "item": [
-        {
-          "name": "01 — Existing game — 200",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "http://localhost:8085/api/v1/games/1",
-              "protocol": "http",
-              "host": [
-                "localhost"
-              ],
-              "port": "8085",
-              "path": [
-                "api",
-                "v1",
-                "games",
-                "1"
-              ]
-            }
-          },
-          "response": []
-        }
-      ]
-    },
-    {
-      "name": "02 — Missing game — 404",
-      "item": [
-        {
-          "name": "02 — Missing game — 404",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "http://localhost:8085/api/v1/games/999999",
-              "protocol": "http",
-              "host": [
-                "localhost"
-              ],
-              "port": "8085",
-              "path": [
-                "api",
-                "v1",
-                "games",
-                "999999"
-              ]
-            }
-          },
-          "response": []
-        }
-      ]
-    },
-    {
-      "name": "03 — Populated games list — 200",
-      "item": [
-        {
-          "name": "01 — Existing game — 200",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "http://localhost:8085/api/v1/games",
-              "protocol": "http",
-              "host": [
-                "localhost"
-              ],
-              "port": "8085",
-              "path": [
-                "api",
-                "v1",
-                "games"
-              ]
-            }
-          },
-          "response": []
-        }
-      ]
-    },
-    {
-      "name": "04 — Empty games list — 200",
-      "item": [
-        {
-          "name": "04 — Empty games list — 200",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "http://localhost:8085/api/v1/games",
-              "protocol": "http",
-              "host": [
-                "localhost"
-              ],
-              "port": "8085",
-              "path": [
-                "api",
-                "v1",
-                "games"
-              ]
-            },
-            "description": "Fixture: tablequest_build1_empty.\n\nBefore running:\n\n- Configure the backend to use tablequest_build1_empty.\n    \n- Keep its games table empty.\n    \n- Do not run the seed command.\n    \n- Restart PHP.\n    \n\nExpected: HTTP 200 with \\[\\].\n\nAfter running:  \nRestore the backend configuration to tablequest,  \nrestart PHP and verify the populated list."
-          },
-          "response": []
-        }
-      ]
-    },
-    {
-      "name": "TableQuest Build1",
+      "name": "Existing item — 200",
       "request": {
         "method": "GET",
-        "header": [],
-        "url": {
-          "raw": "http://localhost:8085/api/v1/games/999999",
-          "protocol": "http",
-          "host": [
-            "localhost"
-          ],
-          "port": "8085",
-          "path": [
-            "api",
-            "v1",
-            "games",
-            "999999"
-          ]
-        }
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/games/1"
       },
-      "response": []
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('JSON content type', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));",
+              "pm.test('Documented response and fixture', () => { const body = pm.response.json(); pm.expect(body).to.have.keys('id','name','priceCents','genre','stock'); pm.expect(body.id).to.eql(1); pm.expect(body.name).to.eql('Catan'); pm.expect(body.priceCents).to.eql(5999); });"
+            ]
+          }
+        }
+      ]
     },
     {
-      "name": "01 — Existing game — 200",
+      "name": "Missing item — 404",
       "request": {
         "method": "GET",
-        "header": [],
-        "url": {
-          "raw": "http://localhost:8085/api/v1/games/999999",
-          "protocol": "http",
-          "host": [
-            "localhost"
-          ],
-          "port": "8085",
-          "path": [
-            "api",
-            "v1",
-            "games",
-            "999999"
-          ]
-        }
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/games/999999"
       },
-      "response": []
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 404', () => pm.response.to.have.status(404));",
+              "pm.test('JSON content type', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));",
+              "pm.test('Documented response and fixture', () => { const body = pm.response.json(); pm.expect(body).to.eql({error:'Game not found'}); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Populated list — 200",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/games"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('JSON content type', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));",
+              "pm.test('Documented response and fixture', () => { const body = pm.response.json(); pm.expect(body).to.be.an('array').with.lengthOf(6); pm.expect(body[0].id).to.eql(1); pm.expect(body[0].name).to.eql('Catan'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Empty list — 200",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{emptyBaseUrl}}/api/v1/games"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('JSON content type', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));",
+              "pm.test('Documented response and fixture', () => { const body = pm.response.json(); pm.expect(body).to.eql([]); });"
+            ]
+          }
+        }
+      ]
     }
   ]
 }

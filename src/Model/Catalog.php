@@ -8,10 +8,7 @@ final class Catalog
 
     public static function useDatabase(\PDO $db): void
     {
-        if ((int)$db->query('SELECT COUNT(*) FROM games')->fetchColumn() === 0) {
-            $insert = $db->prepare(($db->getAttribute(\PDO::ATTR_DRIVER_NAME) === 'sqlite' ? 'INSERT OR IGNORE' : 'INSERT IGNORE').' INTO games (id,data) VALUES (?,?)');
-            foreach (self::samples() as $id=>$game) $insert->execute([$id,json_encode($game,JSON_THROW_ON_ERROR)]);
-        }
+       
         self::$db = $db;
     }
 
@@ -25,6 +22,23 @@ final class Catalog
             $games[$game['id']] = $game;
         }
         return $games;
+    }
+
+    public static function seed(\PDO $db): int
+    {
+        if ((int)$db->query('SELECT COUNT(*) FROM games')->fetchColumn() > 0) return 0;
+        $db->beginTransaction();
+        try {
+            $insert = $db->prepare('INSERT INTO games (id,data,deleted) VALUES (?,?,0)');
+            foreach (self::samples() as $id => $game) {
+                $insert->execute([$id,json_encode($game,JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE)]);
+            }
+            $db->commit();
+        } catch (\Throwable $error) {
+            $db->rollBack();
+            throw $error;
+        }
+        return count(self::samples());
     }
 
     private static function samples(): array

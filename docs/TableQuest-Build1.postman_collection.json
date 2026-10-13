@@ -1,0 +1,123 @@
+{
+  "info": {
+    "name": "TableQuest Build 1 — four checks",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Start the two isolated fixture servers described in docs/BUILD1-GUIDE.md. Assertions use the supplied synthetic seed."
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:8086"
+    },
+    {
+      "key": "emptyBaseUrl",
+      "value": "http://127.0.0.1:8087"
+    }
+  ],
+  "item": [
+    {
+      "name": "Existing item — 200",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/games/1"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('JSON content type', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));",
+              "pm.test('Documented response and fixture', () => { const body = pm.response.json(); pm.expect(body).to.have.keys('id','name','priceCents','genre','stock'); pm.expect(body.id).to.eql(1); pm.expect(body.name).to.eql('Catan'); pm.expect(body.priceCents).to.eql(5999); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Missing item — 404",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/games/999999"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 404', () => pm.response.to.have.status(404));",
+              "pm.test('JSON content type', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));",
+              "pm.test('Documented response and fixture', () => { const body = pm.response.json(); pm.expect(body).to.eql({error:'Game not found'}); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Populated list — 200",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/games"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('JSON content type', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));",
+              "pm.test('Documented response and fixture', () => { const body = pm.response.json(); pm.expect(body).to.be.an('array').with.lengthOf(6); pm.expect(body[0].id).to.eql(1); pm.expect(body[0].name).to.eql('Catan'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Empty list — 200",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{emptyBaseUrl}}/api/v1/games"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('JSON content type', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));",
+              "pm.test('Documented response and fixture', () => { const body = pm.response.json(); pm.expect(body).to.eql([]); });"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

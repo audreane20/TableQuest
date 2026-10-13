@@ -19,7 +19,28 @@ require __DIR__.'/../vendor/autoload.php';
 $config = require __DIR__.'/../config.example.php';
 if (is_file(__DIR__.'/../config.local.php')) $config = array_replace_recursive($config, require __DIR__.'/../config.local.php');
 date_default_timezone_set($config['timezone']);
-session_name('tablequest');
+// Test servers can select only these isolated databases; Apache uses normal configuration.
+$fixture = null;
+if (PHP_SAPI === 'cli-server' && ($fixture = getenv('TABLEQUEST_BUILD1_FIXTURE'))) {
+    if (!in_array($fixture, ['populated','empty'], true)) throw new \RuntimeException('Unknown fixture');
+    $fixturePath = __DIR__.'/../var/build1/'.$fixture.'.sqlite';
+    if (!is_file($fixturePath)) throw new \RuntimeException('Run bin/build1-fixtures.php first');
+    $config['dsn'] = 'sqlite:'.$fixturePath;
+    $config['db_user'] = $config['db_password'] = null;
+    $config['mail']['transport'] = 'disabled';
+}
+// Use a project-local folder for PHP sessions.
+$sessionDirectory = __DIR__ . '/../var/sessions';
+if ($fixture) $sessionDirectory = __DIR__.'/../var/build1/sessions-'.$fixture;
+if (
+    !is_dir($sessionDirectory)
+    && !mkdir($sessionDirectory, 0700, true)
+    && !is_dir($sessionDirectory)
+) {
+    throw new \RuntimeException('Cannot create session directory');
+}
+session_save_path($sessionDirectory);
+session_name($fixture ? 'tablequest-build1-'.$fixture : 'tablequest');
 session_start(['cookie_httponly'=>true,'cookie_samesite'=>'Lax','cookie_secure'=>!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off','use_strict_mode'=>true]);
 $_SESSION['csrf'] ??= bin2hex(random_bytes(32));
 $_SESSION['owner'] ??= bin2hex(random_bytes(32));
@@ -98,6 +119,12 @@ $app->get('/book',[$controller,'booking']);
 $app->get('/reservations',[$controller,'history']);
 $app->get('/api/availability',[$controller,'availability']);
 $app->post('/actions/{action}',[$controller,'action']);
+$gameApi = new \App\Controller\GameApiController($database);
+$app->get('/api/v1/games', [$gameApi, 'index']);
+$app->get('/build1', function ($request, $response) use ($view) {
+    return $view->render($response, 'build1.twig');
+});
+$app->get('/api/v1/games/{gameId:[0-9]+}', [$gameApi, 'show']);
 $app->get('/{page}',[$controller,'page']);
 $app->add(TwigMiddleware::create($app,$view));
 $app->addBodyParsingMiddleware();

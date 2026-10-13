@@ -1,5 +1,13 @@
 <?php
 return [
+ 'contact_form_title'=>'Send us a message',
+ 'contact_subject'=>'Subject',
+ 'contact_message'=>'Message',
+ 'contact_send'=>'Send message',
+ 'contact_invalid'=>'Please complete all fields with a valid email address. Use up to 100 characters for your name, 150 for the subject and 5,000 for your message.',
+ 'contact_sent'=>'Your message has been sent. Our team will reply by email.',
+ 'contact_failed'=>'We could not confirm delivery of your message. Please try again later.',
+ 'contact_throttled'=>'Too many messages. Please wait 15 minutes before trying again.',
     'admin' => 'Admin',
     'admin_dashboard' => 'Management dashboard',
     'admin_today' => 'Confirmed today',

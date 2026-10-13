@@ -92,6 +92,8 @@ $app->post('/admin/orders/{code:TQ-[A-F0-9]{16}}/retry',[$checkout,'retry']);
 $app->post('/admin/orders/{code:TQ-[A-F0-9]{16}}/tracking',[$checkout,'tracking']);
 $app->get('/orders',[$checkout,'history']);
 $app->get('/orders/{code:TQ-[A-F0-9]{16}}',[$checkout,'detail']);
+$contact = new \App\Controller\ContactController($controller,$database,new AccountMailer($config),$base);
+$app->post('/contact',[$contact,'submit']);
 $app->get('/book',[$controller,'booking']);
 $app->get('/reservations',[$controller,'history']);
 $app->get('/api/availability',[$controller,'availability']);

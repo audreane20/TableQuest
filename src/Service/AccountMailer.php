@@ -22,19 +22,25 @@ class AccountMailer
         if ($this->config['mail']['transport'] === 'brevo') return $this->template($email,$purpose === 'verify' ? 'verify' : 'reset',$language,['action_url'=>$url]);
         $subject = $translations[$purpose === 'verify' ? 'mail_verify_subject' : 'mail_reset_subject'];
         $body = $translations[$purpose === 'verify' ? 'mail_verify_body' : 'mail_reset_body']."\n\n".$url."\n\n".$translations['mail_ignore']."\n\nTableQuest";
-        return $this->deliver($email,$subject,$body);
+        return $this->message($email,$subject,$body);
     }
 
-    public function deliver(string $email, string $subject, string $body): bool
+    public function message(string $email, string $subject, string $body, string $replyTo = ''): bool
     {
-        if (!$this->ready()) return false;
+        if (!$this->ready() || !filter_var($email,FILTER_VALIDATE_EMAIL) || ($replyTo !== '' && !filter_var($replyTo,FILTER_VALIDATE_EMAIL))) return false;
+
         $settings = $this->config['mail'];
-        if ($settings['transport'] === 'brevo') return false; // Saved templates require explicit parameters.
         try {
+            if ($settings['transport'] === 'brevo') {
+                if (!filter_var($settings['from_email'] ?? '',FILTER_VALIDATE_EMAIL)) return false;
+                $payload = ['sender'=>['email'=>$settings['from_email'],'name'=>$settings['from_name'] ?? 'TableQuest'],'to'=>[['email'=>$email]],'subject'=>$subject,'textContent'=>$body];
+                if ($replyTo !== '') $payload['replyTo'] = ['email'=>$replyTo];
+                return $this->brevoRequest($payload);
+            }
             if ($settings['transport'] === 'file') {
                 $folder = $settings['outbox'];
                 if (!is_dir($folder) && !mkdir($folder,0700,true) && !is_dir($folder)) return false;
-                $payload = json_encode(['to'=>$email,'subject'=>$subject,'body'=>$body],JSON_PRETTY_PRINT|JSON_UNESCAPED_UNICODE|JSON_THROW_ON_ERROR);
+                $payload = json_encode(['to'=>$email,'subject'=>$subject,'body'=>$body,'reply_to'=>$replyTo],JSON_PRETTY_PRINT|JSON_UNESCAPED_UNICODE|JSON_THROW_ON_ERROR);
                 return file_put_contents($folder.'/'.bin2hex(random_bytes(16)).'.json',$payload,LOCK_EX) !== false;
             }
             $mailer = new PHPMailer(true);
@@ -49,6 +55,7 @@ class AccountMailer
             $mailer->CharSet = 'UTF-8';
             $mailer->setFrom($settings['from_email'],$settings['from_name']);
             $mailer->addAddress($email);
+            if ($replyTo !== '') $mailer->addReplyTo($replyTo);
             $mailer->Subject = $subject;
             $mailer->Body = $body;
             return $mailer->send();
@@ -57,6 +64,11 @@ class AccountMailer
             error_log('TableQuest account email delivery failed. Check the private SMTP configuration.');
             return false;
         }
+    }
+
+    public function deliver(string $email, string $subject, string $body): bool
+    {
+        return $this->message($email,$subject,$body);
     }
 
     public function template(string $email, string $kind, string $language, array $params): bool

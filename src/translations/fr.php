@@ -1,5 +1,13 @@
 <?php
 return [
+ 'contact_form_title'=>'Envoyez-nous un message',
+ 'contact_subject'=>'Objet',
+ 'contact_message'=>'Message',
+ 'contact_send'=>'Envoyer le message',
+ 'contact_invalid'=>'Veuillez remplir tous les champs avec une adresse courriel valide. Maximum : 100 caractères pour le nom, 150 pour l’objet et 5 000 pour le message.',
+ 'contact_sent'=>'Votre message a été envoyé. Notre équipe vous répondra par courriel.',
+ 'contact_failed'=>'Nous ne pouvons pas confirmer la livraison du message. Veuillez réessayer plus tard.',
+ 'contact_throttled'=>'Trop de messages. Veuillez patienter 15 minutes avant de réessayer.',
     'admin' => 'Administration',
     'admin_dashboard' => 'Tableau de bord',
     'admin_today' => 'Confirmées aujourd’hui',

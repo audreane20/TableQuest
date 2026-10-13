@@ -1,0 +1,50 @@
+[
+  {
+    "file": "order-customer-en.html",
+    "name": "TableQuest Order Confirmation — EN",
+    "subject": "Your TableQuest order {{ params.confirmation }}",
+    "preview": "Your order summary and delivery details."
+  },
+  {
+    "file": "order-customer-fr.html",
+    "name": "TableQuest Confirmation de commande — FR",
+    "subject": "Votre commande TableQuest {{ params.confirmation }}",
+    "preview": "Le résumé de votre commande et les détails de livraison."
+  },
+  {
+    "file": "order-admin-en.html",
+    "name": "TableQuest New Order — Admin EN",
+    "subject": "Order to fulfil: {{ params.confirmation }}",
+    "preview": "A new order is ready for admin review."
+  },
+  {
+    "file": "order-admin-fr.html",
+    "name": "TableQuest Nouvelle commande — Admin FR",
+    "subject": "Commande à préparer : {{ params.confirmation }}",
+    "preview": "Une nouvelle commande est prête à être examinée."
+  },
+  {
+    "file": "verify-email-en.html",
+    "name": "TableQuest Email Verification — EN",
+    "subject": "Verify your TableQuest email",
+    "preview": "Confirm your email address to finish verification."
+  },
+  {
+    "file": "verify-email-fr.html",
+    "name": "TableQuest Vérification du courriel — FR",
+    "subject": "Vérifiez votre adresse courriel TableQuest",
+    "preview": "Confirmez votre adresse courriel."
+  },
+  {
+    "file": "password-reset-en.html",
+    "name": "TableQuest Password Reset — EN",
+    "subject": "Reset your TableQuest password",
+    "preview": "Your password-reset link expires in 30 minutes."
+  },
+  {
+    "file": "password-reset-fr.html",
+    "name": "TableQuest Réinitialisation du mot de passe — FR",
+    "subject": "Réinitialisez votre mot de passe TableQuest",
+    "preview": "Votre lien expire dans 30 minutes."
+  }
+]

@@ -23,6 +23,18 @@ $save = fn($kind,$id,$data)=>$admin->save($factory->createServerRequest('POST','
 check($save('customers',$member['id'],['csrf'=>'bad'])->getStatusCode() === 403,'Customer edit CSRF bypass');
 check($save('customers',$member['id'],['csrf'=>'admin-csrf','name'=>'Member Updated','email'=>'member@example.com','phone'=>'514-555-0188'])->getStatusCode() === 303,'Admin customer edit failed');
 check($users->find((int)$member['id'])['name'] === 'Member Updated' && $users->find((int)$member['id'])['phone'] === '514-555-0188','Admin customer changes not saved');
+foreach (['Member Updated','MEMBER@EXAMPLE.COM','5145550188','555-0188'] as $search) check(array_column($store->customers(1,$search),'id') === [$member['id']],'Customer search failed: '.$search);
+check($store->customers(1,'missing-person') === [] && $store->customers(1,"%' OR 1=1 --") === [],'Customer search wildcard or SQL injection');
+$oldVersion = (int)$users->find((int)$member['id'])['session_version'];
+check($save('customers',$member['id'],['csrf'=>'bad','action'=>'block'])->getStatusCode() === 403,'Block CSRF bypass');
+check($save('customers',$manager['id'],['csrf'=>'admin-csrf','action'=>'block'])->getStatusCode() === 422,'Admin self-block accepted');
+check($save('customers',$member['id'],['csrf'=>'admin-csrf','action'=>'block'])->getStatusCode() === 303,'Customer block failed');
+check($users->find((int)$member['id'])['blocked'] && (int)$users->find((int)$member['id'])['session_version'] > $oldVersion,'Block failed to invalidate sessions');
+check($users->authenticate('member@example.com','Test password twelve1') === null,'Blocked customer logged in');
+check($save('customers',$member['id'],['csrf'=>'admin-csrf','action'=>'unblock'])->getStatusCode() === 303 && $users->authenticate('member@example.com','Test password twelve1') !== null,'Unblock failed');
+$_SESSION['user_id'] = $member['id'];
+check($save('customers',$manager['id'],['csrf'=>'admin-csrf','action'=>'block'])->getStatusCode() === 403,'Customer can block accounts');
+$_SESSION['user_id'] = $manager['id'];
 check($save('customers',$member['id'],['csrf'=>'admin-csrf','action'=>'delete'])->getStatusCode() === 422 && $users->find((int)$member['id']) !== null,'Customer delete unexpectedly allowed');
 check($save('games','new',[])->getStatusCode() === 403,'Missing admin CSRF accepted');
 check($save('games','new',['csrf'=>[]])->getStatusCode() === 400,'Array admin input accepted');
@@ -34,6 +46,12 @@ $games = \App\Model\Catalog::games(); $gameId = max(array_keys($games));
 check(count($games) === 7 && $games[$gameId]['name'] === $form['name'],'Game not persisted');
 $form['stock'] = '3'; check($save('games',$gameId,$form)->getStatusCode() === 303,'Update game failed');
 check(\App\Model\Catalog::games()[$gameId]['stock'] === 3,'Stock not updated');
+foreach ([0=>'stock-out',1=>'stock-low',4=>'stock-low',5=>''] as $stock=>$class) {
+    $save('games',$gameId,array_replace($form,['stock'=>(string)$stock]));
+    $html = (string)$admin->dashboard($request->withQueryParams(['tab'=>'reservations']),new Response())->getBody();
+    $warningLink = 'href="/admin/games/'.$gameId.'"';
+    check($class === '' ? !str_contains($html,$warningLink) : str_contains($html,'stock-warning '.$class.'" '.$warningLink),'Stock warning boundary '.$stock);
+}
 check($save('games',$gameId,array_replace($form,['price'=>'1.5']))->getStatusCode() === 422,'Fractional cents accepted');
 foreach (['en','fr'] as $language) {
     $dictionary = $language === 'fr' ? $fr : $en; $twig->addGlobal('lang',$language);

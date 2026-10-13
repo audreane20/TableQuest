@@ -34,9 +34,11 @@ final class AdminController
         if ($filters['date'] !== '' && (!$date || $date->format('Y-m-d') !== $filters['date'])) $filters['date'] = '';
         if (!isset(Catalog::locations()[$filters['location']])) $filters['location'] = '';
         if (!in_array($filters['status'],['Confirmed','Cancelled'],true)) $filters['status'] = '';
-        $rows = match ($tab) { 'customers'=>$this->admin->customers($page),'games'=>array_slice(array_values(Catalog::games()),($page-1)*25,26),default=>$this->admin->reservations($filters,$page) };
+        $filters['q'] = is_string($query['q'] ?? null) ? mb_substr(trim($query['q']),0,200) : '';
+        $rows = match ($tab) { 'customers'=>$this->admin->customers($page,$filters['q']),'games'=>array_slice(array_values(Catalog::games()),($page-1)*25,26),default=>$this->admin->reservations($filters,$page) };
         $link = fn(int $p): string => $this->base.'/admin?'.http_build_query($filters+['tab'=>$tab,'page'=>$p]);
-        return $this->pages->render($response,'admin',['stats'=>$this->admin->overview(),'tab'=>$tab,'rows'=>array_slice($rows,0,25),'filters'=>$filters,'page'=>$page,'previous'=>$page>1 ? $link($page-1) : null,'next'=>count($rows)>25 ? $link($page+1) : null]);
+        $stockWarnings = array_filter(Catalog::games(), fn(array $game): bool => $game['stock'] < 5);
+        return $this->pages->render($response,'admin',['stock_warnings'=>$stockWarnings,'stats'=>$this->admin->overview(),'tab'=>$tab,'rows'=>array_slice($rows,0,25),'filters'=>$filters,'page'=>$page,'previous'=>$page>1 ? $link($page-1) : null,'next'=>count($rows)>25 ? $link($page+1) : null]);
     }
 
     public function edit(Request $request, Response $response, array $args): Response
@@ -69,7 +71,9 @@ final class AdminController
         try {
             if ($args['kind'] === 'customers' && !$id) return $this->pages->render($response->withStatus(404),'error',['message'=>'not_found']);
             if ($id && !(match ($args['kind']) { 'games'=>Catalog::games()[$id] ?? null, 'customers'=>$this->users->find($id), default=>$this->admin->reservation($id) })) return $this->pages->render($response->withStatus(404),'error',['message'=>'not_found']);
-            if (($data['action'] ?? '') === 'delete') {
+            if ($args['kind'] === 'customers' && in_array($data['action'] ?? '',['block','unblock'],true)) {
+                $this->users->setBlocked($id,$data['action'] === 'block',(int)$_SESSION['user_id']);
+            } elseif (($data['action'] ?? '') === 'delete') {
                 if ($args['kind'] === 'customers') throw new \InvalidArgumentException('admin_invalid');
                 if (!$id || ($data['confirm'] ?? '') !== 'yes') throw new \InvalidArgumentException('admin_confirm');
                 $this->admin->delete($args['kind'],$id);

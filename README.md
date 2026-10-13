@@ -1,6 +1,12 @@
 # TableQuest
 
+<<<<<<< Updated upstream
 **Kiara Bartuccio & Audréane Deschênes**
+=======
+**Demo checkout:** [Configuration, orders, taxes, emails and tracking](docs/CHECKOUT.md).
+
+**Build 1:** [Start the demo, import Postman requests, and review verified results](docs/BUILD1-GUIDE.md). [Database ER diagram](docs/SCHEMA.md).
+>>>>>>> Stashed changes
 
 A bilingual board game café and shop starter using **PHP 8.2+, Slim 4, Twig and PDO**, following the same MVC approach as Clemexique and UBarbershop. The forest-green, gold and ivory theme is based on the team's `Images/Logo.png`. Its original file is preserved; a public copy is used in the header and footer. Product illustrations are placeholders.
 

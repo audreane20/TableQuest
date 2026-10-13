@@ -116,9 +116,32 @@ final class AdminModel
         return $query->fetchAll();
     }
 
-    public function customers(int $page): array
+    public function customers(int $page, string $search = ''): array
     {
-        return $this->db->query('SELECT u.id,u.name,u.email,u.phone,u.created_at,s.verified_at,a.user_id AS admin_id FROM users u LEFT JOIN account_security s ON s.user_id=u.id LEFT JOIN admin_users a ON a.user_id=u.id ORDER BY u.id DESC LIMIT 26 OFFSET '.(($page-1)*25))->fetchAll();
+        $where = []; $values = [];
+        $mysql = $this->db->getAttribute(PDO::ATTR_DRIVER_NAME) === 'mysql';
+        foreach (preg_split('/\s+/u',trim($search),-1,PREG_SPLIT_NO_EMPTY) as $term) {
+            $pattern = '%'.str_replace(['!','%','_'],['!!','!%','!_'],mb_strtolower($term)).'%';
+            $fields = ['u.name','u.email','u.phone'];
+            $conditions = [];
+            foreach ($fields as $field) { $conditions[] = "LOWER($field) LIKE ? ESCAPE '!'"; $values[] = $pattern; }
+            $digits = preg_replace('/[^0-9]/','',$term);
+            if ($digits !== '' && preg_match('/^[0-9+().-]+$/D',$term)) {
+                $conditions[] = "REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(u.phone,' ',''),'-',''),'(',''),')',''),'+','') LIKE ?";
+                $values[] = '%'.$digits.'%';
+            }
+            $orderConditions = [];
+            foreach (['name','email','phone','address','apartment','city','province','postal','billing_address','billing_apartment','billing_city','billing_province','billing_postal'] as $field) {
+                $expression = "JSON_EXTRACT(o.details,'$.".$field."')";
+                if ($mysql) $expression = 'JSON_UNQUOTE('.$expression.')';
+                $orderConditions[] = "LOWER($expression) LIKE ? ESCAPE '!'"; $values[] = $pattern;
+            }
+            $conditions[] = 'EXISTS (SELECT 1 FROM orders o WHERE o.user_id=u.id AND ('.implode(' OR ',$orderConditions).'))';
+            $where[] = '('.implode(' OR ',$conditions).')';
+        }
+        $query = $this->db->prepare('SELECT u.id,u.name,u.email,u.phone,u.blocked,u.created_at,s.verified_at,a.user_id AS admin_id FROM users u LEFT JOIN account_security s ON s.user_id=u.id LEFT JOIN admin_users a ON a.user_id=u.id'.($where ? ' WHERE '.implode(' AND ',$where) : '').' ORDER BY u.id DESC LIMIT 26 OFFSET '.(($page-1)*25));
+        $query->execute($values);
+        return $query->fetchAll();
     }
 
     public function cancel(int $id): bool

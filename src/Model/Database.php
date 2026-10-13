@@ -14,6 +14,18 @@ final class Database
             $pdo->exec(self::sqliteSchema(file_get_contents(__DIR__.'/../../db/tablequest-phpmyadmin.sql')));
         }
         self::ensurePhoneColumns($pdo);
+        $userColumns = $pdo->query($pdo->getAttribute(PDO::ATTR_DRIVER_NAME) === 'sqlite' ? 'PRAGMA table_info(users)' : 'SHOW COLUMNS FROM users')->fetchAll(PDO::FETCH_ASSOC);
+        if (!in_array('blocked',array_column($userColumns,$pdo->getAttribute(PDO::ATTR_DRIVER_NAME) === 'sqlite' ? 'name' : 'Field'),true)) $pdo->exec('ALTER TABLE users ADD COLUMN blocked INTEGER NOT NULL DEFAULT 0');
+        if ($pdo->getAttribute(PDO::ATTR_DRIVER_NAME) === 'mysql') {
+            $schema = file_get_contents(__DIR__.'/../../db/tablequest-phpmyadmin.sql');
+            $pdo->exec(explode('-- CHECKOUT TABLES', $schema, 2)[1]);
+        }
+        $sqlite = $pdo->getAttribute(PDO::ATTR_DRIVER_NAME) === 'sqlite';
+        $columns = $pdo->query($sqlite ? 'PRAGMA table_info(orders)' : 'SHOW COLUMNS FROM orders')->fetchAll(PDO::FETCH_ASSOC);
+        $names = array_column($columns,$sqlite ? 'name' : 'Field');
+        foreach (['tracking'=>"VARCHAR(100) NOT NULL DEFAULT ''",'updated_at'=>"VARCHAR(19) NOT NULL DEFAULT ''",'gst'=>'INTEGER NOT NULL DEFAULT 0','qst'=>'INTEGER NOT NULL DEFAULT 0'] as $name=>$definition) {
+            if (!in_array($name,$names,true)) $pdo->exec('ALTER TABLE orders ADD COLUMN '.$name.' '.$definition);
+        }
         return $pdo;
     }
 

@@ -17,7 +17,7 @@ use Twig\TwigFunction;
 
 require __DIR__.'/../vendor/autoload.php';
 $config = require __DIR__.'/../config.example.php';
-if (is_file(__DIR__.'/../config.local.php')) $config = array_replace($config, require __DIR__.'/../config.local.php');
+if (is_file(__DIR__.'/../config.local.php')) $config = array_replace_recursive($config, require __DIR__.'/../config.local.php');
 date_default_timezone_set($config['timezone']);
 session_name('tablequest');
 session_start(['cookie_httponly'=>true,'cookie_samesite'=>'Lax','cookie_secure'=>!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off','use_strict_mode'=>true]);
@@ -48,7 +48,7 @@ $database = Database::connect($config);
 $users = new UserModel($database);
 $profile = new ProfileModel($database);
 $currentUser = isset($_SESSION['user_id']) ? $users->find((int)$_SESSION['user_id']) : null;
-if (isset($_SESSION['user_id']) && (!$currentUser || (int)($_SESSION['session_version'] ?? 0) !== (int)$currentUser['session_version'])) {
+if (isset($_SESSION['user_id']) && (!$currentUser || $currentUser['blocked'] || (int)($_SESSION['session_version'] ?? 0) !== (int)$currentUser['session_version'])) {
     $savedLanguage = $_SESSION['lang'] ?? 'en';
     $_SESSION = ['lang'=>$savedLanguage,'owner'=>bin2hex(random_bytes(32)),'csrf'=>bin2hex(random_bytes(32))];
     session_regenerate_id(true);
@@ -82,6 +82,16 @@ $app->get('/shop',[$controller,'shop']);
 $app->get('/games/{id:[0-9]+}',[$controller,'game']);
 $app->get('/wishlist',[$controller,'wishlist']);
 $app->get('/cart',[$controller,'cart']);
+$checkout = new \App\Controller\CheckoutController($controller,new \App\Model\OrderModel($database),$base,new \App\Service\Places($config['google_places_key'] ?? ''),new \App\Service\OrderNotifier($database,new AccountMailer($config),$config),$users);
+$app->get('/checkout',[$checkout,'form']);
+$app->post('/checkout',[$checkout,'submit']);
+$app->post('/checkout/address/{mode:search|select}',[$checkout,'address']);
+$app->get('/admin/orders',[$checkout,'adminHistory']);
+$app->get('/admin/orders/{code:TQ-[A-F0-9]{16}}',[$checkout,'adminDetail']);
+$app->post('/admin/orders/{code:TQ-[A-F0-9]{16}}/retry',[$checkout,'retry']);
+$app->post('/admin/orders/{code:TQ-[A-F0-9]{16}}/tracking',[$checkout,'tracking']);
+$app->get('/orders',[$checkout,'history']);
+$app->get('/orders/{code:TQ-[A-F0-9]{16}}',[$checkout,'detail']);
 $app->get('/book',[$controller,'booking']);
 $app->get('/reservations',[$controller,'history']);
 $app->get('/api/availability',[$controller,'availability']);

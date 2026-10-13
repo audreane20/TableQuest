@@ -1,0 +1,118 @@
+# Database schema
+
+The only SQL schema is `db/tablequest-phpmyadmin.sql`. MySQL imports it directly; `Database::sqliteSchema()` adapts the same definitions for SQLite. Build 1 checks use isolated SQLite databases.
+
+```mermaid
+erDiagram
+    users ||--o{ cart_items : owns
+    users ||--o{ favorites : saves
+    users ||--o{ orders : places
+    orders ||--|{ order_items : contains
+    orders ||--o{ order_notifications : queues
+    users ||--o| account_security : has
+    users ||--o{ account_tokens : has
+    users ||--o| admin_users : grants
+    reservations ||--o{ reservation_slots : occupies
+    users {
+        integer id PK
+        varchar email UK
+        varchar owner_token UK
+        varchar password_hash
+    }
+    games {
+        integer id PK
+        text data "JSON game attributes"
+        integer deleted "0 active, 1 deleted"
+    }
+    cart_items {
+        integer user_id PK,FK
+        integer game_id PK
+        integer quantity
+    }
+    favorites {
+        integer user_id PK,FK
+        integer game_id PK
+    }
+    account_security {
+        integer user_id PK,FK
+        integer session_version
+    }
+    account_tokens {
+        varchar token_hash PK
+        integer user_id FK
+        varchar purpose "unique with user_id"
+    }
+    admin_users {
+        integer user_id PK,FK
+    }
+    reservations {
+        integer id PK
+        varchar confirmation UK
+        varchar owner_token
+        integer location_id
+    }
+    reservation_slots {
+        integer location_id PK
+        integer table_number PK
+        varchar seating PK
+        varchar booking_date PK
+        varchar booking_time PK
+        integer reservation_id FK
+    }
+    auth_attempts {
+        integer id PK
+        varchar identity_key
+        varchar ip_key
+        integer attempted_at
+    }
+    orders {
+        integer id PK
+        integer user_id FK
+        varchar confirmation UK
+        varchar checkout_token UK
+        text details "contact and accepted addresses, no card data"
+        integer subtotal
+        integer discount
+        integer shipping
+        integer gst
+        integer qst
+        integer total
+        varchar status
+        varchar tracking
+    }
+    order_items {
+        integer order_id PK,FK
+        integer game_id PK
+        varchar name "snapshot"
+        integer unit_price "cents snapshot"
+        integer quantity
+    }
+    order_notifications {
+        integer id PK
+        integer order_id FK
+        integer recipient_id
+        varchar kind
+        varchar email
+        varchar status
+        integer attempts
+    }
+```
+
+Only enforced foreign keys are drawn. Cart/favorite `game_id` references and reservation `owner_token` ownership are currently enforced by application code, not SQL foreign keys. Locations are still application sample data. `auth_attempts` has indexes on identity/time and IP/time. The reservation-slot composite primary key prevents allocating the same table/time twice. User-dependent tables cascade on user deletion; reservation slots do not cascade.
+
+## Games and synthetic rows
+
+Checkout adds order receipts and notification records; see [checkout setup](CHECKOUT.md). Order items retain product identifiers and snapshots without a product FK so receipts survive catalogue changes. Notification recipient IDs are historical identifiers without user FKs; current admin permission is checked again before sending. Orders retain a user FK without cascading deletion.
+
+Games have a relational integer primary key, a JSON text payload, and a soft-delete flag. This is the current schema, not a normalized future design. The public API maps JSON `price` to `priceCents` and returns only id, name, priceCents, genre, stock. Inventory and prices below are fictional demonstration values.
+
+| ID | Name | Price cents | Stock |
+|---|---|---:|---:|
+| 1 | Catan | 5999 | 12 |
+| 2 | Azul | 4499 | 8 |
+| 3 | Wingspan | 7499 | 5 |
+| 4 | Codenames | 2999 | 20 |
+| 5 | Dixit | 4999 | 0 |
+| 6 | Ticket to Ride | 6999 | 9 |
+
+In phpMyAdmin, inspect `SELECT id, data, deleted FROM games ORDER BY id;`. In the isolated demo, `tests/build1.php` reads these rows directly through PDO and compares them with both API responses. A seed is inserted explicitly through `Catalog::seed()`; HTTP requests never reseed an empty database.

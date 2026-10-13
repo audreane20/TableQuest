@@ -22,3 +22,16 @@ footer{background:#f3f0e5;border-top:2px solid #d5af57}.footer-grid h3{color:#77
 @media(max-width:760px){.header{padding:8px 18px 14px}.header .brand img{width:130px;height:98px}.header-actions{gap:23px}.nav{padding-bottom:0}.hero h1{font-size:50px}.visit-art>span{font-size:44px}.footer-grid .brand img{width:180px;height:135px}}
 @media(max-width:380px){.hero h1{font-size:42px}.header .brand img{width:118px;height:88px}.header-actions{gap:19px}}
 @media(max-width:760px){html[lang="fr"] .hero h1{font-size:43px;letter-spacing:-1.8px}}
+/* Checkout address results and compact Google Maps attribution. */
+/* Equal side columns keep primary navigation centered even for admin accounts. */
+@media(min-width:1101px){
+  .header{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:24px}
+  .header>.brand{justify-self:start}
+  .header>.nav{margin:0;justify-self:center}
+  .header>.header-actions{min-width:0;justify-self:end;justify-content:flex-end;flex-wrap:wrap}
+}
+.address-results{display:flex;flex-direction:column;gap:.5rem;margin-top:.75rem}
+.stock.sold-out{color:#b42318;font-weight:700}
+.stock.sold-out:before{background:#b42318}
+.game-card-bottom .text-button:disabled{text-decoration:line-through;text-decoration-thickness:1px}
+.google-attribution{display:block;font-family:sans-serif;font-style:normal;font-weight:400;font-size:14px;letter-spacing:normal;white-space:nowrap;color:#5e5e5e;margin:.5rem 0}

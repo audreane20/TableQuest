@@ -1,0 +1,30 @@
+{
+  "name": "Alex Martin",
+  "email": "buyer@example.test",
+  "phone": "514-555-0100",
+  "confirmation": "TQ-0123456789ABCDEF",
+  "created_at": "2026-10-12 14:00",
+  "status": "Processing",
+  "method": "Delivery",
+  "address": "123 Example Street",
+  "apartment": "2",
+  "city": "Montréal",
+  "province": "QC",
+  "postal": "H2X 1Y4",
+  "comments": "Synthetic preview only.",
+  "items": [
+    {
+      "name": "Catan",
+      "quantity": 2,
+      "unit_price": "59.99"
+    }
+  ],
+  "subtotal": "119.98",
+  "discount": "12.00",
+  "shipping": "9.95",
+  "gst": "5.90",
+  "qst": "11.76",
+  "total": "135.59",
+  "order_url": "https://example.com/orders/TQ-0123456789ABCDEF",
+  "action_url": "https://example.com/verify-email?token=PREVIEW_ONLY"
+}

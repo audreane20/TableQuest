@@ -1,0 +1,25 @@
+{% extends 'base.html.twig' %}
+{% block title %}{{ t('admin') }} · {{ t('orders') }}{% endblock %}
+{% block content %}
+<section class="container admin-area">
+  <span class="eyebrow">TableQuest · {{ t('admin') }}</span>
+  <h1>{{ t('orders') }}</h1>
+  {% include 'admin-nav.html.twig' %}
+  <p>{{ t('admin_orders_help') }}</p>
+  {% for order in orders %}
+  <article class="panel admin-order">
+    <h2><a href="{{ url('/admin/orders/' ~ order.confirmation) }}">{{ order.confirmation }}</a></h2>
+    <p>{{ order.created_at }} · <strong>{{ t('order_status_' ~ order.status) }}</strong></p>
+    <div class="admin-order-columns">
+      <div><h3>{{ t('admin_customer') }}</h3><p>{{ order.details.name }}<br>{{ order.details.email }}<br>{{ order.details.phone }}</p>
+      <h3>{{ t('checkout_' ~ order.details.method) }}</h3>
+      {% if order.details.method == 'delivery' %}<p>{{ order.details.address }} {{ order.details.apartment }}<br>{{ order.details.city }}, {{ order.details.province }} {{ order.details.postal }}<br>Canada</p>{% endif %}
+      {% if order.details.comments %}<p>{{ order.details.comments }}</p>{% endif %}</div>
+      <div><h3>{{ t('admin_order_items') }}</h3><ul>{% for item in order.items %}<li>{{ item.quantity }} × {{ item.name }}</li>{% endfor %}</ul></div>
+    </div>
+    {% include 'order-tracking.html.twig' %}
+    <a class="button outline" href="{{ url('/admin/orders/' ~ order.confirmation) }}">{{ t('admin_order_details') }}</a>
+  </article>
+  {% else %}<p class="empty">{{ t('orders_empty') }}</p>{% endfor %}
+</section>
+{% endblock %}

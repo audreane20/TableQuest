@@ -13,12 +13,15 @@ final class CheckoutController
     {
         if ($redirect = $this->pages->requireLogin($response,'/checkout')) return $redirect;
         try {
-            $this->orders->quote((int)$_SESSION['user_id'],['method'=>'delivery','promo'=>'']);
+            if (isset($_SESSION['checkout_expires']) && $_SESSION['checkout_expires'] <= time()) throw new \InvalidArgumentException('checkout_expired');
+            $_SESSION['checkout_expires'] = $this->orders->beginCheckout((int)$_SESSION['user_id']);
         } catch (\InvalidArgumentException $e) {
+            $this->orders->clearExpiredHolds((int)$_SESSION['user_id']);
+            unset($_SESSION['checkout'],$_SESSION['checkout_expires']);
             $_SESSION['flash'] = ['key'=>$e->getMessage()];
             return $response->withStatus(303)->withHeader('Location',$this->base.'/cart');
         }
-        return $this->pages->render($response,'checkout',['old'=>$_SESSION['checkout']['data'] ?? [],'review'=>null,'places_ready'=>$this->places->ready()]);
+        return $this->pages->render($response,'checkout',['checkout_expires'=>$_SESSION['checkout_expires'],'old'=>$_SESSION['checkout']['data'] ?? [],'review'=>null,'places_ready'=>$this->places->ready()]);
     }
 
     public function submit(Request $request, Response $response): Response
@@ -30,12 +33,13 @@ final class CheckoutController
         $user = (int)$_SESSION['user_id'];
         $old = array_diff_key($input,array_flip(['card_number','card_expiry','card_cvv','demo_card_ack']));
         try {
+            if ($this->orders->holdExpiry($user) <= time()) throw new \InvalidArgumentException('checkout_expired');
             if (($input['step'] ?? '') === 'confirm') {
                 $pending = $_SESSION['checkout'] ?? null;
                 if (!$pending || $pending['user'] !== $user || !hash_equals($pending['token'],$input['token'] ?? '')) throw new \InvalidArgumentException('security_error');
                 $old = $pending['data'];
-                if (time()-$pending['at'] > 1800) throw new \InvalidArgumentException('checkout_expired');
-                $code = $this->orders->place($user,$pending['data'],$pending['token'],$pending['fingerprint']);
+                $code = $this->orders->place($user,$pending['data'],$pending['token'],$pending['fingerprint'],true);
+                unset($_SESSION['checkout_expires']);
                 try { $this->notifier->dispatch($code); } catch (\Throwable) { error_log('Order saved; notification dispatch needs retry.'); }
                 return $response->withStatus(303)->withHeader('Location',$this->base.'/orders/'.$code);
             }
@@ -53,9 +57,15 @@ final class CheckoutController
             $quote = $this->orders->quote($user,$data);
             $token = bin2hex(random_bytes(32));
             $_SESSION['checkout'] = ['user'=>$user,'data'=>$data,'token'=>$token,'fingerprint'=>$quote['fingerprint'],'at'=>time()];
-            return $this->pages->render($response,'checkout',['old'=>$data,'review'=>$quote,'token'=>$token]);
+            return $this->pages->render($response,'checkout',['checkout_expires'=>$this->orders->holdExpiry($user),'old'=>$data,'review'=>$quote,'token'=>$token]);
         } catch (\InvalidArgumentException $e) {
-            return $this->pages->render($response->withStatus(422),'checkout',['old'=>$old,'review'=>null,'checkout_error'=>$e->getMessage(),'places_ready'=>$this->places->ready()]);
+            if ($e->getMessage() === 'checkout_expired') {
+                $this->orders->clearExpiredHolds($user);
+                unset($_SESSION['checkout'],$_SESSION['checkout_expires']);
+                $_SESSION['flash'] = ['key'=>'checkout_expired'];
+                return $response->withStatus(303)->withHeader('Location',$this->base.'/cart');
+            }
+            return $this->pages->render($response->withStatus(422),'checkout',['checkout_expires'=>$this->orders->holdExpiry($user),'old'=>$old,'review'=>null,'checkout_error'=>$e->getMessage(),'places_ready'=>$this->places->ready()]);
         }
     }
 
@@ -125,7 +135,8 @@ final class CheckoutController
     public function adminHistory(Request $request, Response $response): Response
     {
         if ($denied=$this->admin($response)) return $denied;
-        return $this->pages->render($response,'admin-orders',['orders'=>$this->orders->adminHistory(),'admin_orders'=>true,'tab'=>'orders']);
+        $stockWarnings = array_filter(\App\Model\Catalog::games(),fn(array $game): bool => $game['stock'] < 5);
+        return $this->pages->render($response,'admin-orders',['stock_warnings'=>$stockWarnings,'orders'=>$this->orders->adminHistory(),'stats'=>$this->orders->adminOverview(),'admin_orders'=>true,'tab'=>'orders']);
     }
     public function adminDetail(Request $request, Response $response, array $args): Response
     {

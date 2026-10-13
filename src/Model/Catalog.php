@@ -12,7 +12,7 @@ final class Catalog
         self::$db = $db;
     }
 
-    public static function games(): array
+    public static function games(bool $availableOnly = false): array
     {
         if (!self::$db) return self::samples();
         $games = [];
@@ -21,7 +21,20 @@ final class Catalog
             $game['id'] = (int)$row['id'];
             $games[$game['id']] = $game;
         }
+        if ($availableOnly) {
+            $q = self::$db->prepare('SELECT game_id,SUM(quantity) AS held FROM checkout_holds WHERE expires_at>? AND user_id<>? GROUP BY game_id');
+            $q->execute([time(),(int)($_SESSION['user_id'] ?? 0)]);
+            foreach ($q as $row) if (isset($games[$row['game_id']])) $games[$row['game_id']]['stock'] = max(0,$games[$row['game_id']]['stock']-(int)$row['held']);
+        }
         return $games;
+    }
+
+    public static function genres(): array
+    {
+        $genres = [];
+        if (!self::$db) return ['strategy'=>['name_en'=>'Strategy','name_fr'=>'Stratégie'],'family'=>['name_en'=>'Family','name_fr'=>'Famille'],'party'=>['name_en'=>'Party','name_fr'=>'Ambiance']];
+        foreach (self::$db->query('SELECT code,name_en,name_fr FROM genres ORDER BY name_en') as $row) $genres[$row['code']] = $row;
+        return $genres;
     }
 
     public static function seed(\PDO $db): int

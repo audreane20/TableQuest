@@ -1,4 +1,4 @@
 <nav class="admin-tabs" aria-label="{{ t('admin') }}">
+  {% for key in ['reservations','customers','games'] %}<a class="button {{ tab != key ? 'outline' }}" href="{{ url('/admin') }}?tab={{ key }}" {% if tab == key %}aria-current="page"{% endif %}>{{ t('admin_' ~ key) }}</a>{% endfor %}
   <a class="button {{ tab != 'orders' ? 'outline' }}" href="{{ url('/admin/orders') }}" {% if tab == 'orders' %}aria-current="page"{% endif %}>{{ t('orders') }}</a>
-  {% for key in ['reservations','games','customers'] %}<a class="button {{ tab != key ? 'outline' }}" href="{{ url('/admin') }}?tab={{ key }}" {% if tab == key %}aria-current="page"{% endif %}>{{ t('admin_' ~ key) }}</a>{% endfor %}
 </nav>

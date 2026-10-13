@@ -130,3 +130,15 @@ CREATE TABLE IF NOT EXISTS order_notifications (
  UNIQUE (order_id, recipient_id, kind),
  FOREIGN KEY (order_id) REFERENCES orders(id)
 ) ENGINE=InnoDB;
+CREATE TABLE IF NOT EXISTS genres (
+ code VARCHAR(64) PRIMARY KEY,
+ name_en VARCHAR(80) NOT NULL,
+ name_fr VARCHAR(80) NOT NULL
+) ENGINE=InnoDB;
+CREATE TABLE IF NOT EXISTS checkout_holds (
+ user_id INTEGER NOT NULL,
+ game_id INTEGER NOT NULL,
+ quantity INTEGER NOT NULL,
+ expires_at INTEGER NOT NULL,
+ PRIMARY KEY (user_id,game_id)
+) ENGINE=InnoDB;

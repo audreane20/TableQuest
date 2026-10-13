@@ -3,6 +3,7 @@
 {% block content %}
 <section class="container section"><div class="eyebrow">{{ t('checkout_demo') }}</div><h1 class="page-title">{{ t(review ? 'checkout_review' : 'checkout') }}</h1>
 <p class="lead">{{ t('checkout_notice') }}</p>
+{% if checkout_expires %}<p class="flash" data-checkout-timer data-seconds="{{ max(0,checkout_expires - 'now'|date('U')) }}" data-expiry-url="{{ url('/checkout') }}">{{ t('checkout_hold_notice') }} <strong data-time-left></strong></p><script src="{{ url('/assets/checkout-timer.js') }}" defer></script>{% endif %}
 <script src="{{ url('/assets/checkout.js') }}" defer></script>
 {% if checkout_error %}<p class="auth-error" role="alert">{{ t(checkout_error) }}</p>{% endif %}
 {% if review %}

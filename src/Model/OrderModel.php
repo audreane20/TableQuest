@@ -8,6 +8,54 @@ final class OrderModel
 {
     public function __construct(private PDO $db) {}
 
+    public function holdExpiry(int $user): int
+    {
+        $q = $this->db->prepare('SELECT MIN(expires_at) FROM checkout_holds WHERE user_id=?');
+        $q->execute([$user]);
+        return (int)$q->fetchColumn();
+    }
+
+    public function clearExpiredHolds(int $user): void
+    {
+        $this->db->prepare('DELETE FROM checkout_holds WHERE user_id=? AND expires_at<=?')->execute([$user,time()]);
+    }
+
+    public function beginCheckout(int $user): int
+    {
+        $sqlite = $this->db->getAttribute(PDO::ATTR_DRIVER_NAME) === 'sqlite';
+        if ($sqlite) $this->db->exec('BEGIN IMMEDIATE'); else $this->db->beginTransaction();
+        try {
+            $q = $this->db->prepare('SELECT id FROM users WHERE id=?'.($sqlite ? '' : ' FOR UPDATE'));
+            $q->execute([$user]);
+            if (!$q->fetchColumn()) throw new InvalidArgumentException('login_required');
+            $expiry = $this->holdExpiry($user);
+            if ($expiry && $expiry <= time()) {
+                $this->db->prepare('DELETE FROM checkout_holds WHERE user_id=?')->execute([$user]);
+                if ($sqlite) $this->db->exec('COMMIT'); else $this->db->commit();
+                throw new InvalidArgumentException('checkout_expired');
+            }
+            $quote = $this->quote($user,['method'=>'pickup','promo'=>''],true);
+            $expiry = $expiry ?: time()+900;
+            $this->db->prepare('DELETE FROM checkout_holds WHERE user_id=?')->execute([$user]);
+            $insert = $this->db->prepare('INSERT INTO checkout_holds (user_id,game_id,quantity,expires_at) VALUES (?,?,?,?)');
+            foreach ($quote['items'] as $item) $insert->execute([$user,$item['game_id'],$item['quantity'],$expiry]);
+            if ($sqlite) $this->db->exec('COMMIT'); else $this->db->commit();
+            return $expiry;
+        } catch (\Throwable $e) {
+            // Expired holds were deliberately committed before reporting expiration.
+            if ($e instanceof InvalidArgumentException && $e->getMessage() === 'checkout_expired') throw $e;
+            if ($sqlite) $this->db->exec('ROLLBACK'); else $this->db->rollBack();
+            throw $e;
+        }
+    }
+
+    private function otherHolds(int $user, int $game, bool $lock): int
+    {
+        $query = $this->db->prepare('SELECT quantity FROM checkout_holds WHERE game_id=? AND user_id<>? AND expires_at>?'.($lock && $this->db->getAttribute(PDO::ATTR_DRIVER_NAME) === 'mysql' ? ' FOR UPDATE' : ''));
+        $query->execute([$game,$user,time()]);
+        return array_sum($query->fetchAll(PDO::FETCH_COLUMN));
+    }
+
     public function validate(array $input): array
     {
         $data = [];
@@ -54,7 +102,7 @@ final class OrderModel
             if ($json === false) throw new InvalidArgumentException('checkout_stock');
             $game = json_decode($json,true,512,JSON_THROW_ON_ERROR);
             $quantity = (int)$row['quantity'];
-            if ($quantity < 1 || $quantity > (int)$game['stock']) throw new InvalidArgumentException('checkout_stock');
+            if ($quantity < 1 || $quantity > (int)$game['stock']-$this->otherHolds($user,(int)$row['game_id'],$lock)) throw new InvalidArgumentException('checkout_stock');
             $price = (int)$game['price'];
             if ($price < 0 || $price > 10000000 || $quantity > 100000) throw new InvalidArgumentException('checkout_stock');
             $items[] = ['game_id'=>(int)$row['game_id'],'name'=>$game['name'],'unit_price'=>$price,'quantity'=>$quantity];
@@ -74,7 +122,7 @@ final class OrderModel
         return $quote;
     }
 
-    public function place(int $user, array $input, string $token, string $fingerprint): string
+    public function place(int $user, array $input, string $token, string $fingerprint, bool $requireHold = false): string
     {
         $data = $this->validate($input);
         if (!preg_match('/^[a-f0-9]{64}$/D',$token)) throw new InvalidArgumentException('security_error');
@@ -90,6 +138,7 @@ final class OrderModel
                 if ($sqlite) $this->db->exec('COMMIT'); else $this->db->commit();
                 return $confirmation;
             }
+            if ($requireHold && $this->holdExpiry($user) <= time()) throw new InvalidArgumentException('checkout_expired');
             $quote = $this->quote($user,$data,true);
             if (!hash_equals($quote['fingerprint'],$fingerprint)) throw new InvalidArgumentException('checkout_changed');
             $confirmation = 'TQ-'.strtoupper(bin2hex(random_bytes(8)));
@@ -113,6 +162,7 @@ final class OrderModel
                 $insert->execute([$id,$item['game_id'],$item['name'],$item['unit_price'],$item['quantity']]);
             }
             $this->db->prepare('DELETE FROM cart_items WHERE user_id=?')->execute([$user]);
+            $this->db->prepare('DELETE FROM checkout_holds WHERE user_id=?')->execute([$user]);
             if ($sqlite) $this->db->exec('COMMIT'); else $this->db->commit();
             return $confirmation;
         } catch (\Throwable $e) {
@@ -142,6 +192,11 @@ final class OrderModel
             $order['items'] = $items[$order['id']] ?? [];
         }
         return $orders;
+    }
+
+    public function adminOverview(): array
+    {
+        return (new AdminModel($this->db))->overview();
     }
 
     public function track(string $confirmation, string $status, string $tracking): void

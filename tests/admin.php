@@ -16,6 +16,7 @@ $_SESSION = ['csrf'=>'admin-csrf','owner'=>'guest'];
 check($admin->dashboard($request,new Response())->getStatusCode() === 303,'Guest admin access');
 $_SESSION['user_id'] = $member['id'];
 check($admin->dashboard($request,new Response())->getStatusCode() === 403,'Member admin access');
+check($admin->bookingOptions($request,new Response(),['option'=>'customers'])->getStatusCode() === 403,'Member accessed customer suggestions');
 $db->prepare('INSERT INTO admin_users (user_id) VALUES (?)')->execute([$manager['id']]);
 $_SESSION['user_id'] = $manager['id'];
 $_SESSION['session_version'] = 0;
@@ -45,11 +46,34 @@ $form['csrf'] = 'admin-csrf'; $form['name'] = '<script>Board</script>'; $form['l
 check($save('games','new',$form)->getStatusCode() === 303,'Create game failed');
 $games = \App\Model\Catalog::games(); $gameId = max(array_keys($games));
 check(count($games) === 7 && $games[$gameId]['name'] === $form['name'],'Game not persisted');
+$custom = array_replace($form,['new_genre'=>'Cooperative','new_genre_fr'=>'Coopératif']);
+$store->saveGame($gameId,$custom);
+$genreCode = \App\Model\Catalog::games()[$gameId]['genre'];
+check(\App\Model\Catalog::genres()[$genreCode]['name_fr'] === 'Coopératif','New genre not stored');
+$genreCount = count(\App\Model\Catalog::genres());
+$store->saveGame($gameId,$custom);
+check(count(\App\Model\Catalog::genres()) === $genreCount,'Duplicate genre created');
+$picture = tempnam(sys_get_temp_dir(),'tq-image-');
+try {
+    file_put_contents($picture,base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII='));
+    $upload = new \Slim\Psr7\UploadedFile($picture,'photo.png','image/png',filesize($picture));
+    $store->saveGame($gameId,array_replace($form,['genre'=>$genreCode]),$upload);
+    $storedImage = \App\Model\Catalog::games()[$gameId]['image'];
+    check(is_file(__DIR__.'/../public'.$storedImage),'Image not stored');
+    $store->saveGame($gameId,$form);
+    check(\App\Model\Catalog::games()[$gameId]['image'] === $storedImage,'Editing removed existing picture');
+    file_put_contents($picture,'not an image');
+    rejects(fn()=> $store->saveGame($gameId,$form,new \Slim\Psr7\UploadedFile($picture,'photo.png','image/png',12)),'admin_image_invalid');
+} finally {
+    unlink($picture);
+    if (isset($storedImage)) unlink(__DIR__.'/../public'.$storedImage);
+}
 $form['stock'] = '3'; check($save('games',$gameId,$form)->getStatusCode() === 303,'Update game failed');
 check(\App\Model\Catalog::games()[$gameId]['stock'] === 3,'Stock not updated');
 foreach ([0=>'stock-out',1=>'stock-low',4=>'stock-low',5=>''] as $stock=>$class) {
     $save('games',$gameId,array_replace($form,['stock'=>(string)$stock]));
-    $html = (string)$admin->dashboard($request->withQueryParams(['tab'=>'reservations']),new Response())->getBody();
+    $html = (string)$admin->dashboard($request->withQueryParams(['tab'=>'games']),new Response())->getBody();
+    $html = explode('<div class="admin-table"',$html)[0];
     $warningLink = 'href="/admin/games/'.$gameId.'"';
     check($class === '' ? !str_contains($html,$warningLink) : str_contains($html,'stock-warning '.$class.'" '.$warningLink),'Stock warning boundary '.$stock);
 }
@@ -67,11 +91,27 @@ foreach (['en','fr'] as $language) {
 $booking = ['csrf'=>'admin-csrf','user_id'=>(string)$member['id'],'name'=>'Guest','email'=>'guest@example.com','phone'=>'514-555-0199','location_id'=>'1','seating'=>'indoor','date'=>date('Y-m-d',strtotime('+2 days')),'time'=>'18:00','guests'=>'3','requests'=>'','status'=>'Confirmed'];
 check($save('reservations','new',$booking)->getStatusCode() === 303,'Admin reservation create');
 $r = $model->history($member['owner_token'])[0];
+check(in_array('18:00',$store->reservationTimes($booking,null),true),'Available time missing');
+$suggestions = $admin->bookingOptions($request->withQueryParams(['q'=>'member@example.com']),new Response(),['option'=>'customers']);
+$suggested = json_decode((string)$suggestions->getBody(),true);
+check(count($suggested) === 1 && $suggested[0]['id'] == $member['id'] && !isset($suggested[0]['owner_token']),'Customer suggestions incorrect or sensitive');
+check($store->reservationTimes(array_replace($booking,['date'=>'2020-01-01']),null) === [],'Past date offered');
+check($store->reservationTimes(array_replace($booking,['location_id'=>'3','seating'=>'outdoor']),null) === [],'Unavailable patio offered');
+foreach (['Guest','GUEST@EXAMPLE.COM','5145550199'] as $search) check(count($store->reservations(['q'=>$search],1)) === 1,'Reservation customer search failed');
+check(count($store->reservations(['q'=>'Guest','date'=>$booking['date'],'status'=>'Confirmed','location'=>'1'],1)) === 1,'Combined reservation filters failed');
+check($store->reservations(['q'=>'Guest','status'=>'Cancelled'],1) === [],'Reservation search ignores status');
+check($store->reservations(['q'=>"%' OR 1=1 --"],1) === [],'Reservation search injection');
 check($r['phone'] === '514-555-0199','Admin reservation phone not saved');
 check($save('reservations',$r['id'],array_replace($booking,['time'=>'20:00']))->getStatusCode() === 303,'Admin reservation update');
 check($store->reservation((int)$r['id'])['confirmation'] === $r['confirmation'],'Confirmation changed');
 check(count($model->available(1,'indoor',$booking['date'],'18:00')) === 5,'Old capacity retained');
 for ($i=0;$i<5;$i++) $model->book(array_replace($booking,['time'=>'12:00']),'other-'.$i);
+check(!in_array('12:00',$store->reservationTimes($booking,null),true),'Full time offered');
+$slotId = (int)$db->query("SELECT id FROM reservations WHERE booking_time='12:00' LIMIT 1")->fetchColumn();
+check(in_array('12:00',$store->reservationTimes($booking,$slotId),true),'Editing reservation hides its own table');
+check($save('reservations','new',array_replace($booking,['user_id'=>'','time'=>'14:00']))->getStatusCode() === 303,'Manual customer reservation failed');
+$manualOwner = $db->query("SELECT owner_token FROM reservations WHERE booking_time='14:00'")->fetchColumn();
+check($manualOwner !== $member['owner_token'],'Manual email incorrectly linked account');
 check($save('reservations',$r['id'],array_replace($booking,['time'=>'12:00']))->getStatusCode() === 422,'Overbooking accepted');
 check($store->reservation((int)$r['id'])['booking_time'] === '20:00' && count($model->available(1,'indoor',$booking['date'],'20:00')) === 4,'Failed edit did not roll back');
 check($save('reservations',$r['id'],['csrf'=>'admin-csrf','action'=>'delete'])->getStatusCode() === 422,'Unconfirmed delete accepted');

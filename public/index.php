@@ -89,6 +89,7 @@ $emailController = new EmailController($controller,$users,new AccountTokenModel(
 $auth = new AuthController($controller,$users,$base,$profile,$emailController);
 $admin = new \App\Controller\AdminController($controller,$users,new \App\Model\AdminModel($database),$base);
 $app->get('/admin',[$admin,'dashboard']);
+$app->get('/admin/booking-options/{option:customers|times}',[$admin,'bookingOptions']);
 $app->post('/admin/reservations/cancel',[$admin,'cancel']);
 $app->get('/admin/{kind:games|reservations|customers}/{id:new|[0-9]+}',[$admin,'edit']);
 $app->post('/admin/{kind:games|reservations|customers}/{id:new|[0-9]+}',[$admin,'save']);
@@ -103,6 +104,7 @@ $app->get('/shop',[$controller,'shop']);
 $app->get('/games/{id:[0-9]+}',[$controller,'game']);
 $app->get('/wishlist',[$controller,'wishlist']);
 $app->get('/cart',[$controller,'cart']);
+$app->get('/api/cart-stock',[$controller,'cartStock']);
 $checkout = new \App\Controller\CheckoutController($controller,new \App\Model\OrderModel($database),$base,new \App\Service\Places($config['google_places_key'] ?? ''),new \App\Service\OrderNotifier($database,new AccountMailer($config),$config),$users);
 $app->get('/checkout',[$checkout,'form']);
 $app->post('/checkout',[$checkout,'submit']);

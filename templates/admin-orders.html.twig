@@ -2,9 +2,9 @@
 {% block title %}{{ t('admin') }} · {{ t('orders') }}{% endblock %}
 {% block content %}
 <section class="container admin-area">
-  <span class="eyebrow">TableQuest · {{ t('admin') }}</span>
-  <h1>{{ t('orders') }}</h1>
-  {% include 'admin-nav.html.twig' %}
+  {% include 'admin-heading.html.twig' %}
+  {% include 'admin-stock-warnings.html.twig' %}
+  <h2>{{ t('orders') }}</h2>
   <p>{{ t('admin_orders_help') }}</p>
   {% for order in orders %}
   <article class="panel admin-order">

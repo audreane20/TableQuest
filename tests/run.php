@@ -86,4 +86,5 @@ require __DIR__.'/admin.php';
 require __DIR__.'/migration.php';
 require __DIR__.'/checkout.php';
 require __DIR__.'/contact.php';
+require __DIR__.'/checkout-holds.php';
 echo "Passed $checks checks: bookings, accounts, passwords, throttling, session rotation, ownership, cancellation, CSRF, stock, cart, wishlist, templates, filters, escaping and translations.\n";

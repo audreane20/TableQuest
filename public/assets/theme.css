@@ -35,3 +35,4 @@ footer{background:#f3f0e5;border-top:2px solid #d5af57}.footer-grid h3{color:#77
 .stock.sold-out:before{background:#b42318}
 .game-card-bottom .text-button:disabled{text-decoration:line-through;text-decoration-thickness:1px}
 .google-attribution{display:block;font-family:sans-serif;font-style:normal;font-weight:400;font-size:14px;letter-spacing:normal;white-space:nowrap;color:#5e5e5e;margin:.5rem 0}
+.cart-stock-warning{color:#a51d19;font-size:14px;max-width:400px}

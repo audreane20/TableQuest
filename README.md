@@ -200,3 +200,7 @@ The TableQuest API is documented using the OpenAPI 3.0 specification.
 ## Database Schema
 <img width="2507" height="1386" alt="CompleteERdiagram drawio" src="https://github.com/user-attachments/assets/0c94fe50-ffe1-47c8-95e9-b7fb7526df08" />
 
+## ER diagram
+<img width="2257" height="1199" alt="ERdiagramyes drawio" src="https://github.com/user-attachments/assets/5fa24df0-892e-4801-8506-27a19419fb54" />
+
+

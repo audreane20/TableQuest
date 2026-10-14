@@ -4,7 +4,7 @@
 
 **Checkout:** [Configuration, orders, taxes, emails and tracking](docs/CHECKOUT.md).
 
-**Build 1:** [Guide and verified results](docs/BUILD1-GUIDE.md). [Database ER diagram](docs/SCHEMA.md).
+**Build 1:** [Guide and verified results](docs/BUILD1-GUIDE.md). 
 
 TableQuest is a bilingual restaurant booking and online board game store
 platform inspired by board game cafés such as Randolph. Customers can reserve
@@ -196,4 +196,6 @@ The TableQuest API is documented using the OpenAPI 3.0 specification.
 - Reservations
 - Orders
 - Users
--
+
+## Database Schema
+![TableQuest database schema](docs/FinishedErdiagram.drawio)

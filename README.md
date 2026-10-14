@@ -197,6 +197,6 @@ The TableQuest API is documented using the OpenAPI 3.0 specification.
 - Orders
 - Users
 
-## Database Schema
+## ER Diagram
 <img width="2507" height="1386" alt="CompleteERdiagram drawio" src="https://github.com/user-attachments/assets/0c94fe50-ffe1-47c8-95e9-b7fb7526df08" />
 

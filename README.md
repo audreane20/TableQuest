@@ -198,4 +198,4 @@ The TableQuest API is documented using the OpenAPI 3.0 specification.
 - Users
 
 ## Database Schema
-![TableQuest database schema](docs/FinishedErdiagram.drawio)
+![TableQuest database schema](docs/CompleteERdiagram.drawio.png)

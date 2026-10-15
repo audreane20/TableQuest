@@ -59,3 +59,31 @@ Live setup checks still required after configuring keys: select a real public Qu
 - [Google Places Autocomplete (New)](https://developers.google.com/maps/documentation/places/web-service/place-autocomplete)
 - [Google Place Details (New)](https://developers.google.com/maps/documentation/places/web-service/place-details)
 - [Google Places attribution and usage policies](https://developers.google.com/maps/documentation/places/web-service/policies)
+
+## Orders database correction (October 15, 2026)
+
+The USB website previously inherited the SQLite DSN from config.example.php.
+Past Orders reads OrderModel::history(), which selects orders by the signed-in
+user ID; checkout writes orders, items and notifications through that same PDO
+connection. phpMyAdmin showed a separate, older MySQL tablequest database.
+
+The current private config now selects MySQL tablequest on 127.0.0.1:3306.
+Select **tablequest** in phpMyAdmin and refresh the database navigation.
+The transfer verified every field of all 15 tables, including 5 orders, 5 item
+rows and 10 notification rows. Existing accounts, passwords, reservations,
+game inventory, tracking, timestamps and receipt details were retained.
+The older MySQL data was backed up to var/database-backups/tablequest-before-consolidation.sql; its backup was restored temporarily and verified against every original row. The active database was then moved from tablequest_app to tablequest, and the empty tablequest_app database was removed. A backup of the active data is also in var/database-backups. The original var/tablequest.sqlite was preserved.
+Notification records were copied as-is; no emails were sent by the transfer.
+
+For future transfers, stop website writes, import the canonical schema into a
+new empty target (change both CREATE DATABASE and USE to the chosen name), and
+run bin/migrate-sqlite-to-mysql.php with TABLEQUEST_MYSQL_DSN,
+TABLEQUEST_MYSQL_USER and TABLEQUEST_MYSQL_PASSWORD. The script includes all
+checkout tables and custom genres, refuses a populated target, and rolls back
+row changes if copying or verification fails. It never changes the site config.
+Do not rerun it against the active populated database.
+
+The previous private configuration is saved in ignored
+var/config.before-mysql.local.php. Restoring it returns to the retained SQLite
+snapshot; orders placed after switching to MySQL would need to be transferred
+back first. Do not restore it casually or commit either private config.

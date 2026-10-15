@@ -2,6 +2,8 @@
 
 **Kiara Bartuccio & Audréane Deschênes**
 
+**Sharing games and stock:** [Team catalogue import instructions](docs/CATALOG-SHARING.md).
+
 **Checkout:** [Configuration, orders, taxes, emails and tracking](docs/CHECKOUT.md).
 
 **Build 1:** [Guide and verified results](docs/BUILD1-GUIDE.md). 

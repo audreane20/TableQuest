@@ -59,7 +59,7 @@ final class ReservationModel
                 $code = 'TQ-'.strtoupper(bin2hex(random_bytes(5)));
                 $query = $this->db->prepare('INSERT INTO reservations (confirmation,owner_token,location_id,table_number,seating,booking_date,booking_time,guests,name,email,phone,requests) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)');
                 $requests = trim($data['requests'] ?? '');
-                $preference = $data['seating_preference'] ?? 'none';
+                $preference = $data['seating'] === 'indoor' ? ($data['seating_preference'] ?? 'none') : 'none';
                 if ($preference !== 'none') $requests = 'Seating preference: '.str_replace('_',' ',$preference).($requests !== '' ? "\n".$requests : '');
                 $query->execute([$code,$owner,$data['location_id'],$table,$data['seating'],$data['date'],$data['time'],$data['guests'],trim($data['name']),trim($data['email']),trim($data['phone'] ?? ''),$requests]);
                 $id = $this->db->lastInsertId();

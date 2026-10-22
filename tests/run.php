@@ -19,7 +19,7 @@ check(str_starts_with($model->book($data,'owner-a'),'TQ-'),'Confirmation missing
 $model->book($data,'owner-b');
 rejects(fn()=> $model->book($data,'owner-c'),'fully_booked');
 check(count($model->history('owner-a')) === 1,'Owner isolation failed');
-check(str_contains($model->history('owner-a')[0]['requests'],'Seating preference: quiet'),'Seating preference not saved');
+check(!str_contains($model->history('owner-a')[0]['requests'],'Seating preference:'),'Outdoor seating preference must not be saved');
 check($model->history('owner-a')[0]['phone'] === '+1 (514) 555-0134','Reservation phone not saved');
 $id = (int)$model->history('owner-a')[0]['id'];
 $model->cancel($id,'owner-b');
@@ -33,6 +33,7 @@ foreach ([['guests'=>'7'],['guests'=>'2.5'],['date'=>'2026-02-30'],['date'=>date
 $model->book(array_replace($data,['time'=>'20:00']),'owner-a');
 check(count($model->available(1,'outdoor',$data['date'],'20:00')) === 1,'Separate slots collide');
 $model->book(array_replace($data,['seating'=>'indoor']),'owner-a');
+check((int)$db->query("SELECT COUNT(*) FROM reservations WHERE seating='indoor' AND requests LIKE 'Seating preference: quiet%'")->fetchColumn() === 1, 'Indoor seating preference not saved');
 check(count($model->available(1,'indoor',$data['date'],'18:00')) === 4,'Indoor capacity failed');
 // Simulate a competing insert after availability was read.
 $db->exec("CREATE TRIGGER test_race BEFORE INSERT ON reservation_slots WHEN NEW.table_number=1 AND NEW.booking_time='12:00' BEGIN SELECT RAISE(ABORT, 'competing booking'); END");
@@ -88,4 +89,5 @@ require __DIR__.'/checkout.php';
 require __DIR__.'/database-transfer.php';
 require __DIR__.'/contact.php';
 require __DIR__.'/checkout-holds.php';
+require __DIR__.'/weather.php';
 echo "Passed $checks checks: bookings, accounts, passwords, throttling, session rotation, ownership, cancellation, CSRF, stock, cart, wishlist, templates, filters, escaping and translations.\n";

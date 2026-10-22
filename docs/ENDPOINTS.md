@@ -1,5 +1,9 @@
 # TableQuest endpoint map
 
+## Reservation weather
+
+GET `/api/weather` is implemented for location/date/time forecasts. See [weather behavior and Wampoon/Postman checks](WEATHER.md) and [Swagger contract](weather.openapi.yaml). Live provider and browser verification are pending.
+
 ## Build 1 game operations
 
 | Method | URI | Status |

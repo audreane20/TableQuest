@@ -120,6 +120,8 @@ $app->post('/contact',[$contact,'submit']);
 $app->get('/book',[$controller,'booking']);
 $app->get('/reservations',[$controller,'history']);
 $app->get('/api/availability',[$controller,'availability']);
+$weather = new \App\Controller\WeatherController(new \App\Service\Weather());
+$app->get('/api/weather',[$weather,'forecast']);
 $app->post('/actions/{action}',[$controller,'action']);
 $gameApi = new \App\Controller\GameApiController($database);
 $app->get('/api/v1/games', [$gameApi, 'index']);

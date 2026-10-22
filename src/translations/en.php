@@ -1,5 +1,13 @@
 <?php
 return [
+ 'weather_choose'=>'Choose a date to see the forecast for your reservation time.',
+ 'weather_title'=>'Reservation weather',
+ 'weather_explanation'=>'City forecast · May change · Available up to 15 days ahead. By',
+ 'weather_loading'=>'Loading the forecast…',
+ 'weather_outside'=>'The forecast is not available this far ahead. Check again within 15 days of your reservation.',
+ 'weather_unavailable'=>'Weather is temporarily unavailable. You can still make your reservation.',
+ 'weather_rain'=>'Chance of precipitation', 'weather_area'=>'City-area estimate',
+ 'weather_nojs'=>'Enable JavaScript to see the forecast. You can still reserve without it.',
  'cart_stock_changed'=>'Stock has changed: only {stock} available. Please adjust your quantity before checkout.',
  'cart_stock_gone'=>'This game is no longer available. It may have been purchased or reserved by another customer.',
  'admin_image_preview'=>'Image preview',
@@ -120,7 +128,8 @@ return [
  'mail_reset_body'=>'A password reset was requested for your TableQuest account. Open the link below to choose a new password. The link expires in 30 minutes and can only be used once.',
  'mail_ignore'=>'If you did not request this message, you can ignore it. Do not share this link with anyone.',
  'auth_password_rule'=>'Use at least 8 characters, including one uppercase letter, one lowercase letter and one number (72 bytes maximum).',
- 'booking_note'=>'Sample reservations last 2 hours, for 1–6 guests, up to 90 days ahead. Sample hours: Monday–Thursday 12:00–22:00, Friday–Saturday 12:00–23:00, Sunday 12:00–22:00. Seating preferences are requests and cannot be guaranteed.',
+ 'booking_note'=>'Seating preferences are requests and cannot be guaranteed.
+Reservations last 2 hours, for 1–6 guests, up to 90 days ahead.',
  'seating_preference'=>'Table preference', 'seat_none'=>'No preference', 'seat_quiet'=>'Quieter table', 'seat_window'=>'Near a window', 'seat_near_games'=>'Near the game library', 'seating_preference_note'=>'We will try to honor your preference; a specific table is not guaranteed.',
  'hours_title'=>'Sample opening hours', 'hours_weekdays'=>'Monday–Thursday · 12:00–22:00', 'hours_weekend'=>'Friday–Saturday · 12:00–23:00', 'hours_sunday'=>'Sunday · 12:00–22:00', 'sample_hours'=>'Illustrative hours for this student project.',
  'menu_photo_alt'=>'Illustrative café table with a sandwich, garden bowl, nachos and drinks', 'menu_photo_note'=>'Illustrative image; dishes may differ from the sample menu.', 'alcoholic_drinks'=>'Alcoholic drinks',

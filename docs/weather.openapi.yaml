@@ -1,0 +1,73 @@
+openapi: 3.0.3
+info:
+  title: TableQuest Reservation Weather
+  version: 1.0.0
+servers:
+  - url: http://localhost/TableQuest/public
+paths:
+  /api/weather:
+    get:
+      summary: Forecast at a reservation location and time
+      parameters:
+        - in: query
+          name: location
+          required: true
+          schema: {type: integer, enum: [1, 2, 3]}
+        - in: query
+          name: date
+          required: true
+          description: Today through 90 days ahead; forecasts available through today plus 15 days.
+          schema: {type: string, format: date}
+        - in: query
+          name: time
+          required: true
+          schema: {type: string, enum: ['12:00', '14:00', '16:00', '18:00', '20:00']}
+      responses:
+        '200':
+          description: Available forecast or outside_forecast for dates beyond the forecast horizon
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status, date, time, area, source]
+                properties:
+                  status: {type: string, enum: [available, outside_forecast, unavailable]}
+                  date: {type: string, format: date}
+                  time: {type: string}
+                  area: {type: string}
+                  source: {type: string, enum: [Open-Meteo]}
+                  temperatureC: {type: number}
+                  precipitationProbability: {type: number, minimum: 0, maximum: 100}
+                  weatherCode: {type: integer}
+                  days:
+                    type: array
+                    minItems: 5
+                    maxItems: 5
+                    items:
+                      type: object
+                      required: [date, selected, status]
+                      properties:
+                        date: {type: string, format: date}
+                        selected: {type: boolean}
+                        status: {type: string, enum: [available, past, outside_forecast, unavailable]}
+                        temperatureC: {type: number}
+                        precipitationProbability: {type: number, minimum: 0, maximum: 100}
+                        weatherCode: {type: integer}
+                        lowC: {type: number, description: Daily minimum temperature in Celsius}
+                        highC: {type: number, description: Daily maximum temperature in Celsius}
+                        reservationLowC: {type: number, description: Minimum hourly temperature during the two-hour reservation}
+                        reservationHighC: {type: number, description: Maximum hourly temperature during the two-hour reservation}
+                        dailyWeatherCode: {type: integer}
+                        dailyPrecipitationProbability: {type: number, minimum: 0, maximum: 100}
+                        hours:
+                          type: array
+                          items:
+                            type: object
+                            required: [time, precipitationProbability]
+                            properties:
+                              time: {type: string, example: '18:00'}
+                              precipitationProbability: {type: number, nullable: true, minimum: 0, maximum: 100}
+        '422':
+          description: Invalid location, date or time; JSON status invalid and error invalid_booking
+        '503':
+          description: Forecast unavailable; JSON status unavailable and error weather_unavailable

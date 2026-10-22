@@ -1,5 +1,13 @@
 <?php
 return [
+ 'weather_choose'=>'Choisissez une date pour voir la météo à l’heure de votre réservation.',
+ 'weather_title'=>'Météo pour votre réservation',
+ 'weather_explanation'=>'Météo pour la ville · Peut changer · Jusqu’à 15 jours à l’avance. Par',
+ 'weather_loading'=>'Chargement des prévisions…',
+ 'weather_outside'=>'Les prévisions ne sont pas encore disponibles pour cette date. Revenez dans les 15 jours précédant votre réservation.',
+ 'weather_unavailable'=>'La météo est temporairement indisponible. Vous pouvez quand même réserver.',
+ 'weather_rain'=>'Probabilité de précipitations', 'weather_area'=>'Estimation pour la ville',
+ 'weather_nojs'=>'Activez JavaScript pour voir la météo. Vous pouvez quand même réserver.',
  'cart_stock_changed'=>'Le stock a changé : seulement {stock} disponible(s). Ajustez la quantité avant de passer à la caisse.',
  'cart_stock_gone'=>'Ce jeu n’est plus disponible. Il a peut-être été acheté ou réservé par un autre client.',
  'admin_image_preview'=>'Aperçu de l’image',
@@ -120,7 +128,8 @@ return [
  'mail_reset_body'=>'Une réinitialisation du mot de passe de votre compte TableQuest a été demandée. Ouvrez le lien ci-dessous pour choisir un nouveau mot de passe. Ce lien expire dans 30 minutes et ne peut être utilisé qu’une fois.',
  'mail_ignore'=>'Si vous n’avez pas demandé ce message, ignorez-le. Ne partagez ce lien avec personne.',
  'auth_password_rule'=>'Utilisez au moins 8 caractères, dont une majuscule, une minuscule et un chiffre (72 octets au maximum).',
- 'booking_note'=>'Les réservations fictives durent 2 heures, pour 1 à 6 personnes, jusqu’à 90 jours à l’avance. Heures fictives : lundi–jeudi 12 h–22 h, vendredi–samedi 12 h–23 h, dimanche 12 h–21 h. Les préférences de placement ne sont pas garanties.',
+ 'booking_note'=>'Les préférences de placement sont des demandes et ne peuvent pas être garanties.
+Les réservations durent 2 heures, pour 1 à 6 personnes, jusqu’à 90 jours à l’avance.',
  'seating_preference'=>'Préférence de table', 'seat_none'=>'Aucune préférence', 'seat_quiet'=>'Table plus tranquille', 'seat_window'=>'Près d’une fenêtre', 'seat_near_games'=>'Près de la bibliothèque de jeux', 'seating_preference_note'=>'Nous ferons de notre mieux; aucune table précise ne peut être garantie.',
  'hours_title'=>'Heures d’ouverture fictives', 'hours_weekdays'=>'Lundi–jeudi · 12 h–22 h', 'hours_weekend'=>'Vendredi–samedi · 12 h–23 h', 'hours_sunday'=>'Dimanche · 12 h–22 h', 'sample_hours'=>'Heures illustratives pour ce projet étudiant.',
  'menu_photo_alt'=>'Table de café illustrative avec sandwich, bol du jardin, nachos et boissons', 'menu_photo_note'=>'Image illustrative; les plats peuvent différer du menu fictif.', 'alcoholic_drinks'=>'Boissons alcoolisées',

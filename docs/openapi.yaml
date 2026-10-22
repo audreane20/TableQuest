@@ -1,628 +1,466 @@
-openapi: 3.0.3
-
-info:
-  title: TableQuest API
-  version: 1.0.0
-  description: >
-    API for TableQuest, a bilingual restaurant booking and online
-    board game store platform.
-
-servers:
-  - url: http://localhost:8080/api/v1
-    description: Local development server
-
-paths:
-  /games:
-    get:
-      summary: Get a list of games
-      description: Retrieve games with optional searching and filtering.
-      parameters:
-        - in: query
-          name: search
-          required: false
-          description: Search for a game by its title
-          schema:
-            type: string
-          example: Catan
-
-        - in: query
-          name: genre
-          required: false
-          description: Filter games by genre
-          schema:
-            type: string
-          example: Strategy
-
-        - in: query
-          name: inStock
-          required: false
-          description: Show games that are currently in stock
-          schema:
-            type: boolean
-          example: true
-
-      responses:
-        "200":
-          description: Games were retrieved successfully
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: "#/components/schemas/Game"
-
-    post:
-      summary: Add a new game
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/GameInput"
-      responses:
-        "201":
-          description: Game was created successfully
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Game"
-        "400":
-          description: Invalid game information
-
-  /games/{gameId}:
-    parameters:
-      - in: path
-        name: gameId
-        required: true
-        description: Unique identifier of the game
-        schema:
-          type: integer
-
-    get:
-      summary: Get a specific game by ID
-      responses:
-        "200":
-          description: Game was found
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Game"
-        "404":
-          description: Game was not found
-
-    put:
-      summary: Update a game
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/GameInput"
-      responses:
-        "200":
-          description: Game was updated successfully
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Game"
-        "400":
-          description: Invalid game information
-        "404":
-          description: Game was not found
-
-    delete:
-      summary: Delete a game
-      responses:
-        "204":
-          description: Game was deleted successfully
-        "404":
-          description: Game was not found
-
-  /locations:
-    get:
-      summary: Get all restaurant locations
-      parameters:
-        - in: query
-          name: city
-          required: false
-          description: Filter locations by city
-          schema:
-            type: string
-          example: Montreal
-
-      responses:
-        "200":
-          description: Locations were retrieved successfully
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: "#/components/schemas/Location"
-
-  /locations/{locationId}:
-    get:
-      summary: Get a specific location by ID
-      parameters:
-        - in: path
-          name: locationId
-          required: true
-          description: Unique identifier of the restaurant location
-          schema:
-            type: integer
-      responses:
-        "200":
-          description: Location was found
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Location"
-        "404":
-          description: Location was not found
-
-  /locations/{locationId}/games:
-    get:
-      summary: Get games available at a location
-      parameters:
-        - in: path
-          name: locationId
-          required: true
-          description: Unique identifier of the restaurant location
-          schema:
-            type: integer
-      responses:
-        "200":
-          description: Games available at the selected location
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: "#/components/schemas/Game"
-        "404":
-          description: Location was not found
-
-  /reservations:
-    get:
-      summary: Get reservations
-      parameters:
-        - in: query
-          name: date
-          required: false
-          description: Filter reservations by date
-          schema:
-            type: string
-            format: date
-          example: 2026-10-10
-
-        - in: query
-          name: status
-          required: false
-          description: Filter reservations by status
-          schema:
-            type: string
-            enum:
-              - PENDING
-              - CONFIRMED
-              - CANCELLED
-              - COMPLETED
-
-      responses:
-        "200":
-          description: Reservations were retrieved successfully
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: "#/components/schemas/Reservation"
-
-    post:
-      summary: Create a restaurant reservation
-      description: Create a reservation after checking table availability.
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/ReservationInput"
-      responses:
-        "201":
-          description: Reservation was created successfully
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Reservation"
-        "400":
-          description: Invalid reservation information
-        "409":
-          description: The requested date or time is unavailable
-
-  /reservations/{reservationId}:
-    parameters:
-      - in: path
-        name: reservationId
-        required: true
-        description: Unique identifier of the reservation
-        schema:
-          type: integer
-
-    get:
-      summary: Get a reservation by ID
-      responses:
-        "200":
-          description: Reservation was found
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Reservation"
-        "404":
-          description: Reservation was not found
-
-    put:
-      summary: Modify a reservation
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/ReservationInput"
-      responses:
-        "200":
-          description: Reservation was updated successfully
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Reservation"
-        "404":
-          description: Reservation was not found
-        "409":
-          description: The requested date or time is unavailable
-
-    delete:
-      summary: Cancel a reservation
-      responses:
-        "204":
-          description: Reservation was cancelled successfully
-        "404":
-          description: Reservation was not found
-
-  /orders:
-    get:
-      summary: Get customer orders
-      parameters:
-        - in: query
-          name: status
-          required: false
-          description: Filter orders by status
-          schema:
-            type: string
-            enum:
-              - PROCESSING
-              - SHIPPED
-              - DELIVERED
-              - CANCELLED
-
-      responses:
-        "200":
-          description: Orders were retrieved successfully
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: "#/components/schemas/Order"
-
-    post:
-      summary: Create a customer order
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/OrderInput"
-      responses:
-        "201":
-          description: Order was created successfully
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Order"
-        "400":
-          description: Invalid order information
-        "409":
-          description: One or more games do not have enough stock
-
-  /orders/{orderId}:
-    get:
-      summary: Get a specific order
-      parameters:
-        - in: path
-          name: orderId
-          required: true
-          description: Unique identifier of the order
-          schema:
-            type: integer
-      responses:
-        "200":
-          description: Order was found
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Order"
-        "404":
-          description: Order was not found
-
-components:
-  schemas:
-    Game:
-      type: object
-      properties:
-        id:
-          type: integer
-          example: 101
-        title:
-          type: string
-          example: Catan
-        description:
-          type: string
-          example: A strategy game about trading and building settlements.
-        price:
-          type: number
-          format: double
-          example: 54.99
-        genre:
-          type: string
-          example: Strategy
-        minimumAge:
-          type: integer
-          example: 10
-        minimumPlayers:
-          type: integer
-          example: 3
-        maximumPlayers:
-          type: integer
-          example: 4
-        durationMinutes:
-          type: integer
-          example: 90
-        languages:
-          type: array
-          items:
-            type: string
-          example:
-            - English
-            - French
-        stockQuantity:
-          type: integer
-          example: 12
-        publisher:
-          type: string
-          example: Catan Studio
-
-    GameInput:
-      type: object
-      required:
-        - title
-        - price
-        - stockQuantity
-      properties:
-        title:
-          type: string
-          example: Catan
-        description:
-          type: string
-          example: A strategy game about trading and building settlements.
-        price:
-          type: number
-          format: double
-          example: 54.99
-        genre:
-          type: string
-          example: Strategy
-        minimumAge:
-          type: integer
-          example: 10
-        minimumPlayers:
-          type: integer
-          example: 3
-        maximumPlayers:
-          type: integer
-          example: 4
-        durationMinutes:
-          type: integer
-          example: 90
-        languages:
-          type: array
-          items:
-            type: string
-          example:
-            - English
-            - French
-        stockQuantity:
-          type: integer
-          example: 12
-        publisher:
-          type: string
-          example: Catan Studio
-
-    Location:
-      type: object
-      properties:
-        id:
-          type: integer
-          example: 1
-        name:
-          type: string
-          example: TableQuest Montreal
-        address:
-          type: string
-          example: 123 Game Street
-        city:
-          type: string
-          example: Montreal
-        province:
-          type: string
-          example: Quebec
-        phoneNumber:
-          type: string
-          example: 514-555-0123
-        openingHours:
-          type: string
-          example: Monday to Sunday from 11 AM to 11 PM
-        hasPatio:
-          type: boolean
-          example: true
-        accessible:
-          type: boolean
-          example: true
-
-    Reservation:
-      type: object
-      properties:
-        id:
-          type: integer
-          example: 5001
-        confirmationNumber:
-          type: string
-          example: TQ-RSV-5001
-        userId:
-          type: integer
-          example: 25
-        locationId:
-          type: integer
-          example: 1
-        reservationDate:
-          type: string
-          format: date
-          example: 2026-10-10
-        reservationTime:
-          type: string
-          example: "18:30"
-        numberOfGuests:
-          type: integer
-          example: 4
-        seatingArea:
-          type: string
-          enum:
-            - INDOOR
-            - OUTDOOR
-          example: INDOOR
-        specialRequests:
-          type: string
-          example: Wheelchair-accessible seating is required.
-        status:
-          type: string
-          enum:
-            - PENDING
-            - CONFIRMED
-            - CANCELLED
-            - COMPLETED
-          example: CONFIRMED
-
-    ReservationInput:
-      type: object
-      required:
-        - userId
-        - locationId
-        - reservationDate
-        - reservationTime
-        - numberOfGuests
-        - seatingArea
-      properties:
-        userId:
-          type: integer
-          example: 25
-        locationId:
-          type: integer
-          example: 1
-        reservationDate:
-          type: string
-          format: date
-          example: 2026-10-10
-        reservationTime:
-          type: string
-          example: "18:30"
-        numberOfGuests:
-          type: integer
-          minimum: 1
-          example: 4
-        seatingArea:
-          type: string
-          enum:
-            - INDOOR
-            - OUTDOOR
-          example: INDOOR
-        specialRequests:
-          type: string
-          example: Peanut allergy and accessible seating required.
-
-    Order:
-      type: object
-      properties:
-        id:
-          type: integer
-          example: 9001
-        confirmationNumber:
-          type: string
-          example: TQ-ORD-9001
-        userId:
-          type: integer
-          example: 25
-        total:
-          type: number
-          format: double
-          example: 136.44
-        status:
-          type: string
-          enum:
-            - PROCESSING
-            - SHIPPED
-            - DELIVERED
-            - CANCELLED
-          example: PROCESSING
-        trackingNumber:
-          type: string
-          nullable: true
-          example: TQ123456789
-
-    OrderInput:
-      type: object
-      required:
-        - userId
-        - items
-        - shippingAddress
-      properties:
-        userId:
-          type: integer
-          example: 25
-        items:
-          type: array
-          minItems: 1
-          items:
-            $ref: "#/components/schemas/OrderItem"
-        shippingAddress:
-          type: string
-          example: 123 Main Street, Montreal, Quebec, H1H 1H1
-        promoCode:
-          type: string
-          nullable: true
-          example: TABLE10
-
-    OrderItem:
-      type: object
-      required:
-        - gameId
-        - quantity
-      properties:
-        gameId:
-          type: integer
-          example: 101
-        quantity:
-          type: integer
-          minimum: 1
-          example: 2
-        unitPrice:
-          type: number
-          format: double
-          example: 54.99
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "TableQuest Games API",
+    "version": "1.1.0",
+    "description": "Games API with pagination, genre and stock filters, validated POST and PUT requests, and standardized JSON errors."
+  },
+  "servers": [
+    {
+      "url": "http://localhost/TableQuest-Audreane/public/api/v1",
+      "description": "Wampoon configured database"
+    }
+  ],
+  "paths": {
+    "/games": {
+      "get": {
+        "operationId": "listGames",
+        "summary": "List active games with filtering and pagination",
+        "description": "Filters are applied before counting and pagination. Results are ordered by ID.",
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "description": "Page number, starting at 1.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "Maximum number of games returned on each page.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50,
+              "default": 5
+            }
+          },
+          {
+            "name": "genre",
+            "in": "query",
+            "required": false,
+            "description": "Match a game genre. Whitespace is trimmed; an empty value is rejected.",
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "example": "strategy"
+          },
+          {
+            "name": "inStock",
+            "in": "query",
+            "required": false,
+            "description": "Use true for games with stock greater than zero, or false for games with zero stock.",
+            "schema": {
+              "type": "boolean"
+            },
+            "example": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Matching games and pagination metadata. An empty collection returns an empty data array.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GameCollection"
+                },
+                "examples": {
+                  "populated": {
+                    "value": {
+                      "metadata": {
+                        "total_items": 1,
+                        "total_pages": 1,
+                        "current_page": 1,
+                        "per_page": 5
+                      },
+                      "data": [
+                        {
+                          "id": 1,
+                          "name": "Catan",
+                          "priceCents": 5999,
+                          "genre": "strategy",
+                          "stock": 12
+                        }
+                      ]
+                    }
+                  },
+                  "empty": {
+                    "value": {
+                      "metadata": {
+                        "total_items": 0,
+                        "total_pages": 0,
+                        "current_page": 1,
+                        "per_page": 5
+                      },
+                      "data": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "406": {
+            "$ref": "#/components/responses/NotAcceptable"
+          }
+        }
+      },
+      "post": {
+        "operationId": "createGame",
+        "summary": "Create a game",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GameInput"
+              },
+              "example": {
+                "name": "Lab Test Game",
+                "priceCents": 2500,
+                "genre": "strategy",
+                "stock": 4
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Game created successfully.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Game"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "406": {
+            "$ref": "#/components/responses/NotAcceptable"
+          },
+          "415": {
+            "$ref": "#/components/responses/UnsupportedMediaType"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationFailed"
+          }
+        }
+      }
+    },
+    "/games/{gameId}": {
+      "parameters": [
+        {
+          "name": "gameId",
+          "in": "path",
+          "required": true,
+          "description": "Numeric game identifier.",
+          "schema": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      ],
+      "get": {
+        "operationId": "getGame",
+        "summary": "Get an active game",
+        "responses": {
+          "200": {
+            "description": "One game object.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Game"
+                },
+                "example": {
+                  "id": 1,
+                  "name": "Catan",
+                  "priceCents": 5999,
+                  "genre": "strategy",
+                  "stock": 12
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "406": {
+            "$ref": "#/components/responses/NotAcceptable"
+          }
+        }
+      },
+      "put": {
+        "operationId": "updateGame",
+        "summary": "Replace the editable fields of an existing game",
+        "description": "All four editable fields are required. Other stored storefront fields are preserved.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GameInput"
+              },
+              "example": {
+                "name": "Lab Test Game Updated",
+                "priceCents": 3000,
+                "genre": "family",
+                "stock": 6
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Game updated successfully.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Game"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "406": {
+            "$ref": "#/components/responses/NotAcceptable"
+          },
+          "415": {
+            "$ref": "#/components/responses/UnsupportedMediaType"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationFailed"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Game": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "name",
+          "priceCents",
+          "genre",
+          "stock"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "name": {
+            "type": "string"
+          },
+          "priceCents": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Price in Canadian cents."
+          },
+          "genre": {
+            "type": "string"
+          },
+          "stock": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      },
+      "GameInput": {
+        "type": "object",
+        "required": [
+          "name",
+          "priceCents",
+          "genre",
+          "stock"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 255,
+            "description": "Whitespace is trimmed before length validation."
+          },
+          "priceCents": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Price in Canadian cents. Send an integer, not a quoted string."
+          },
+          "genre": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 255,
+            "description": "Whitespace is trimmed before length validation."
+          },
+          "stock": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      },
+      "PaginationMetadata": {
+        "type": "object",
+        "required": [
+          "total_items",
+          "total_pages",
+          "current_page",
+          "per_page"
+        ],
+        "properties": {
+          "total_items": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Total games matching the filters before pagination."
+          },
+          "total_pages": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "current_page": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "per_page": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50
+          }
+        }
+      },
+      "GameCollection": {
+        "type": "object",
+        "required": [
+          "metadata",
+          "data"
+        ],
+        "properties": {
+          "metadata": {
+            "$ref": "#/components/schemas/PaginationMetadata"
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Game"
+            }
+          }
+        }
+      },
+      "ApiError": {
+        "type": "object",
+        "required": [
+          "status",
+          "error"
+        ],
+        "properties": {
+          "status": {
+            "type": "integer"
+          },
+          "error": {
+            "type": "string"
+          },
+          "details": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "responses": {
+      "BadRequest": {
+        "description": "Malformed JSON, a body that is not a JSON object, or invalid query parameters.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ApiError"
+            },
+            "example": {
+              "status": 400,
+              "error": "Send a valid JSON object."
+            }
+          }
+        }
+      },
+      "NotFound": {
+        "description": "The game does not exist or has been deleted.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ApiError"
+            },
+            "example": {
+              "status": 404,
+              "error": "Game not found"
+            }
+          }
+        }
+      },
+      "NotAcceptable": {
+        "description": "The Accept header does not permit an application/json response.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ApiError"
+            },
+            "example": {
+              "status": 406,
+              "error": "This API only provides application/json."
+            }
+          }
+        }
+      },
+      "UnsupportedMediaType": {
+        "description": "The request Content-Type must be application/json.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ApiError"
+            },
+            "example": {
+              "status": 415,
+              "error": "Send the request body as application/json."
+            }
+          }
+        }
+      },
+      "ValidationFailed": {
+        "description": "The JSON object was readable, but required fields or values failed validation.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ApiError"
+            },
+            "example": {
+              "status": 422,
+              "error": "Validation Failed",
+              "details": {
+                "name": "name must contain 2 to 255 characters.",
+                "priceCents": "priceCents is required and must be a non-negative integer.",
+                "stock": "stock is required and must be a non-negative integer."
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

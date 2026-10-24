@@ -2,8 +2,8 @@
   "openapi": "3.0.3",
   "info": {
     "title": "TableQuest Games and Orders API",
-    "version": "1.1.0",
-    "description": "Read-only games endpoints and an authenticated orders collection. Games return a bare array. Orders support pagination and optional status filtering, and return only the logged-in user's orders. Write endpoints are not yet implemented."
+    "version": "1.2.0",
+    "description": "Games support read-only retrieval. Orders support authenticated, paginated and filtered retrieval, creation from the logged-in user's cart, and replacement of editable contact details. API requests use JSON."
   },
   "servers": [
     {
@@ -12,11 +12,11 @@
     },
     {
       "url": "http://127.0.0.1:8086/api/v1",
-      "description": "Isolated populated demo"
+      "description": "Isolated populated fixture server; uses a fixture-specific session cookie"
     },
     {
       "url": "http://127.0.0.1:8087/api/v1",
-      "description": "Isolated empty demo"
+      "description": "Isolated empty fixture server; uses a fixture-specific session cookie"
     }
   ],
   "paths": {
@@ -24,9 +24,10 @@
       "get": {
         "operationId": "listGames",
         "summary": "List active games ordered by ID",
+        "description": "This existing games endpoint returns a bare array. Pagination and resource-specific filters are implemented on the orders collection.",
         "responses": {
           "200": {
-            "description": "Active games, or [] when none exist",
+            "description": "Active games, or an empty array when none exist.",
             "content": {
               "application/json": {
                 "schema": {
@@ -35,24 +36,23 @@
                     "$ref": "#/components/schemas/Game"
                   }
                 },
-                "examples": {
-                  "populated": {
-                    "value": [
-                      {
-                        "id": 1,
-                        "name": "Catan",
-                        "priceCents": 5999,
-                        "genre": "strategy",
-                        "stock": 12
-                      }
-                    ]
-                  },
-                  "empty": {
-                    "value": []
+                "example": [
+                  {
+                    "id": 1,
+                    "name": "Catan",
+                    "priceCents": 5999,
+                    "genre": "strategy",
+                    "stock": 12
                   }
-                }
+                ]
               }
             }
+          },
+          "406": {
+            "$ref": "#/components/responses/NotAcceptable"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
           }
         }
       }
@@ -66,7 +66,6 @@
             "name": "gameId",
             "in": "path",
             "required": true,
-            "description": "Numeric game identifier",
             "schema": {
               "type": "integer",
               "minimum": 1,
@@ -76,24 +75,17 @@
         ],
         "responses": {
           "200": {
-            "description": "One game object",
+            "description": "One active game.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Game"
-                },
-                "example": {
-                  "id": 1,
-                  "name": "Catan",
-                  "priceCents": 5999,
-                  "genre": "strategy",
-                  "stock": 12
                 }
               }
             }
           },
           "404": {
-            "description": "Unknown or deleted game",
+            "description": "Unknown or deleted game.",
             "content": {
               "application/json": {
                 "schema": {
@@ -104,6 +96,12 @@
                 }
               }
             }
+          },
+          "406": {
+            "$ref": "#/components/responses/NotAcceptable"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
           }
         }
       }
@@ -112,7 +110,7 @@
       "get": {
         "operationId": "listOrders",
         "summary": "List the logged-in user's orders",
-        "description": "Requires an existing TableQuest login session. Returns orders newest first. An omitted or blank status applies no status filter. A status with no matches, or a page beyond the available results, returns an empty data array.",
+        "description": "Returns newest orders first. Status and confirmation filters can be combined; both must match. Blank filters are ignored. No matches or a page beyond the available results returns an empty data array. Metadata counts only the user's matching orders.",
         "security": [
           {
             "sessionCookie": []
@@ -122,7 +120,6 @@
           {
             "name": "page",
             "in": "query",
-            "required": false,
             "description": "Page number, starting at 1.",
             "schema": {
               "type": "integer",
@@ -133,7 +130,6 @@
           {
             "name": "limit",
             "in": "query",
-            "required": false,
             "description": "Maximum number of orders per page.",
             "schema": {
               "type": "integer",
@@ -145,18 +141,26 @@
           {
             "name": "status",
             "in": "query",
-            "required": false,
-            "description": "Optional status to match using database equality. Leading and trailing whitespace is trimmed. The implementation allows at most 30 bytes after trimming.",
+            "description": "Optional status matched using database equality. Whitespace is trimmed. The implementation limits the trimmed value to 30 bytes.",
             "schema": {
               "type": "string",
               "maxLength": 30
             },
             "example": "Processing"
+          },
+          {
+            "name": "confirmation",
+            "in": "query",
+            "description": "Optional exact confirmation code. Whitespace is trimmed and letters are converted to uppercase. A nonblank value must be TQ- followed by 16 hexadecimal characters.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "TQ-63902B3CA2D64B2B"
           }
         ],
         "responses": {
           "200": {
-            "description": "Matching orders and pagination metadata.",
+            "description": "Matching orders with pagination metadata.",
             "content": {
               "application/json": {
                 "schema": {
@@ -165,32 +169,32 @@
                 "examples": {
                   "populated": {
                     "value": {
+                      "metadata": {
+                        "total_items": 1,
+                        "total_pages": 1,
+                        "current_page": 1,
+                        "per_page": 2
+                      },
                       "data": [
                         {
-                          "id": 5,
-                          "confirmation": "TQ-0123456789ABCDEF",
+                          "id": 6,
+                          "confirmation": "TQ-63902B3CA2D64B2B",
                           "status": "Processing",
-                          "total": 24423,
-                          "created_at": "2026-10-15 14:55:06"
+                          "total": 5173,
+                          "created_at": "2026-10-23 21:23:34"
                         }
-                      ],
-                      "pagination": {
-                        "page": 1,
-                        "limit": 2,
-                        "total": 1,
-                        "total_pages": 1
-                      }
+                      ]
                     }
                   },
-                  "noMatches": {
+                  "empty": {
                     "value": {
-                      "data": [],
-                      "pagination": {
-                        "page": 1,
-                        "limit": 2,
-                        "total": 0,
-                        "total_pages": 0
-                      }
+                      "metadata": {
+                        "total_items": 0,
+                        "total_pages": 0,
+                        "current_page": 1,
+                        "per_page": 2
+                      },
+                      "data": []
                     }
                   }
                 }
@@ -198,39 +202,164 @@
             }
           },
           "400": {
-            "description": "Invalid pagination or status parameter.",
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "406": {
+            "$ref": "#/components/responses/NotAcceptable"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          }
+        }
+      },
+      "post": {
+        "operationId": "createOrder",
+        "summary": "Create an order from the user's cart",
+        "description": "Requires login and a nonempty saved cart. The server determines ownership, items, prices, taxes, totals and confirmation code. Successful creation reduces stock, clears the cart and creates pending notification records. Each submission is a new creation attempt; do not resend a successful request.",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "$ref": "#/components/requestBodies/OrderInput"
+        },
+        "responses": {
+          "201": {
+            "description": "Order created.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Error"
-                },
-                "examples": {
-                  "invalidPagination": {
-                    "value": {
-                      "error": "page must be positive; limit must be between 1 and 100."
+                  "type": "object",
+                  "required": [
+                    "message",
+                    "confirmation"
+                  ],
+                  "properties": {
+                    "message": {
+                      "type": "string"
+                    },
+                    "confirmation": {
+                      "$ref": "#/components/schemas/Confirmation"
                     }
-                  },
-                  "invalidStatus": {
-                    "value": {
-                      "error": "status must be a string of at most 30 characters."
+                  }
+                },
+                "example": {
+                  "message": "Order created successfully.",
+                  "confirmation": "TQ-63902B3CA2D64B2B"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "406": {
+            "$ref": "#/components/responses/NotAcceptable"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "415": {
+            "$ref": "#/components/responses/UnsupportedMediaType"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationFailed"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          }
+        }
+      }
+    },
+    "/orders/{confirmation}": {
+      "put": {
+        "operationId": "replaceOrderDetails",
+        "summary": "Replace an order's editable contact details",
+        "description": "Requires ownership and Processing status. Submit all required contact/address fields. Omitted optional fields are reset by the checkout model. The original method and promo must be preserved because they affect pricing. Items, ownership, confirmation, status and monetary totals cannot be changed through this endpoint. A missing order or another user's order returns 404.",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "confirmation",
+            "in": "path",
+            "required": true,
+            "description": "Uppercase order confirmation code.",
+            "schema": {
+              "$ref": "#/components/schemas/Confirmation"
+            }
+          }
+        ],
+        "requestBody": {
+          "$ref": "#/components/requestBodies/OrderInput"
+        },
+        "responses": {
+          "200": {
+            "description": "Updated order details. Monetary totals and order status are unchanged.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "message",
+                    "data"
+                  ],
+                  "properties": {
+                    "message": {
+                      "type": "string",
+                      "example": "Order updated successfully."
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/UpdatedOrder"
                     }
                   }
                 }
               }
             }
           },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
           "401": {
-            "description": "A logged-in TableQuest session is required.",
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "description": "Order not found or not owned by the logged-in user.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Error"
                 },
                 "example": {
-                  "error": "You must log in to view your orders."
+                  "status": 404,
+                  "error": "Order not found."
                 }
               }
             }
+          },
+          "406": {
+            "$ref": "#/components/responses/NotAcceptable"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "415": {
+            "$ref": "#/components/responses/UnsupportedMediaType"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationFailed"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
           }
         }
       }
@@ -242,7 +371,139 @@
         "type": "apiKey",
         "in": "cookie",
         "name": "tablequest",
-        "description": "Session cookie set by the existing TableQuest login. Isolated fixture servers use a fixture-specific cookie name."
+        "description": "Existing TableQuest login session cookie on the Wampoon server."
+      }
+    },
+    "requestBodies": {
+      "OrderInput": {
+        "required": true,
+        "description": "A JSON object. Required strings must be nonblank. Unknown fields are ignored. billing_same uses string values, not JSON booleans. Separate billing address fields are required when billing_same is \"0\". For PUT, keep the original method and promo.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/OrderInput"
+            },
+            "example": {
+              "name": "Lab Test",
+              "email": "lab@example.com",
+              "phone": "5145550123",
+              "address": "123 Test Street",
+              "city": "Montreal",
+              "province": "QC",
+              "postal": "H2X 1Y4",
+              "method": "pickup",
+              "billing_same": "1",
+              "language": "en",
+              "comments": "Lab 6 API test order"
+            }
+          }
+        }
+      }
+    },
+    "responses": {
+      "BadRequest": {
+        "description": "Invalid query parameters, malformed JSON, or a JSON body that is not an object.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "examples": {
+              "pagination": {
+                "value": {
+                  "error": "page must be positive; limit must be between 1 and 100."
+                }
+              },
+              "malformedJson": {
+                "value": {
+                  "status": 400,
+                  "error": "Malformed JSON payload."
+                }
+              }
+            }
+          }
+        }
+      },
+      "Unauthorized": {
+        "description": "A logged-in TableQuest session is required.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "NotAcceptable": {
+        "description": "The Accept header does not permit an application/json response.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "status": 406,
+              "error": "Not Acceptable. This API only provides application/json."
+            }
+          }
+        }
+      },
+      "Conflict": {
+        "description": "The cart or stock changed during creation, or the order is no longer Processing during an update.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "UnsupportedMediaType": {
+        "description": "POST and PUT require Content-Type: application/json. A charset parameter is permitted.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "status": 415,
+              "error": "Unsupported Media Type. Please send application/json."
+            }
+          }
+        }
+      },
+      "ValidationFailed": {
+        "description": "Input or checkout business rules failed. Field validation collects multiple errors. An empty cart also produces this response. PUT cannot change the original method or promo.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "status": 422,
+              "error": "Validation Failed",
+              "details": {
+                "name": "name must contain between 1 and 100 characters.",
+                "email": "Enter a valid email address.",
+                "phone": "phone is required and must be a string."
+              }
+            }
+          }
+        }
+      },
+      "InternalError": {
+        "description": "Unexpected server exception handled within the Slim pipeline. Internal exception details are logged rather than returned.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "status": 500,
+              "error": "Internal Server Error"
+            }
+          }
+        }
       }
     },
     "schemas": {
@@ -257,27 +518,23 @@
           "stock"
         ],
         "properties": {
-          "id": {
-            "type": "integer"
-          },
-          "name": {
-            "type": "string"
-          },
+          "id": { "type": "integer" },
+          "name": { "type": "string" },
           "priceCents": {
             "type": "integer",
             "description": "Price in Canadian cents."
           },
-          "genre": {
-            "type": "string"
-          },
-          "stock": {
-            "type": "integer"
-          }
+          "genre": { "type": "string" },
+          "stock": { "type": "integer" }
         }
+      },
+      "Confirmation": {
+        "type": "string",
+        "pattern": "^TQ-[A-F0-9]{16}$",
+        "example": "TQ-63902B3CA2D64B2B"
       },
       "Order": {
         "type": "object",
-        "additionalProperties": false,
         "required": [
           "id",
           "confirmation",
@@ -286,54 +543,73 @@
           "created_at"
         ],
         "properties": {
-          "id": {
-            "type": "integer"
-          },
+          "id": { "type": "integer" },
           "confirmation": {
-            "type": "string"
+            "$ref": "#/components/schemas/Confirmation"
           },
-          "status": {
-            "type": "string"
-          },
+          "status": { "type": "string" },
           "total": {
             "type": "integer",
             "description": "Order total in Canadian cents."
           },
           "created_at": {
             "type": "string",
-            "description": "Database timestamp in YYYY-MM-DD HH:MM:SS format.",
-            "example": "2026-10-15 14:55:06"
+            "description": "Database timestamp in YYYY-MM-DD HH:MM:SS format."
           }
         }
       },
-      "Pagination": {
+      "UpdatedOrder": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Order"
+          },
+          {
+            "type": "object",
+            "required": [
+              "updated_at",
+              "details"
+            ],
+            "properties": {
+              "updated_at": {
+                "type": "string",
+                "description": "Database timestamp in YYYY-MM-DD HH:MM:SS format."
+              },
+              "details": {
+                "type": "object",
+                "description": "Normalized contact, address, billing and checkout details.",
+                "additionalProperties": true
+              }
+            }
+          }
+        ]
+      },
+      "Metadata": {
         "type": "object",
         "additionalProperties": false,
         "required": [
-          "page",
-          "limit",
-          "total",
-          "total_pages"
+          "total_items",
+          "total_pages",
+          "current_page",
+          "per_page"
         ],
         "properties": {
-          "page": {
+          "total_items": {
             "type": "integer",
-            "minimum": 1
-          },
-          "limit": {
-            "type": "integer",
-            "minimum": 1,
-            "maximum": 100
-          },
-          "total": {
-            "type": "integer",
-            "minimum": 0,
-            "description": "Number of orders belonging to the user that match the filter."
+            "minimum": 0
           },
           "total_pages": {
             "type": "integer",
             "minimum": 0,
-            "description": "Total divided by limit, rounded up. Zero when no orders match."
+            "description": "Total matching items divided by per_page, rounded up."
+          },
+          "current_page": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "per_page": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
           }
         }
       },
@@ -341,20 +617,158 @@
         "type": "object",
         "additionalProperties": false,
         "required": [
-          "data",
-          "pagination"
+          "metadata",
+          "data"
         ],
         "properties": {
+          "metadata": {
+            "$ref": "#/components/schemas/Metadata"
+          },
           "data": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/Order"
             }
-          },
-          "pagination": {
-            "$ref": "#/components/schemas/Pagination"
           }
         }
+      },
+      "OrderInput": {
+        "type": "object",
+        "description": "Strings are trimmed. Province, postal codes and promo are normalized to uppercase. Optional strings default to empty; language defaults to en. Shipping/contact addresses must satisfy the existing Quebec checkout rules.",
+        "required": [
+          "name",
+          "email",
+          "phone",
+          "address",
+          "city",
+          "province",
+          "postal",
+          "method",
+          "billing_same"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "email": {
+            "type": "string",
+            "format": "email",
+            "maxLength": 254
+          },
+          "phone": {
+            "type": "string",
+            "minLength": 7,
+            "maxLength": 30,
+            "description": "7 to 15 digits, with optional plus, spaces, parentheses, periods and hyphens."
+          },
+          "address": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "apartment": {
+            "type": "string",
+            "maxLength": 50
+          },
+          "city": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "province": {
+            "type": "string",
+            "description": "Must normalize to QC."
+          },
+          "postal": {
+            "type": "string",
+            "maxLength": 10,
+            "description": "Valid Quebec postal code, optionally containing a space."
+          },
+          "method": {
+            "type": "string",
+            "enum": [
+              "pickup",
+              "delivery"
+            ]
+          },
+          "promo": {
+            "type": "string",
+            "maxLength": 20,
+            "description": "Must normalize to an empty string or TABLE10. For PUT, preserve the original promo."
+          },
+          "comments": {
+            "type": "string",
+            "maxLength": 1000
+          },
+          "place_id": {
+            "type": "string",
+            "description": "Optional place identifier, at most 255 bytes."
+          },
+          "billing_same": {
+            "type": "string",
+            "enum": [
+              "0",
+              "1"
+            ],
+            "description": "1 copies the contact address to billing; 0 requires separate billing fields."
+          },
+          "billing_address": {
+            "type": "string",
+            "description": "Required and nonblank when billing_same is 0; at most 255 bytes."
+          },
+          "billing_apartment": {
+            "type": "string",
+            "description": "Optional; at most 255 bytes."
+          },
+          "billing_city": {
+            "type": "string",
+            "description": "Required and nonblank when billing_same is 0; at most 255 bytes."
+          },
+          "billing_province": {
+            "type": "string",
+            "description": "Required when billing_same is 0. Must normalize to a Canadian province or territory abbreviation."
+          },
+          "billing_postal": {
+            "type": "string",
+            "description": "Required when billing_same is 0. Must normalize to a valid Canadian postal code."
+          },
+          "billing_place_id": {
+            "type": "string",
+            "description": "Optional; at most 255 bytes."
+          },
+          "language": {
+            "type": "string",
+            "enum": [
+              "en",
+              "fr"
+            ],
+            "default": "en"
+          }
+        },
+        "oneOf": [
+          {
+            "properties": {
+              "billing_same": {
+                "enum": ["1"]
+              }
+            }
+          },
+          {
+            "required": [
+              "billing_address",
+              "billing_city",
+              "billing_province",
+              "billing_postal"
+            ],
+            "properties": {
+              "billing_same": {
+                "enum": ["0"]
+              }
+            }
+          }
+        ]
       },
       "Error": {
         "type": "object",
@@ -362,8 +776,20 @@
           "error"
         ],
         "properties": {
+          "status": {
+            "type": "integer",
+            "minimum": 400,
+            "maximum": 599,
+            "description": "Included in middleware and write-controller errors; existing GET errors may omit it."
+          },
           "error": {
             "type": "string"
+          },
+          "details": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
           }
         }
       }

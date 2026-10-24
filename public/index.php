@@ -15,6 +15,7 @@ use Slim\Views\Twig;
 use Slim\Views\TwigMiddleware;
 use Twig\TwigFunction;
 
+require __DIR__.'/../src/ApiStartupErrors.php';
 require __DIR__.'/../vendor/autoload.php';
 $config = require __DIR__.'/../config.example.php';
 if (is_file(__DIR__.'/../config.local.php')) $config = array_replace_recursive($config, require __DIR__.'/../config.local.php');

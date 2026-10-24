@@ -1,11 +1,15 @@
 {
   "openapi": "3.0.3",
   "info": {
-    "title": "TableQuest Build 1 Games API",
-    "version": "1.0.0",
-    "description": "Implemented read-only endpoints. Collection is a bare array. Filtering, sorting, pagination and write endpoints are deferred. Synthetic fixtures contain fictional inventory and prices."
+    "title": "TableQuest Games and Orders API",
+    "version": "1.1.0",
+    "description": "Read-only games endpoints and an authenticated orders collection. Games return a bare array. Orders support pagination and optional status filtering, and return only the logged-in user's orders. Write endpoints are not yet implemented."
   },
   "servers": [
+    {
+      "url": "http://localhost/TableQuest/public/api/v1",
+      "description": "Wampoon configured database"
+    },
     {
       "url": "http://127.0.0.1:8086/api/v1",
       "description": "Isolated populated demo"
@@ -13,10 +17,6 @@
     {
       "url": "http://127.0.0.1:8087/api/v1",
       "description": "Isolated empty demo"
-    },
-    {
-      "url": "http://localhost/TableQuest/public/api/v1",
-      "description": "Wampoon configured database"
     }
   ],
   "paths": {
@@ -97,15 +97,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "required": [
-                    "error"
-                  ],
-                  "properties": {
-                    "error": {
-                      "type": "string"
-                    }
-                  }
+                  "$ref": "#/components/schemas/Error"
                 },
                 "example": {
                   "error": "Game not found"
@@ -115,9 +107,144 @@
           }
         }
       }
+    },
+    "/orders": {
+      "get": {
+        "operationId": "listOrders",
+        "summary": "List the logged-in user's orders",
+        "description": "Requires an existing TableQuest login session. Returns orders newest first. An omitted or blank status applies no status filter. A status with no matches, or a page beyond the available results, returns an empty data array.",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "description": "Page number, starting at 1.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "Maximum number of orders per page.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 10
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "description": "Optional status to match using database equality. Leading and trailing whitespace is trimmed. The implementation allows at most 30 bytes after trimming.",
+            "schema": {
+              "type": "string",
+              "maxLength": 30
+            },
+            "example": "Processing"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Matching orders and pagination metadata.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderCollection"
+                },
+                "examples": {
+                  "populated": {
+                    "value": {
+                      "data": [
+                        {
+                          "id": 5,
+                          "confirmation": "TQ-0123456789ABCDEF",
+                          "status": "Processing",
+                          "total": 24423,
+                          "created_at": "2026-10-15 14:55:06"
+                        }
+                      ],
+                      "pagination": {
+                        "page": 1,
+                        "limit": 2,
+                        "total": 1,
+                        "total_pages": 1
+                      }
+                    }
+                  },
+                  "noMatches": {
+                    "value": {
+                      "data": [],
+                      "pagination": {
+                        "page": 1,
+                        "limit": 2,
+                        "total": 0,
+                        "total_pages": 0
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid pagination or status parameter.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "invalidPagination": {
+                    "value": {
+                      "error": "page must be positive; limit must be between 1 and 100."
+                    }
+                  },
+                  "invalidStatus": {
+                    "value": {
+                      "error": "status must be a string of at most 30 characters."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "A logged-in TableQuest session is required.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "You must log in to view your orders."
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
+    "securitySchemes": {
+      "sessionCookie": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "tablequest",
+        "description": "Session cookie set by the existing TableQuest login. Isolated fixture servers use a fixture-specific cookie name."
+      }
+    },
     "schemas": {
       "Game": {
         "type": "object",
@@ -145,6 +272,98 @@
           },
           "stock": {
             "type": "integer"
+          }
+        }
+      },
+      "Order": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "confirmation",
+          "status",
+          "total",
+          "created_at"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "confirmation": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "total": {
+            "type": "integer",
+            "description": "Order total in Canadian cents."
+          },
+          "created_at": {
+            "type": "string",
+            "description": "Database timestamp in YYYY-MM-DD HH:MM:SS format.",
+            "example": "2026-10-15 14:55:06"
+          }
+        }
+      },
+      "Pagination": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "page",
+          "limit",
+          "total",
+          "total_pages"
+        ],
+        "properties": {
+          "page": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Number of orders belonging to the user that match the filter."
+          },
+          "total_pages": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Total divided by limit, rounded up. Zero when no orders match."
+          }
+        }
+      },
+      "OrderCollection": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "data",
+          "pagination"
+        ],
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Order"
+            }
+          },
+          "pagination": {
+            "$ref": "#/components/schemas/Pagination"
+          }
+        }
+      },
+      "Error": {
+        "type": "object",
+        "required": [
+          "error"
+        ],
+        "properties": {
+          "error": {
+            "type": "string"
           }
         }
       }

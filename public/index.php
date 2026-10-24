@@ -125,6 +125,17 @@ $app->get('/api/weather',[$weather,'forecast']);
 $app->post('/actions/{action}',[$controller,'action']);
 $gameApi = new \App\Controller\GameApiController($database);
 $app->get('/api/v1/games', [$gameApi, 'index']);
+$orderApi = new \App\Controller\OrderApiController($database);
+$app->get('/api/v1/orders', [$orderApi, 'index']);
+
+$orderWriteApi = new \App\Controller\OrderWriteApiController($database);
+$app->post('/api/v1/orders', [$orderWriteApi, 'store']);
+$orderUpdateApi = new \App\Controller\OrderUpdateApiController($database);
+
+$app->put(
+    '/api/v1/orders/{confirmation:TQ-[A-F0-9]{16}}',
+    [$orderUpdateApi, 'update']
+);
 $app->get('/build1', function ($request, $response) use ($view) {
     return $view->render($response, 'build1.twig');
 });
@@ -134,12 +145,73 @@ $app->add(TwigMiddleware::create($app,$view));
 $app->addBodyParsingMiddleware();
 $app->addRoutingMiddleware();
 $errors = $app->addErrorMiddleware((bool)$config['debug'],true,true);
-$errors->setDefaultErrorHandler(function ($request, $exception) use ($app,$controller) {
-    $status = $exception instanceof \Slim\Exception\HttpException ? $exception->getCode() : 500;
-    if ($status >= 500) error_log((string)$exception);
-    return $controller->render($app->getResponseFactory()->createResponse($status),'error',['message'=>$status === 404 ? 'not_found' : 'error']);
-});
+$errors->setDefaultErrorHandler(
+    function ($request, $exception) use ($app, $controller, $base) {
+        $status = $exception instanceof \Slim\Exception\HttpException
+            ? (int) $exception->getCode()
+            : 500;
+
+        if ($status < 400 || $status > 599) {
+            $status = 500;
+        }
+
+        if ($status >= 500) {
+            error_log((string) $exception);
+        }
+
+        $response = $app->getResponseFactory()->createResponse($status);
+        $path = $request->getUri()->getPath();
+        $apiPath = rtrim($base, '/') . '/api';
+
+        if ($path === $apiPath || str_starts_with($path, $apiPath . '/')) {
+            $message = match ($status) {
+                400 => 'Bad Request',
+                404 => 'Resource not found',
+                405 => 'Method Not Allowed',
+                406 => 'Not Acceptable',
+                415 => 'Unsupported Media Type',
+                422 => 'Validation Failed',
+                default => $status >= 500
+                    ? 'Internal Server Error'
+                    : 'Request failed',
+            };
+
+            $response->getBody()->write(json_encode(
+                [
+                    'status' => $status,
+                    'error' => $message,
+                ],
+                JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE
+            ));
+
+            if ($exception instanceof \Slim\Exception\HttpMethodNotAllowedException) {
+                $response = $response->withHeader(
+                    'Allow',
+                    implode(', ', $exception->getAllowedMethods())
+                );
+            }
+
+            return $response->withHeader(
+                'Content-Type',
+                'application/json; charset=UTF-8'
+            );
+        }
+
+        return $controller->render(
+            $response,
+            'error',
+            ['message' => $status === 404 ? 'not_found' : 'error']
+        );
+    }
+);
 $app->add(function ($request,$handler) {
     return $handler->handle($request)->withHeader('X-Content-Type-Options','nosniff')->withHeader('Referrer-Policy','strict-origin-when-cross-origin')->withHeader('X-Frame-Options','DENY')->withHeader('Cache-Control','no-store')->withHeader('Content-Security-Policy',"default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'");
 });
+$app->add(
+    new \App\Middleware\ApiContentNegotiationMiddleware(
+        $app->getResponseFactory(),
+        $base
+    )
+);
+
 $app->run();

@@ -6,6 +6,8 @@
 
 **Checkout:** [Configuration, orders, taxes, emails and tracking](docs/CHECKOUT.md).
 
+**Build 2:** [Start here: setup, branch, seven requirements and exact demo](docs/BUILD2-GUIDE.md). [Manifest and remaining work](docs/BUILD2-MANIFEST.md).
+
 **Build 1:** [Guide and verified results](docs/BUILD1-GUIDE.md). 
 
 TableQuest is a bilingual restaurant booking and online board game store
@@ -204,5 +206,6 @@ The TableQuest API is documented using the OpenAPI 3.0 specification.
 
 ## ER diagram
 <img width="2257" height="1199" alt="ERdiagramyes drawio" src="https://github.com/user-attachments/assets/5fa24df0-892e-4801-8506-27a19419fb54" />
+
 
 

@@ -1,0 +1,23 @@
+{
+    "php": "8.3.6",
+    "database": "isolated SQLite fixtures",
+    "mode": "Full public/index.php HTTP routes, cookie login and forced weather failure; no browser rendering or live provider claim",
+    "passed": 15,
+    "checks": [
+        "Public entry point boots",
+        "Client HTML and composite form served",
+        "Client JavaScript served",
+        "Login form supplies CSRF",
+        "Real session login succeeds",
+        "Administrator token returned for cookie session",
+        "Real POST route creates game",
+        "Real item route proves readback",
+        "Real PATCH route saves stock",
+        "Public middleware returns valid XML",
+        "Validation failure is safe JSON with request ID",
+        "Framework errors are JSON through real error middleware",
+        "Real composite route has controlled upstream failure",
+        "Real DELETE returns empty 204",
+        "Deleted item no longer reads"
+    ]
+}

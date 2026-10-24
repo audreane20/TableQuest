@@ -4,24 +4,35 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>TableQuest API Client</title>
-    <link rel="stylesheet" href="/client/styles.css">
-    <script src="/client/app.js" defer></script>
+    <link rel="stylesheet" href="./client/styles.css">
+    <script src="./client/app.js" defer></script>
 </head>
 <body>
     <header>
         <h1>TableQuest API Client</h1>
-        <p>Lab 7 — Games and restaurant locations</p>
+        <p>Build 2 — Games, locations and reservation weather</p>
         <p>
-            <a href="/login">Log in</a>
+            <a href="./login">Log in</a>
             ·
-            <a href="/admin">Admin dashboard</a>
+            <a href="./admin">Admin dashboard</a>
             ·
-            <a href="/client">Reload client</a>
+            <a href="./client">Reload client</a>
         </p>
     </header>
 
     <p id="sessionMessage" role="status">Checking administrator session…</p>
 
     <main id="dashboard"></main>
+    <section>
+        <h2>Plan a restaurant outing</h2>
+        <p>Combines the TableQuest location database with the Open-Meteo forecast.</p>
+        <form id="outing-form">
+            <label>Location <select name="location"><option value="1">Le Plateau</option><option value="2">Le Vieux-Port</option><option value="3">Saint-Roch</option></select></label>
+            <label>Date <input id="outing-date" name="date" type="date" required></label>
+            <label>Time <select name="time"><option>18:00</option><option>20:00</option></select></label>
+            <button type="submit">Load location and weather</button>
+        </form>
+        <pre id="outing-output" role="status"></pre>
+    </section>
 </body>
 </html>

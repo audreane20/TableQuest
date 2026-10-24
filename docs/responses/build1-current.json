@@ -1,5 +1,5 @@
 {
-    "testedAt": "2026-10-12T21:16:50+00:00",
+    "testedAt": "2026-10-24T19:18:18-04:00",
     "database": "isolated SQLite fixtures",
     "checks": 38,
     "databaseRow": {

@@ -4,7 +4,7 @@ $dictionary = require __DIR__.'/../src/translations/en.php';
 $twig->addGlobal('lang','en');
 // Included by run.php. All people, addresses, Google responses and mail are synthetic.
 $db = \App\Model\Database::connect(['dsn'=>'sqlite::memory:','db_user'=>null,'db_password'=>null]);
-\App\Model\Catalog::seed($db); \App\Model\Catalog::useDatabase($db);
+\App\Model\Catalog::seed($db); \App\Model\Catalog::seedLocations($db); \App\Model\Catalog::useDatabase($db);
 $users = new \App\Model\UserModel($db);
 $buyer = $users->register('Demo Buyer','checkout-buyer@example.test','ExamplePass123','ExamplePass123');
 $other = $users->register('Other Buyer','checkout-other@example.test','ExamplePass123','ExamplePass123');
@@ -211,3 +211,4 @@ $dispatcher = \FastRoute\simpleDispatcher(function ($collector) use ($routeMatch
 foreach ([['GET','/checkout'],['POST','/checkout'],['GET','/orders/'.$lastCode],['GET','/admin/orders/'.$lastCode],['POST','/admin/orders/'.$lastCode.'/tracking'],['POST','/checkout/address/select']] as [$method,$path]) {
     check($dispatcher->dispatch($method,$path)[0]===\FastRoute\Dispatcher::FOUND,'Checkout route not dispatchable: '.$path);
 }
+

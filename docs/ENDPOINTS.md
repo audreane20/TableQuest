@@ -1,32 +1,23 @@
-# TableQuest endpoint map
+# Implemented API endpoints — Build 2
 
-## Reservation weather
+Base: `/api/v1`. See [OpenAPI](openapi.yaml), [setup/demo](BUILD2-GUIDE.md), [manifest](BUILD2-MANIFEST.md), and [Postman requests](TableQuest-Build2.postman_collection.json).
 
-GET `/api/weather` is implemented for location/date/time forecasts. See [weather behavior and Wampoon/Postman checks](WEATHER.md) and [Swagger contract](weather.openapi.yaml). Live provider and browser verification are pending.
-
-## Build 1 game operations
-
-| Method | URI | Status |
+| Method | Path | Behavior |
 |---|---|---|
-| GET | /api/v1/games | Verified 200 array, populated and empty, 2026-10-12 |
-| GET | /api/v1/games/{gameId} | Verified 200 object and unknown-ID 404, 2026-10-12 |
-| POST | /api/v1/games | Planned — Build 2 |
-| PATCH | /api/v1/games/{gameId} | Planned — Build 2 |
-| DELETE | /api/v1/games/{gameId} | Planned — Build 2 |
+| GET | /games | Original Build 1 array when no query; controlled collections use data/metadata/links |
+| GET | /games/{gameId} | 200 game or 404 |
+| POST | /games | Admin + CSRF, JSON body; 201 and Location |
+| PUT | /games/{gameId} | Admin + CSRF; all editable public fields, preserve template fields |
+| PATCH | /games/{gameId} | Admin + CSRF; stock integer |
+| DELETE | /games/{gameId} | Admin + CSRF; soft delete, 204 |
+| GET | /locations | Controlled paginated collection |
+| GET | /locations/{id} | 200 location or 404 |
+| POST / PUT / PATCH / DELETE | /locations or /locations/{id} | Create/edit/patio change/soft delete, same admin rules |
+| GET | /client-session | Admin only; return CSRF for the existing cookie session |
+| GET | /outing?location=1&date=YYYY-MM-DD&time=18:00 | DB location + Open-Meteo forecast; degraded local-data fallback |
 
-## Other planned resources
+Collection parameters: `name` (substring), `genre` (exact code, games only), `sort` (id/name/priceCents/stock for games; id/name/area for locations), `direction` asc/desc, page 1–100000, limit 1–50. Name max 100 bytes; genre max 64 bytes. Unique ID breaks ties. Unknown, array, invalid or out-of-bounds parameters return 400. Empty matches and beyond-end pages return 200 with empty data. Name comparison is PHP case-insensitive substring matching, not a database Unicode collation guarantee.
 
-Reservations, restaurant locations, orders and users remain
-project resources. Their exact operation map and implementation
-status must be maintained by their assigned owners.
+Request bodies: JSON only (415 otherwise); malformed/non-object JSON 400; invalid fields/types 422. Unknown write fields rejected. Authentication 401; admin/CSRF denial 403. Accept supports JSON/XML (406 otherwise). All failures include an `error` string; `status` and `details` are optional. `X-Request-ID` correlates failures with structured logs; no stack trace is returned. A 204 response has no body. JSON integer types are required: `"5"` is not `5`.
 
-## Public game object
-
-- id: integer
-- name: string
-- priceCents: integer
-- genre: string
-- stock: integer
-
-The collection returns an array of these objects.
-A missing individual game returns 404 with an error object.
+Existing unversioned `/api/weather`, `/api/availability`, `/api/cart-stock` and website form routes keep their existing contracts. The broad planned resources in `openapi-planned.yaml` are not evidence of implemented operations. YAML output, XML/YAML input and remaining resource contracts are scheduled for Build 3; see the manifest.

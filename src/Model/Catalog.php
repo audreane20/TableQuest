@@ -54,6 +54,22 @@ final class Catalog
         return count(self::samples());
     }
 
+    public static function seedLocations(\PDO $db): int
+    {
+        if ((int)$db->query('SELECT COUNT(*) FROM locations')->fetchColumn() > 0) return 0;
+        $saved = self::$db;
+        self::$db = null;
+        $locations = self::locations();
+        self::$db = $saved;
+        $db->beginTransaction();
+        try {
+            $insert = $db->prepare('INSERT INTO locations (id,data,deleted) VALUES (?,?,0)');
+            foreach ($locations as $id=>$location) $insert->execute([$id,json_encode($location,JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE)]);
+            $db->commit();
+        } catch (\Throwable $error) { $db->rollBack(); throw $error; }
+        return count($locations);
+    }
+
     private static function samples(): array
     {
         return [
@@ -125,3 +141,4 @@ public static function locations(): array
     return $locations;
 }
 }
+

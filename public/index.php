@@ -17,7 +17,11 @@ use Twig\TwigFunction;
 
 require __DIR__.'/../vendor/autoload.php';
 $config = require __DIR__.'/../config.example.php';
-if (is_file(__DIR__.'/../config.local.php')) $config = array_replace_recursive($config, require __DIR__.'/../config.local.php');
+if (is_file(__DIR__.'/../config.local.php')) {
+    $local = require __DIR__.'/../config.local.php';
+    if (!is_array($local)) throw new \RuntimeException('config.local.php must return an array');
+    $config = array_replace_recursive($config, $local);
+}
 date_default_timezone_set($config['timezone']);
 // Test servers can select only these isolated databases; Apache uses normal configuration.
 $fixture = null;
@@ -145,7 +149,11 @@ $app->map(
     '/api/v1/{resource:games|locations}/{id:[0-9]+}',
     [$lab7Api, 'update']
 );
-//$app->get('/api/v1/games', [$gameApi, 'index']);
+$app->post('/api/v1/{resource:games|locations}', [$lab7Api, 'update']);
+$app->delete('/api/v1/{resource:games|locations}/{id:[0-9]+}', [$lab7Api, 'delete']);
+$app->get('/api/v1/{resource:locations}/{id:[0-9]+}', [$lab7Api, 'show']);
+$outing = new \App\Controller\OutingController(new \App\Service\Weather());
+$app->get('/api/v1/outing', [$outing, 'show']);
 $app->get('/build1', function ($request, $response) use ($view) {
     return $view->render($response, 'build1.twig');
 });
@@ -185,6 +193,11 @@ $app->addRoutingMiddleware();
 $errors = $app->addErrorMiddleware((bool)$config['debug'],true,true);
 $errors->setDefaultErrorHandler(function ($request, $exception) use ($app,$controller) {
     $status = $exception instanceof \Slim\Exception\HttpException ? $exception->getCode() : 500;
+    if (str_contains($request->getUri()->getPath(), '/api/v1/')) {
+        $response = $app->getResponseFactory()->createResponse($status);
+        $response->getBody()->write(json_encode(['error'=>$status >= 500 ? 'Internal server error.' : 'Request failed.', 'status'=>$status]));
+        return $response->withHeader('Content-Type','application/json');
+    }
     if ($status >= 500) error_log((string)$exception);
     return $controller->render($app->getResponseFactory()->createResponse($status),'error',['message'=>$status === 404 ? 'not_found' : 'error']);
 });
@@ -219,4 +232,6 @@ $app->add(function ($request, $handler) use ($app) {
         );
 });
 
+$app->add(new \App\Middleware\ApiPolicy());
 $app->run();
+

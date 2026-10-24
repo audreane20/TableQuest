@@ -13,6 +13,8 @@ final class Database
             $pdo->exec('PRAGMA busy_timeout = 5000');
             $pdo->exec(self::sqliteSchema(file_get_contents(__DIR__.'/../../db/tablequest-phpmyadmin.sql')));
         }
+        $auto = $pdo->getAttribute(PDO::ATTR_DRIVER_NAME) === 'mysql' ? 'AUTO_INCREMENT' : 'AUTOINCREMENT';
+        $pdo->exec("CREATE TABLE IF NOT EXISTS locations (id INTEGER PRIMARY KEY $auto, data TEXT NOT NULL, deleted INTEGER NOT NULL DEFAULT 0)");
         self::ensurePhoneColumns($pdo);
         $pdo->exec('CREATE TABLE IF NOT EXISTS genres (code VARCHAR(64) PRIMARY KEY, name_en VARCHAR(80) NOT NULL, name_fr VARCHAR(80) NOT NULL)');
         $insertGenre = $pdo->prepare(($pdo->getAttribute(PDO::ATTR_DRIVER_NAME) === 'mysql' ? 'INSERT IGNORE' : 'INSERT OR IGNORE').' INTO genres (code,name_en,name_fr) VALUES (?,?,?)');
@@ -64,3 +66,4 @@ final class Database
         }, $sql);
     }
 }
+

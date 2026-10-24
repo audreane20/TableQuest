@@ -23,7 +23,9 @@ class Weather
         if (!$day || $day->format('Y-m-d') !== $date || $day < $today || $day > $today->modify('+90 days')) {
             throw new \InvalidArgumentException('invalid_booking');
         }
-        $base = ['date'=>$date, 'time'=>$time, 'area'=>Catalog::locations()[(int)$location]['area'], 'source'=>'Open-Meteo'];
+        $locations = Catalog::locations();
+        if (!isset($locations[(int)$location])) throw new \InvalidArgumentException('invalid_booking');
+        $base = ['date'=>$date, 'time'=>$time, 'area'=>$locations[(int)$location]['area'], 'source'=>'Open-Meteo'];
         $days = [];
         for ($offset = -2; $offset <= 2; $offset++) {
             $nearby = $day->modify(sprintf('%+d days', $offset));
@@ -79,6 +81,8 @@ class Weather
 
     protected function request(array $coordinates, string $date): array
     {
+        // Test-only failure injection is available only on isolated CLI fixture servers.
+        if (PHP_SAPI === 'cli-server' && getenv('TABLEQUEST_BUILD1_FIXTURE') && getenv('TABLEQUEST_WEATHER_FAILURE') === '1') throw new \RuntimeException('weather_unavailable');
         if (!function_exists('curl_init')) throw new \RuntimeException('weather_unavailable');
         $zone = new \DateTimeZone('America/Toronto');
         $day = new \DateTimeImmutable($date, $zone);
@@ -92,11 +96,19 @@ class Weather
         ]);
         $handle = curl_init($url);
         curl_setopt_array($handle, [CURLOPT_RETURNTRANSFER=>true, CURLOPT_CONNECTTIMEOUT=>3, CURLOPT_TIMEOUT=>8]);
-        $raw = curl_exec($handle);
+        $raw = '';
+        curl_setopt($handle, CURLOPT_WRITEFUNCTION, static function ($handle, string $chunk) use (&$raw): int {
+            if (strlen($raw) + strlen($chunk) > 1048576) return 0;
+            $raw .= $chunk;
+            return strlen($chunk);
+        });
+        $completed = curl_exec($handle);
         $status = curl_getinfo($handle, CURLINFO_RESPONSE_CODE);
-        if ($raw === false || $status !== 200) throw new \RuntimeException('weather_unavailable');
+        if ($completed === false || $status !== 200) throw new \RuntimeException('weather_unavailable');
+        curl_close($handle);
         $data = json_decode($raw, true);
         if (!is_array($data)) throw new \RuntimeException('weather_unavailable');
         return $data;
     }
 }
+

@@ -57,67 +57,53 @@ final class Lab7ApiController
         }
 
         $query = $request->getQueryParams();
-
-        $page = filter_var(
-            $query['page'] ?? 1,
-            FILTER_VALIDATE_INT,
-            ['options' => ['min_range' => 1, 'max_range' => 100000]]
-        );
-
-        $limit = filter_var(
-            $query['limit'] ?? 2,
-            FILTER_VALIDATE_INT,
-            ['options' => ['min_range' => 1, 'max_range' => 50]]
-        );
-
-        if (
-            $page === false ||
-            $limit === false ||
-            !is_string($query['name'] ?? '')
-        ) {
-            return $this->json(
-                $response,
-                ['error' => 'Invalid page, limit, or name parameter.'],
-                400
-            );
-        }
-
-        $filter = trim($query['name'] ?? '');
-
-        // The table name is restricted to the whitelist above.
-        $statement = $this->database->query(
-            "SELECT id, data
-             FROM $resource
-             WHERE deleted = 0
-             ORDER BY id"
-        );
-
-        $items = [];
-
-        foreach ($statement as $row) {
-            $item = $this->publicItem($row, $resource);
-
-            if (
-                $filter !== '' &&
-                stripos($item['name'], $filter) === false
-            ) {
-                continue;
+        $allowed = ['page', 'limit', 'name', 'genre', 'sort', 'direction'];
+        foreach ($query as $key => $value) {
+            if (!in_array($key, $allowed, true) || !is_string($value)) {
+                return $this->json($response, ['error'=>'Invalid query parameter.'], 400);
             }
-
+        }
+        $page = filter_var($query['page'] ?? '1', FILTER_VALIDATE_INT,
+            ['options'=>['min_range'=>1, 'max_range'=>100000]]);
+        $limit = filter_var($query['limit'] ?? '2', FILTER_VALIDATE_INT,
+            ['options'=>['min_range'=>1, 'max_range'=>50]]);
+        $sorts = $resource === 'games' ? ['id','name','priceCents','stock'] : ['id','name','area'];
+        $sort = $query['sort'] ?? 'id';
+        $direction = $query['direction'] ?? 'asc';
+        if ($page === false || $limit === false || strlen($query['name'] ?? '') > 100
+            || strlen($query['genre'] ?? '') > 64 || !in_array($sort, $sorts, true)
+            || !in_array($direction, ['asc','desc'], true)
+            || ($resource !== 'games' && isset($query['genre']))) {
+            return $this->json($response, ['error'=>'Invalid collection parameters.'], 400);
+        }
+        // SQL identifiers come only from the resource allowlist. Values are bound.
+        $rows = $this->database->query("SELECT id, data FROM $resource WHERE deleted = 0 ORDER BY id");
+        $items = [];
+        foreach ($rows as $row) {
+            $item = $this->publicItem($row, $resource);
+            if (isset($query['name']) && stripos($item['name'], trim($query['name'])) === false) continue;
+            if (isset($query['genre']) && $query['genre'] !== '' && $item['genre'] !== $query['genre']) continue;
             $items[] = $item;
         }
-
+        usort($items, static function ($a, $b) use ($sort, $direction) {
+            $comparison = is_string($a[$sort]) ? strcasecmp($a[$sort], $b[$sort]) : $a[$sort] <=> $b[$sort];
+            // ID breaks ties, making the ordering deterministic.
+            $comparison = $comparison ?: $a['id'] <=> $b['id'];
+            return $direction === 'asc' ? $comparison : -$comparison;
+        });
+        // Preserve the original Build 1 array when no collection controls are supplied.
+        if ($resource === 'games' && $query === []) return $this->json($response, $items);
         $total = count($items);
-        $offset = ($page - 1) * $limit;
-
+        $pages = (int)ceil($total / $limit);
+        $link = static function (int $number) use ($request, $query, $limit): string {
+            return $request->getUri()->getPath().'?'.http_build_query(array_replace($query, ['page'=>$number, 'limit'=>$limit]));
+        };
         return $this->json($response, [
-            'metadata' => [
-                'total_items' => $total,
-                'total_pages' => (int) ceil($total / $limit),
-                'current_page' => $page,
-                'per_page' => $limit,
-            ],
-            'data' => array_slice($items, $offset, $limit),
+            'metadata'=>['total_items'=>$total, 'total_pages'=>$pages, 'current_page'=>$page, 'per_page'=>$limit],
+            'data'=>array_slice($items, ($page - 1) * $limit, $limit),
+            'links'=>['self'=>$link($page), 'first'=>$link(1),
+                'previous'=>$page > 1 ? $link($page - 1) : null,
+                'next'=>$page < $pages ? $link($page + 1) : null],
         ]);
     }
 
@@ -207,7 +193,11 @@ final class Lab7ApiController
 
         $input = (array) $object;
         $patch = $request->getMethod() === 'PATCH';
+        $creating = $request->getMethod() === 'POST';
         $errors = [];
+        $fields = $patch ? ($resource === 'games' ? ['stock'] : ['patio'])
+            : ($resource === 'games' ? ['name','genre','priceCents','stock'] : ['name','area','address','patio']);
+        if (array_diff(array_keys($input), $fields)) $errors['body'] = 'Unknown fields are not accepted.';
 
         if (!$patch) {
             $textFields = $resource === 'games'
@@ -282,30 +272,20 @@ final class Lab7ApiController
             ], 422);
         }
 
-        $statement = $this->database->prepare(
-            "SELECT id, data
-             FROM $resource
-             WHERE id = :id AND deleted = 0"
-        );
-
-        $statement->execute(['id' => (int) $args['id']]);
-        $row = $statement->fetch();
-
-        if ($row === false) {
-            return $this->json(
-                $response,
-                ['error' => 'Record not found.'],
-                404
-            );
+        if ($creating) {
+            // Defaults keep the existing shop/detail templates compatible with API-created games.
+            $stored = $resource === 'games'
+                ? ['players'=>'2–4','age'=>8,'duration'=>'30','color'=>'sage','symbol'=>'✦',
+                   'publisher'=>'','languages'=>'EN / FR','locations'=>[],
+                   'description_en'=>'','description_fr'=>'','contents_en'=>'','contents_fr'=>'']
+                : ['color'=>'sage','accessible'=>true];
+        } else {
+            $statement = $this->database->prepare("SELECT id, data FROM $resource WHERE id = :id AND deleted = 0");
+            $statement->execute(['id'=>(int)$args['id']]);
+            $row = $statement->fetch();
+            if ($row === false) return $this->json($response, ['error'=>'Record not found.'], 404);
+            $stored = json_decode($row['data'], true, 512, JSON_THROW_ON_ERROR);
         }
-
-        // Preserve fields that are not exposed in this editing form.
-        $stored = json_decode(
-            $row['data'],
-            true,
-            512,
-            JSON_THROW_ON_ERROR
-        );
 
         if (!$patch) {
             foreach ($textFields as $field) {
@@ -329,24 +309,42 @@ final class Lab7ApiController
             JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE
         );
 
-        $save = $this->database->prepare(
-            "UPDATE $resource
-             SET data = :data
-             WHERE id = :id AND deleted = 0"
-        );
+        if ($creating) {
+            $save = $this->database->prepare("INSERT INTO $resource (data, deleted) VALUES (:data, 0)");
+            $save->execute(['data'=>$encoded]);
+            $id = (int)$this->database->lastInsertId();
+            $response = $response->withHeader('Location', rtrim($request->getUri()->getPath(), '/').'/'.$id);
+        } else {
+            $id = (int)$args['id'];
+            $save = $this->database->prepare("UPDATE $resource SET data = :data WHERE id = :id AND deleted = 0");
+            $save->execute(['data'=>$encoded, 'id'=>$id]);
+        }
+        return $this->json($response, $this->publicItem(['id'=>$id,'data'=>$encoded], $resource), $creating ? 201 : 200);
+    }
 
-        $save->execute([
-            'data' => $encoded,
-            'id' => (int) $args['id'],
-        ]);
+    public function show(Request $request, Response $response, array $args): Response
+    {
+        $resource = $args['resource'];
+        if (!in_array($resource, ['games','locations'], true)) return $this->json($response, ['error'=>'Resource not found.'],404);
+        $statement = $this->database->prepare("SELECT id, data FROM $resource WHERE id = :id AND deleted = 0");
+        $statement->execute(['id'=>(int)$args['id']]);
+        $row = $statement->fetch();
+        return $row === false ? $this->json($response, ['error'=>'Record not found.'],404)
+            : $this->json($response, $this->publicItem($row,$resource));
+    }
 
-        return $this->json(
-            $response,
-            $this->publicItem(
-                ['id' => $args['id'], 'data' => $encoded],
-                $resource
-            )
-        );
+    public function delete(Request $request, Response $response, array $args): Response
+    {
+        if (!$this->user) return $this->json($response, ['error'=>'Please log in first.'],401);
+        if (empty($this->user['is_admin'])) return $this->json($response, ['error'=>'Administrator access required.'],403);
+        $token = $request->getHeaderLine('X-CSRF-Token');
+        if ($token === '' || !hash_equals($_SESSION['csrf'] ?? '',$token)) return $this->json($response, ['error'=>'Invalid session token.'],403);
+        $resource = $args['resource'];
+        if (!in_array($resource,['games','locations'],true)) return $this->json($response,['error'=>'Resource not found.'],404);
+        // Soft deletion preserves references in existing orders and reservations. Repeat DELETE is harmless.
+        $statement = $this->database->prepare("UPDATE $resource SET deleted = 1 WHERE id = :id AND deleted = 0");
+        $statement->execute(['id'=>(int)$args['id']]);
+        return $response->withStatus(204);
     }
 
     private function publicItem(array $row, string $resource): array
@@ -362,8 +360,8 @@ final class Lab7ApiController
             return [
                 'id' => (int) $row['id'],
                 'name' => $data['name'],
-                'genre' => $data['genre'],
                 'priceCents' => (int) $data['price'],
+                'genre' => $data['genre'],
                 'stock' => (int) $data['stock'],
             ];
         }

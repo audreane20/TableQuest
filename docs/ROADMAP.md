@@ -1,3 +1,7 @@
+# Current increment
+
+Build 2 implementation, verification and the current Build 3 task board are maintained in [BUILD2-MANIFEST.md](BUILD2-MANIFEST.md). Use that status for games/locations and the weather composite; older planning notes below do not override implemented/tested evidence.
+
 # TableQuest roadmap
 
 ## Phase 1 — implemented starter
@@ -38,3 +42,4 @@ Use HTTPS and a `public/` document root, private secrets/logs, restricted databa
 ## Suggested team split
 
 One teammate can own restaurants, menus, table availability and booking administration. The other can own catalogue, inventory, accounts, carts and orders. Share the layout, translations, database conventions and integration reviews.
+

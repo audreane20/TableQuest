@@ -123,3 +123,5 @@ label.checkbox {
 [hidden] {
     display: none !important;
 }
+select { font: inherit; padding: 8px; max-width: 100%; }
+pre { white-space: pre-wrap; overflow-wrap: anywhere; padding: 12px; background: #f4f5f7; }

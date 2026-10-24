@@ -1,0 +1,414 @@
+{
+  "info": {
+    "name": "TableQuest Build 2",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Run login steps first. Set email/password locally, never export real credentials. Composite date must be tomorrow. Mutations affect only the demo ID saved by Create."
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8085"
+    },
+    {
+      "key": "email",
+      "value": ""
+    },
+    {
+      "key": "password",
+      "value": ""
+    },
+    {
+      "key": "csrf",
+      "value": ""
+    },
+    {
+      "key": "formCsrf",
+      "value": ""
+    },
+    {
+      "key": "gameId",
+      "value": ""
+    },
+    {
+      "key": "nextPath",
+      "value": "/api/v1/games?page=1"
+    },
+    {
+      "key": "outingDate",
+      "value": "YYYY-MM-DD"
+    }
+  ],
+  "item": [
+    {
+      "name": "Login form (get CSRF)",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "text/html"
+          }
+        ],
+        "url": "{{baseUrl}}/login"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const match = pm.response.text().match(/name=\"csrf\"\\s+value=\"([^\"]+)\"/);",
+              "if (match) pm.collectionVariables.set('formCsrf',match[1]);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Log in",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": "{{baseUrl}}/login",
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            {
+              "key": "csrf",
+              "value": "{{formCsrf}}"
+            },
+            {
+              "key": "email",
+              "value": "{{email}}"
+            },
+            {
+              "key": "password",
+              "value": "{{password}}"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Administrator client session",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/client-session"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Admin session 200',()=>pm.response.to.have.status(200));",
+              "if(pm.response.code===200) pm.collectionVariables.set('csrf',pm.response.json().csrf);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Original item",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/games/1"
+      }
+    },
+    {
+      "name": "Original list",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/games"
+      }
+    },
+    {
+      "name": "Missing item 404",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/games/999999"
+      }
+    },
+    {
+      "name": "Filter sort paginate",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/games?name=a&sort=name&direction=asc&limit=1&page=1"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.set('nextPath',pm.response.json().links.next || '/api/v1/games?page=1');"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Follow next link",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}{{nextPath}}"
+      }
+    },
+    {
+      "name": "Create demo game",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-CSRF-Token",
+            "value": "{{csrf}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/games",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"name\": \"Build 2 demo game\", \"genre\": \"family\", \"priceCents\": 2500, \"stock\": 3}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Created',()=>pm.response.to.have.status(201));",
+              "if(pm.response.code===201) pm.collectionVariables.set('gameId',pm.response.json().id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Read created game",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/games/{{gameId}}"
+      }
+    },
+    {
+      "name": "Edit demo game",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-CSRF-Token",
+            "value": "{{csrf}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/games/{{gameId}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"name\": \"Build 2 edited game\", \"genre\": \"family\", \"priceCents\": 2500, \"stock\": 3}"
+        }
+      }
+    },
+    {
+      "name": "Change stock",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-CSRF-Token",
+            "value": "{{csrf}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/games/{{gameId}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"stock\": 4}"
+        }
+      }
+    },
+    {
+      "name": "Validation failure 422",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-CSRF-Token",
+            "value": "{{csrf}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/games/{{gameId}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"stock\": \"5\"}"
+        }
+      }
+    },
+    {
+      "name": "XML representation",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/xml"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/games/{{gameId}}"
+      }
+    },
+    {
+      "name": "Unsupported Accept 406",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/yaml"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/games"
+      }
+    },
+    {
+      "name": "Invalid limit 400",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/games?limit=51"
+      }
+    },
+    {
+      "name": "Empty filter 200",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/games?name=NO_MATCH"
+      }
+    },
+    {
+      "name": "Composite (set date to tomorrow)",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/outing?location=1&date={{outingDate}}&time=18:00"
+      }
+    },
+    {
+      "name": "Delete demo game",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "X-CSRF-Token",
+            "value": "{{csrf}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/games/{{gameId}}"
+      }
+    },
+    {
+      "name": "Read deleted game 404",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/games/{{gameId}}"
+      }
+    }
+  ]
+}

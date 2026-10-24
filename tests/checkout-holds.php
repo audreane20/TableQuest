@@ -1,7 +1,7 @@
 <?php
 $db = \App\Model\Database::connect(['dsn'=>'sqlite::memory:','db_user'=>null,'db_password'=>null]);
 \App\Model\Catalog::useDatabase($db);
-\App\Model\Catalog::seed($db);
+\App\Model\Catalog::seed($db); \App\Model\Catalog::seedLocations($db);
 $users = new \App\Model\UserModel($db);
 $a = $users->register('Hold A','hold-a@example.test','Password123','Password123');
 $b = $users->register('Hold B','hold-b@example.test','Password123','Password123');
@@ -45,3 +45,4 @@ check($controller->form($request,new \Slim\Psr7\Response())->getStatusCode()===2
 $db->prepare('UPDATE checkout_holds SET expires_at=? WHERE user_id=?')->execute([time()-1,$a['id']]);
 $response = $controller->submit($request->withParsedBody(['csrf'=>'expiry-test','step'=>'confirm']),new \Slim\Psr7\Response());
 check($response->getStatusCode()===303 && $response->getHeaderLine('Location')==='/cart','Expired POST not sent to cart');
+

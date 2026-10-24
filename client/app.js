@@ -1,4 +1,4 @@
-const API_BASE = '/api/v1';
+const API_BASE = new URL('../api/v1', document.currentScript.src).pathname;
 
 let csrfToken = '';
 let canEdit = false;
@@ -66,6 +66,7 @@ async function api(path, options = {}) {
     });
 
     const text = await response.text();
+    if (response.status === 204) return {response, result:null};
 
     let result;
 
@@ -86,7 +87,10 @@ function createSection(resource, definition) {
         limit: 2,
         filter: '',
         totalPages: 0,
-        selectedId: null
+        selectedId: null,
+        creating: false,
+        sort: 'id',
+        direction: 'asc'
     };
 
     const section = document.createElement('section');
@@ -101,6 +105,10 @@ function createSection(resource, definition) {
                 Filter by name
                 <input id="${resource}-filter" type="text">
             </label>
+            <label>Sort
+                <select id="${resource}-sort">${(resource === 'games' ? ['id','name','priceCents','stock'] : ['id','name','area']).map(key => `<option>${key}</option>`).join('')}</select>
+            </label>
+            <label>Direction <select id="${resource}-direction"><option>asc</option><option>desc</option></select></label>
             <button id="${resource}-search" type="button">Search</button>
             <button id="${resource}-reset" type="button">Reset</button>
         </div>
@@ -134,7 +142,8 @@ function createSection(resource, definition) {
             </button>
         </div>
 
-        <h3>Edit selected record</h3>
+        <button id="${resource}-new" type="button">Create new ${resource === 'games' ? 'game' : 'location'}</button>
+        <h3>Create or edit a record</h3>
         <p id="${resource}-selected">Click Edit on a record first.</p>
 
         <form id="${resource}-form" novalidate>
@@ -163,6 +172,8 @@ function createSection(resource, definition) {
                 .getElementById(`${resource}-filter`)
                 .value.trim();
 
+            states[resource].sort = document.getElementById(`${resource}-sort`).value;
+            states[resource].direction = document.getElementById(`${resource}-direction`).value;
             states[resource].page = 1;
             loadCollection(resource);
         });
@@ -200,6 +211,14 @@ function createSection(resource, definition) {
             saveRecord(resource);
         });
 
+    const newButton = document.getElementById(`${resource}-new`);
+    newButton.disabled = !canEdit;
+    newButton.addEventListener('click', () => {
+        states[resource].creating = true;
+        states[resource].selectedId = null;
+        document.getElementById(`${resource}-form`).reset();
+        document.getElementById(`${resource}-selected`).textContent = 'Creating a new record';
+    });
     document.getElementById(`${resource}-save`).disabled = !canEdit;
 }
 
@@ -217,7 +236,9 @@ async function loadCollection(resource) {
         const query = new URLSearchParams({
             page: String(state.page),
             limit: String(state.limit),
-            name: state.filter
+            name: state.filter,
+            sort: state.sort,
+            direction: state.direction
         });
 
         const { response, result } = await api(
@@ -285,7 +306,22 @@ async function loadCollection(resource) {
                 }
             });
 
-            actions.append(edit, change);
+            const remove = document.createElement('button');
+            remove.type = 'button';
+            remove.textContent = 'Delete';
+            remove.disabled = !canEdit;
+            remove.addEventListener('click', async () => {
+                if (!confirm(`Delete ${item.name}?`)) return;
+                try {
+                    const {response, result} = await api(`/${resource}/${item.id}`, {
+                        method:'DELETE', headers:{'X-CSRF-Token':csrfToken}
+                    });
+                    if (!response.ok) throw new Error(result.error || 'Delete failed');
+                    feedback(resource, `Deleted ID ${item.id}.`, false);
+                    await loadCollection(resource);
+                } catch (error) { feedback(resource,error.message); }
+            });
+            actions.append(edit, change, remove);
             row.appendChild(actions);
             tbody.appendChild(row);
         }
@@ -317,6 +353,7 @@ async function loadCollection(resource) {
 }
 
 function selectRecord(resource, item) {
+    states[resource].creating = false;
     states[resource].selectedId = item.id;
 
     document.getElementById(`${resource}-selected`).textContent =
@@ -343,7 +380,7 @@ async function saveRecord(resource) {
         return;
     }
 
-    if (state.selectedId === null) {
+    if (state.selectedId === null && !state.creating) {
         feedback(resource, 'Click Edit on a record first.');
         return;
     }
@@ -393,9 +430,9 @@ async function saveRecord(resource) {
 
     try {
         const { response, result } = await api(
-            `/${resource}/${state.selectedId}`,
+            `/${resource}${state.creating ? '' : '/' + state.selectedId}`,
             {
-                method: 'PUT',
+                method: state.creating ? 'POST' : 'PUT',
                 headers: {
                     'Content-Type': 'application/json',
                     'X-CSRF-Token': csrfToken
@@ -414,6 +451,7 @@ async function saveRecord(resource) {
             return;
         }
 
+        selectRecord(resource, result);
         feedback(
             resource,
             `Saved ID ${result.id} successfully.`,
@@ -507,3 +545,20 @@ async function start() {
 }
 
 start();
+
+// A JavaScript consumer of the composite resource; all upstream calls stay server-side.
+const outingForm = document.getElementById('outing-form');
+const dateInput = document.getElementById('outing-date');
+const tomorrow = new Date(); tomorrow.setDate(tomorrow.getDate()+1);
+dateInput.value = `${tomorrow.getFullYear()}-${String(tomorrow.getMonth()+1).padStart(2,'0')}-${String(tomorrow.getDate()).padStart(2,'0')}`;
+outingForm.addEventListener('submit', async event => {
+    event.preventDefault();
+    const output = document.getElementById('outing-output');
+    output.textContent = 'Loading local restaurant and external forecast…';
+    const query = new URLSearchParams(new FormData(outingForm));
+    try {
+        const {response,result} = await api('/outing?'+query);
+        output.textContent = JSON.stringify(result,null,2);
+        if (!response.ok) output.textContent = `HTTP ${response.status}: `+output.textContent;
+    } catch (error) { output.textContent = error.message; }
+});

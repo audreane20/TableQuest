@@ -7,6 +7,8 @@ foreach (['populated','empty'] as $name) {
     $db = App\Model\Database::connect(['dsn'=>'sqlite:'.$directory.'/'.$name.'.sqlite','db_user'=>null,'db_password'=>null]);
     // Only the dedicated demonstration databases are reset, never the configured database.
     $db->exec('DELETE FROM games');
+    App\Model\Catalog::seedLocations($db);
     if ($name === 'populated') App\Model\Catalog::seed($db);
     echo $name.': '.$db->query('SELECT COUNT(*) FROM games')->fetchColumn()." games\n";
 }
+

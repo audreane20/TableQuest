@@ -1,0 +1,12 @@
+<section class="panel">
+<h2>{{ t('contact_form_title') }}</h2>
+{% if contact_error %}<p class="flash" role="alert">{{ t(contact_error) }}</p>{% endif %}
+<form class="auth-form" method="post" action="{{ url('/contact') }}">
+<input type="hidden" name="csrf" value="{{ csrf }}">
+<label>{{ t('admin_name') }}<input name="name" autocomplete="name" maxlength="100" value="{{ contact_values.name|default(current_user.name|default('')) }}" required></label>
+<label>{{ t('admin_email') }}<input type="email" name="email" autocomplete="email" maxlength="254" value="{{ contact_values.email|default(current_user.email|default('')) }}" required></label>
+<label>{{ t('contact_subject') }}<input name="subject" maxlength="150" value="{{ contact_values.subject }}" required></label>
+<label>{{ t('contact_message') }}<textarea name="message" rows="6" maxlength="5000" required>{{ contact_values.message }}</textarea></label>
+<button class="button" type="submit">{{ t('contact_send') }}</button>
+</form>
+</section>

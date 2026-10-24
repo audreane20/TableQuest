@@ -12,7 +12,7 @@ final class Catalog
         self::$db = $db;
     }
 
-    public static function games(): array
+    public static function games(bool $availableOnly = false): array
     {
         if (!self::$db) return self::samples();
         $games = [];
@@ -21,7 +21,37 @@ final class Catalog
             $game['id'] = (int)$row['id'];
             $games[$game['id']] = $game;
         }
+        if ($availableOnly) {
+            $q = self::$db->prepare('SELECT game_id,SUM(quantity) AS held FROM checkout_holds WHERE expires_at>? AND user_id<>? GROUP BY game_id');
+            $q->execute([time(),(int)($_SESSION['user_id'] ?? 0)]);
+            foreach ($q as $row) if (isset($games[$row['game_id']])) $games[$row['game_id']]['stock'] = max(0,$games[$row['game_id']]['stock']-(int)$row['held']);
+        }
         return $games;
+    }
+
+    public static function genres(): array
+    {
+        $genres = [];
+        if (!self::$db) return ['strategy'=>['name_en'=>'Strategy','name_fr'=>'Stratégie'],'family'=>['name_en'=>'Family','name_fr'=>'Famille'],'party'=>['name_en'=>'Party','name_fr'=>'Ambiance']];
+        foreach (self::$db->query('SELECT code,name_en,name_fr FROM genres ORDER BY name_en') as $row) $genres[$row['code']] = $row;
+        return $genres;
+    }
+
+    public static function seed(\PDO $db): int
+    {
+        if ((int)$db->query('SELECT COUNT(*) FROM games')->fetchColumn() > 0) return 0;
+        $db->beginTransaction();
+        try {
+            $insert = $db->prepare('INSERT INTO games (id,data,deleted) VALUES (?,?,0)');
+            foreach (self::samples() as $id => $game) {
+                $insert->execute([$id,json_encode($game,JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE)]);
+            }
+            $db->commit();
+        } catch (\Throwable $error) {
+            $db->rollBack();
+            throw $error;
+        }
+        return count(self::samples());
     }
 
     private static function samples(): array
@@ -36,12 +66,62 @@ final class Catalog
         ];
     }
 
-    public static function locations(): array
-    {
+public static function locations(): array
+{
+    if (!self::$db) {
         return [
-            1=>['id'=>1,'name'=>'Le Plateau','area'=>'Montréal','address'=>'1200, avenue du Plateau','color'=>'sage','patio'=>true,'accessible'=>true],
-            2=>['id'=>2,'name'=>'Le Vieux-Port','area'=>'Montréal','address'=>'240, rue du Quai','color'=>'ochre','patio'=>true,'accessible'=>true],
-            3=>['id'=>3,'name'=>'Saint-Roch','area'=>'Québec','address'=>'380, rue des Jeux','color'=>'coral','patio'=>false,'accessible'=>true],
+            1 => [
+                'id' => 1,
+                'name' => 'Le Plateau',
+                'area' => 'Montréal',
+                'address' => '1200, avenue du Plateau',
+                'color' => 'sage',
+                'patio' => true,
+                'accessible' => true,
+            ],
+            2 => [
+                'id' => 2,
+                'name' => 'Le Vieux-Port',
+                'area' => 'Montréal',
+                'address' => '240, rue du Quai',
+                'color' => 'ochre',
+                'patio' => true,
+                'accessible' => true,
+            ],
+            3 => [
+                'id' => 3,
+                'name' => 'Saint-Roch',
+                'area' => 'Québec',
+                'address' => '380, rue des Jeux',
+                'color' => 'coral',
+                'patio' => false,
+                'accessible' => true,
+            ],
         ];
     }
+
+    $locations = [];
+
+    $statement = self::$db->query(
+        'SELECT id, data
+         FROM locations
+         WHERE deleted = 0
+         ORDER BY id'
+    );
+
+    foreach ($statement as $row) {
+        $location = json_decode(
+            $row['data'],
+            true,
+            512,
+            JSON_THROW_ON_ERROR
+        );
+
+        $location['id'] = (int) $row['id'];
+
+        $locations[$location['id']] = $location;
+    }
+
+    return $locations;
+}
 }

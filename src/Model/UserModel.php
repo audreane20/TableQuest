@@ -14,7 +14,7 @@ final class UserModel
 
     public function find(int $id): ?array
     {
-        $query = $this->db->prepare('SELECT u.id, u.name, u.email, u.phone, u.owner_token, u.created_at, s.verified_at, COALESCE(s.session_version,0) AS session_version FROM users u LEFT JOIN account_security s ON s.user_id=u.id WHERE u.id=?');
+        $query = $this->db->prepare('SELECT u.id, u.name, u.email, u.phone, u.blocked, u.owner_token, u.created_at, s.verified_at, COALESCE(s.session_version,0) AS session_version FROM users u LEFT JOIN account_security s ON s.user_id=u.id WHERE u.id=?');
         $query->execute([$id]);
         $user = $query->fetch() ?: null;
         if ($user) {
@@ -105,7 +105,24 @@ final class UserModel
             $update = $this->db->prepare('UPDATE users SET password_hash=? WHERE id=?');
             $update->execute([password_hash($password,PASSWORD_DEFAULT),$record['id']]);
         }
-        return $this->find((int)$record['id']);
+        $user = $this->find((int)$record['id']);
+        return $user && !$user['blocked'] ? $user : null;
+    }
+
+    public function setBlocked(int $id, bool $blocked, int $actor): void
+    {
+        $user = $this->find($id);
+        if (!$user) throw new InvalidArgumentException('not_found');
+        if ($id === $actor || $user['is_admin']) throw new InvalidArgumentException('admin_block_protected');
+        $this->db->beginTransaction();
+        try {
+            $this->db->prepare('UPDATE users SET blocked=? WHERE id=?')->execute([$blocked ? 1 : 0,$id]);
+            $insert = $this->db->getAttribute(PDO::ATTR_DRIVER_NAME) === 'mysql' ? 'INSERT IGNORE' : 'INSERT OR IGNORE';
+            $this->db->prepare($insert.' INTO account_security (user_id) VALUES (?)')->execute([$id]);
+            $this->db->prepare('UPDATE account_security SET session_version=session_version+1 WHERE user_id=?')->execute([$id]);
+            $this->db->prepare('DELETE FROM account_tokens WHERE user_id=?')->execute([$id]);
+            $this->db->commit();
+        } catch (\Throwable $e) { $this->db->rollBack(); throw $e; }
     }
 
     public function attempt(string $email, string $ip): void

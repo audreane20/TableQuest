@@ -14,6 +14,22 @@ final class Database
             $pdo->exec(self::sqliteSchema(file_get_contents(__DIR__.'/../../db/tablequest-phpmyadmin.sql')));
         }
         self::ensurePhoneColumns($pdo);
+        $pdo->exec('CREATE TABLE IF NOT EXISTS genres (code VARCHAR(64) PRIMARY KEY, name_en VARCHAR(80) NOT NULL, name_fr VARCHAR(80) NOT NULL)');
+        $insertGenre = $pdo->prepare(($pdo->getAttribute(PDO::ATTR_DRIVER_NAME) === 'mysql' ? 'INSERT IGNORE' : 'INSERT OR IGNORE').' INTO genres (code,name_en,name_fr) VALUES (?,?,?)');
+        foreach ([['strategy','Strategy','Stratégie'],['family','Family','Famille'],['party','Party','Ambiance']] as $genre) $insertGenre->execute($genre);
+        $userColumns = $pdo->query($pdo->getAttribute(PDO::ATTR_DRIVER_NAME) === 'sqlite' ? 'PRAGMA table_info(users)' : 'SHOW COLUMNS FROM users')->fetchAll(PDO::FETCH_ASSOC);
+        if (!in_array('blocked',array_column($userColumns,$pdo->getAttribute(PDO::ATTR_DRIVER_NAME) === 'sqlite' ? 'name' : 'Field'),true)) $pdo->exec('ALTER TABLE users ADD COLUMN blocked INTEGER NOT NULL DEFAULT 0');
+        if ($pdo->getAttribute(PDO::ATTR_DRIVER_NAME) === 'mysql') {
+            $schema = file_get_contents(__DIR__.'/../../db/tablequest-phpmyadmin.sql');
+            $pdo->exec(explode('-- CHECKOUT TABLES', $schema, 2)[1]);
+        }
+        $sqlite = $pdo->getAttribute(PDO::ATTR_DRIVER_NAME) === 'sqlite';
+        $columns = $pdo->query($sqlite ? 'PRAGMA table_info(orders)' : 'SHOW COLUMNS FROM orders')->fetchAll(PDO::FETCH_ASSOC);
+        $names = array_column($columns,$sqlite ? 'name' : 'Field');
+        foreach (['tracking'=>"VARCHAR(100) NOT NULL DEFAULT ''",'updated_at'=>"VARCHAR(19) NOT NULL DEFAULT ''",'gst'=>'INTEGER NOT NULL DEFAULT 0','qst'=>'INTEGER NOT NULL DEFAULT 0'] as $name=>$definition) {
+            if (!in_array($name,$names,true)) $pdo->exec('ALTER TABLE orders ADD COLUMN '.$name.' '.$definition);
+        }
+        $pdo->exec('CREATE TABLE IF NOT EXISTS checkout_holds (user_id INTEGER NOT NULL, game_id INTEGER NOT NULL, quantity INTEGER NOT NULL, expires_at INTEGER NOT NULL, PRIMARY KEY (user_id,game_id))');
         return $pdo;
     }
 

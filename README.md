@@ -1,4 +1,13 @@
 # TableQuest
+
+**Kiara Bartuccio & Audréane Deschênes**
+
+**Sharing games and stock:** [Team catalogue import instructions](docs/CATALOG-SHARING.md).
+
+**Checkout:** [Configuration, orders, taxes, emails and tracking](docs/CHECKOUT.md).
+
+**Build 1:** [Guide and verified results](docs/BUILD1-GUIDE.md). 
+
 TableQuest is a bilingual restaurant booking and online board game store
 platform inspired by board game cafés such as Randolph. Customers can reserve
 tables, view restaurant locations and menus, find games available at specific
@@ -8,7 +17,7 @@ Users will have accounts for managing reservations, orders, addresses, and
 wishlists. Administrators will be able to manage games, inventory, restaurant
 locations, menus, reservations, customer orders, promotions, reviews, blog, and website policies, and add games.
 
-## Main Features
+## Product scope (implemented and planned features)
 
 - English and French support
 - Restaurant table reservations
@@ -43,6 +52,139 @@ locations, menus, reservations, customer orders, promotions, reviews, blog, and 
 - CSS
 - JavaScript
 
+## Local setup — Build 1
+
+### Requirements
+
+- PHP 8.2 or newer within PHP 8.x.
+- Composer 2.
+- MySQL for Wampoon, or SQLite for the isolated demonstration.
+- PHP PDO and `pdo_mysql` (MySQL) or `pdo_sqlite` (SQLite).
+- Wampoon on Windows for the commands below.
+
+### Install dependencies
+
+Open a PowerShell terminal in the TableQuest folder containing `composer.json`.
+
+Run:
+
+```powershell
+& "E:\eCommerce\Wampoon\composer.bat" install
+```
+
+If Composer and PHP are configured on PATH, use `composer install`.
+
+### Import the database
+
+1. Open `E:\eCommerce\Wampoon\WampoonControl.exe`.
+2. Start MySQL and the services required to open phpMyAdmin.
+3. Open phpMyAdmin.
+4. Select **Import**.
+5. Import `db/tablequest-phpmyadmin.sql`.
+6. Confirm the `tablequest` database and its tables exist.
+
+### Local configuration
+
+If `config.local.php` does not exist, create it:
+
+```powershell
+Copy-Item config.example.php config.local.php
+```
+
+In `config.local.php`, set the database connection and application URL:
+
+```php
+'dsn' => 'mysql:host=127.0.0.1;port=3306;dbname=tablequest;charset=utf8mb4',
+'db_user' => 'root',
+'db_password' => '',
+'app_url' => 'http://localhost:8085',
+```
+
+Use your actual MySQL port, username and password. Keep the remaining settings from the example.
+
+Do not commit `config.local.php` or actual credentials.
+
+### Synthetic seed data
+
+The supplied synthetic games are:
+
+| ID | Name | Price in cents | Stock |
+|---|---|---:|---:|
+| 1 | Catan | 5999 | 12 |
+| 2 | Azul | 4499 | 8 |
+| 3 | Wingspan | 7499 | 5 |
+| 4 | Codenames | 2999 | 20 |
+| 5 | Dixit | 4999 | 0 |
+| 6 | Ticket to Ride | 6999 | 9 |
+
+Populate an empty configured database with the explicit seed command below. It preserves any nonempty games table:
+
+```powershell
+& "E:\eCommerce\Wampoon\apps\php\php.exe" -d "extension_dir=E:/eCommerce/Wampoon/apps/php/ext" -d "browscap=" bin/seed-games.php
+```
+
+Normal HTTP startup must not automatically reseed an empty database.
+
+Verify the stored rows in phpMyAdmin:
+
+```sql
+SELECT id, data, deleted FROM games ORDER BY id;
+```
+
+### Start the backend
+
+Create the session directory once:
+
+```powershell
+New-Item -ItemType Directory -Force -Path "E:\eCommerce\Wampoon\apps\temp\sessions"
+```
+
+From the TableQuest repository root, start PHP:
+
+```powershell
+& "E:\eCommerce\Wampoon\apps\php\php.exe" -d "extension_dir=E:/eCommerce/Wampoon/apps/php/ext" -d "browscap=" -d "session.save_path=E:/eCommerce/Wampoon/apps/temp/sessions" -S localhost:8085 -t public public/router.php
+```
+
+Keep the terminal running. Press **Ctrl+C** to stop the server.
+
+The overrides correct Wampoon's extension and session paths and disable the unavailable browscap file.
+
+### Local URLs
+
+| Purpose | URL |
+|---|---|
+| Home | http://localhost:8085/ |
+| HTML shop | http://localhost:8085/shop |
+| HTML game detail | http://localhost:8085/games/1 |
+| JSON game collection | http://localhost:8085/api/v1/games |
+| JSON individual game | http://localhost:8085/api/v1/games/1 |
+| API demonstration page | http://localhost:8085/build1 |
+
+The current isolated SQLite checks pass all four required HTTP cases and browser states. See [Build 1 demonstration guide](docs/BUILD1-GUIDE.md) for the two test servers, Postman requests, actual results, and remaining submission evidence.
+
+### Project structure
+
+| Path | Purpose |
+|---|---|
+| `public/index.php` | Backend entry point and Slim routes |
+| `public/router.php` | Local development-server router |
+| `public/` | Public files and browser assets |
+| `src/Controller/` | Request and page controllers |
+| `src/Model/` | PDO database access and models |
+| `src/Service/` | Application services |
+| `src/translations/` | English and French translations |
+| `templates/` | Twig views |
+| `db/` | Database schema and fixtures |
+| `bin/` | Command-line scripts |
+| `docs/` | API and project documentation |
+| `tests/` | Existing project checks |
+| `Images/` | Image resources |
+| `var/` | Local runtime data |
+| `vendor/` | Composer dependencies |
+| `composer.json` and `composer.lock` | Dependency requirements and locked versions |
+| `config.example.php` | Secret-free configuration example |
+| `config.local.php` | Local configuration; keep out of Git |
+
 ## API Documentation
 
 The TableQuest API is documented using the OpenAPI 3.0 specification.
@@ -57,23 +199,10 @@ The TableQuest API is documented using the OpenAPI 3.0 specification.
 - Orders
 - Users
 
+## Database Schema
+<img width="2507" height="1386" alt="CompleteERdiagram drawio" src="https://github.com/user-attachments/assets/0c94fe50-ffe1-47c8-95e9-b7fb7526df08" />
 
+## ER diagram
+<img width="2257" height="1199" alt="ERdiagramyes drawio" src="https://github.com/user-attachments/assets/5fa24df0-892e-4801-8506-27a19419fb54" />
 
-
-TODO:
-
-- Change requirements for password
-- Add game pictures
-- Check on admin side
-- Looks like cart icon is a square?
-- Complete these page: 
-    - About us
-    - FAQs
-    - Policies
-    - Contact
-- Add proper opening hours
-- Make sure that when you book you can choose your preferences for where you sit
-- Maybe add pictures for the food/menu
-- Add more in menu, ex: Alcoholic drinks with their name and contents
-- Create an error 404 page
 

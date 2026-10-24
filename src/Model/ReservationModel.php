@@ -40,11 +40,13 @@ final class ReservationModel
         return in_array($time, self::TIMES, true) && (int)substr($time, 0, 2) + 2 <= $closingHour;
     }
 
-    public function available(int $location, string $seating, string $date, string $time): array
+    public function available(int $location, string $seating, string $date, string $time, ?int $excludeReservation = null): array
     {
         if (!isset(Catalog::locations()[$location]) || !in_array($seating, ['indoor','outdoor'], true) || ($seating === 'outdoor' && !Catalog::locations()[$location]['patio'])) return [];
-        $query = $this->db->prepare('SELECT table_number FROM reservation_slots WHERE location_id=? AND seating=? AND booking_date=? AND booking_time=?');
-        $query->execute([$location,$seating,$date,$time]);
+        $query = $this->db->prepare('SELECT table_number FROM reservation_slots WHERE location_id=? AND seating=? AND booking_date=? AND booking_time=?'.($excludeReservation ? ' AND reservation_id<>?' : ''));
+        $values = [$location,$seating,$date,$time];
+        if ($excludeReservation) $values[] = $excludeReservation;
+        $query->execute($values);
         return array_values(array_diff(range(1, $seating === 'outdoor' ? 2 : 5), $query->fetchAll(PDO::FETCH_COLUMN)));
     }
 
@@ -57,7 +59,7 @@ final class ReservationModel
                 $code = 'TQ-'.strtoupper(bin2hex(random_bytes(5)));
                 $query = $this->db->prepare('INSERT INTO reservations (confirmation,owner_token,location_id,table_number,seating,booking_date,booking_time,guests,name,email,phone,requests) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)');
                 $requests = trim($data['requests'] ?? '');
-                $preference = $data['seating_preference'] ?? 'none';
+                $preference = $data['seating'] === 'indoor' ? ($data['seating_preference'] ?? 'none') : 'none';
                 if ($preference !== 'none') $requests = 'Seating preference: '.str_replace('_',' ',$preference).($requests !== '' ? "\n".$requests : '');
                 $query->execute([$code,$owner,$data['location_id'],$table,$data['seating'],$data['date'],$data['time'],$data['guests'],trim($data['name']),trim($data['email']),trim($data['phone'] ?? ''),$requests]);
                 $id = $this->db->lastInsertId();

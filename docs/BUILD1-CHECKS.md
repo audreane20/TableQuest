@@ -1,5 +1,7 @@
 # Build 1 checks
 
+> Historical report from 2026-10-10, preserved as supplied. For the current independently rerun checks, see [BUILD1-GUIDE.md](BUILD1-GUIDE.md) and [actual HTTP results](responses/build1-current.json). This historical commit is not confirmed as the submitted commit.
+
 Tester: Kiara Bartuccio
 Date: 2026-10-10
 Tested commit SHA: git rev-parse HEAD 5b0debacabcd2fa6237ec1b0acaf4223796f06f8

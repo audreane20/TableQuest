@@ -43,6 +43,7 @@ final class ProfileModel
             if ($next !== 0 && (!$game || $next > $game['stock'])) throw new InvalidArgumentException('invalid_cart');
             $this->db->prepare('DELETE FROM cart_items WHERE user_id=? AND game_id=?')->execute([$user,$gameId]);
             if ($next > 0) $this->db->prepare('INSERT INTO cart_items (user_id,game_id,quantity) VALUES (?,?,?)')->execute([$user,$gameId,$next]);
+            $this->db->prepare('DELETE FROM checkout_holds WHERE user_id=?')->execute([$user]);
         });
     }
     public function toggleFavorite(int $user, int $gameId): void

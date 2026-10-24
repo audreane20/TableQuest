@@ -1,0 +1,102 @@
+<?php
+declare(strict_types=1);
+namespace App\Service;
+
+use App\Model\Catalog;
+use App\Model\ReservationModel;
+
+class Weather
+{
+    public function forecast(array $query): array
+    {
+        $location = $query['location'] ?? null;
+        $date = $query['date'] ?? null;
+        $time = $query['time'] ?? null;
+        if (!is_string($location) || !preg_match('/^[1-3]$/D', $location)
+            || !is_string($date) || !is_string($time)
+            || !in_array($time, ReservationModel::TIMES, true)) {
+            throw new \InvalidArgumentException('invalid_booking');
+        }
+        $zone = new \DateTimeZone('America/Toronto');
+        $day = \DateTimeImmutable::createFromFormat('!Y-m-d', $date, $zone);
+        $today = new \DateTimeImmutable('today', $zone);
+        if (!$day || $day->format('Y-m-d') !== $date || $day < $today || $day > $today->modify('+90 days')) {
+            throw new \InvalidArgumentException('invalid_booking');
+        }
+        $base = ['date'=>$date, 'time'=>$time, 'area'=>Catalog::locations()[(int)$location]['area'], 'source'=>'Open-Meteo'];
+        $days = [];
+        for ($offset = -2; $offset <= 2; $offset++) {
+            $nearby = $day->modify(sprintf('%+d days', $offset));
+            $days[] = ['date'=>$nearby->format('Y-m-d'), 'selected'=>$offset === 0,
+                'status'=>$nearby < $today ? 'past' : 'outside_forecast'];
+        }
+        if ($day->modify('-2 days') > $today->modify('+15 days')) return $base + ['status'=>'outside_forecast', 'days'=>$days];
+        $coordinates = $location === '3' ? [46.8139, -71.2080] : [45.5019, -73.5674];
+        $data = $this->request($coordinates, $date);
+        $hourly = $data['hourly'] ?? [];
+        foreach ($days as &$entry) {
+            if ($entry['date'] < $today->format('Y-m-d') || $entry['date'] > $today->modify('+15 days')->format('Y-m-d')) continue;
+            $index = array_search($entry['date'].'T'.$time, $hourly['time'] ?? [], true);
+            $entry['status'] = 'unavailable';
+            if ($index === false) continue;
+            $values = [];
+            foreach (['temperature_2m', 'precipitation_probability', 'weather_code'] as $field) {
+                $value = $hourly[$field][$index] ?? null;
+                if (!is_int($value) && !is_float($value)) continue 2;
+                $values[$field] = $value;
+            }
+            if ($values['precipitation_probability'] < 0 || $values['precipitation_probability'] > 100) continue;
+            $entry = array_replace($entry, ['status'=>'available', 'temperatureC'=>$values['temperature_2m'],
+                'precipitationProbability'=>$values['precipitation_probability'], 'weatherCode'=>$values['weather_code']]);
+            $dailyIndex = array_search($entry['date'], $data['daily']['time'] ?? [], true);
+            if ($dailyIndex !== false) {
+                foreach (['temperature_2m_min'=>'lowC', 'temperature_2m_max'=>'highC', 'weather_code'=>'dailyWeatherCode', 'precipitation_probability_max'=>'dailyPrecipitationProbability'] as $field=>$public) {
+                    $value = $data['daily'][$field][$dailyIndex] ?? null;
+                    if (is_int($value) || is_float($value)) $entry[$public] = $value;
+                }
+            }
+            $entry['hours'] = [];
+            $reservationTemperatures = [];
+            foreach ($hourly['time'] ?? [] as $i=>$timestamp) {
+                if (!is_string($timestamp) || !str_starts_with($timestamp, $entry['date'].'T')) continue;
+                $hour = substr($timestamp, 11, 5);
+                $endTime = sprintf('%02d:00', (int)substr($time, 0, 2) + 2);
+                $temperature = $hourly['temperature_2m'][$i] ?? null;
+                if ($hour >= $time && $hour < $endTime && (is_int($temperature) || is_float($temperature))) $reservationTemperatures[] = $temperature;
+                $chance = $hourly['precipitation_probability'][$i] ?? null;
+                $entry['hours'][] = ['time'=>substr($timestamp, 11, 5),
+                    'precipitationProbability'=>(is_int($chance) || is_float($chance)) && $chance >= 0 && $chance <= 100 ? $chance : null];
+            }
+            if (count($reservationTemperatures) === 2) {
+                $entry['reservationLowC'] = min($reservationTemperatures);
+                $entry['reservationHighC'] = max($reservationTemperatures);
+            }
+        }
+        unset($entry);
+        if (!array_filter($days, static fn($entry) => $entry['status'] === 'available')) throw new \RuntimeException('weather_unavailable');
+        return $base + $days[2] + ['days'=>$days];
+    }
+
+    protected function request(array $coordinates, string $date): array
+    {
+        if (!function_exists('curl_init')) throw new \RuntimeException('weather_unavailable');
+        $zone = new \DateTimeZone('America/Toronto');
+        $day = new \DateTimeImmutable($date, $zone);
+        $today = new \DateTimeImmutable('today', $zone);
+        $url = 'https://api.open-meteo.com/v1/forecast?'.http_build_query([
+            'latitude'=>$coordinates[0], 'longitude'=>$coordinates[1], 'timezone'=>'America/Toronto',
+            'hourly'=>'temperature_2m,precipitation_probability,weather_code',
+            'daily'=>'temperature_2m_min,temperature_2m_max,weather_code,precipitation_probability_max',
+            'start_date'=>max($today, $day->modify('-2 days'))->format('Y-m-d'),
+            'end_date'=>min($today->modify('+15 days'), $day->modify('+2 days'))->format('Y-m-d'),
+        ]);
+        $handle = curl_init($url);
+        curl_setopt_array($handle, [CURLOPT_RETURNTRANSFER=>true, CURLOPT_CONNECTTIMEOUT=>3, CURLOPT_TIMEOUT=>8]);
+        $raw = curl_exec($handle);
+        $status = curl_getinfo($handle, CURLINFO_RESPONSE_CODE);
+        if ($raw === false || $status !== 200) throw new \RuntimeException('weather_unavailable');
+        $data = json_decode($raw, true);
+        if (!is_array($data)) throw new \RuntimeException('weather_unavailable');
+        return $data;
+    }
+}

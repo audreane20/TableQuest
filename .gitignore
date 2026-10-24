@@ -4,3 +4,5 @@
 /config.local.php
 /.env
 /.phpunit.cache/
+/.vs/
+/public/assets/uploads/games/

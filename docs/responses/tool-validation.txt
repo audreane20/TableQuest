@@ -1,0 +1,20 @@
+TableQuest Build 1 — 2026-10-12
+Environment: PHP 8.5.1, isolated SQLite fixture servers on 127.0.0.1:8086 and :8087.
+Working-tree changes based on 678ab3506052e2954ff446d4137fce6acc103127; not a submitted commit.
+
+Existing PHP regression suite: Passed 234 checks.
+tests/build1.php: Passed 38 checks. Actual responses: build1-current.json.
+
+swagger-cli validate docs/openapi.yaml
+Result: docs/openapi.yaml is valid. Exit 0.
+
+newman run docs/TableQuest-Build1.postman_collection.json
+Existing item: 200; all 3 assertions passed.
+Missing item: 404; all 3 assertions passed.
+Populated list: 200; all 3 assertions passed.
+Empty list: 200; all 3 assertions passed.
+Total: 4 requests, 12 assertions, 0 failures. Exit 0.
+
+Browser: populated list, selected Catan details, missing-ID feedback,
+English empty state and French empty state verified.
+MySQL was not used for these checks.

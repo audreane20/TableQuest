@@ -17,10 +17,21 @@ use Twig\TwigFunction;
 
 require __DIR__.'/../vendor/autoload.php';
 $config = require __DIR__.'/../config.example.php';
-if (is_file(__DIR__.'/../config.local.php')) $config = array_replace($config, require __DIR__.'/../config.local.php');
+if (is_file(__DIR__.'/../config.local.php')) $config = array_replace_recursive($config, require __DIR__.'/../config.local.php');
 date_default_timezone_set($config['timezone']);
+// Test servers can select only these isolated databases; Apache uses normal configuration.
+$fixture = null;
+if (PHP_SAPI === 'cli-server' && ($fixture = getenv('TABLEQUEST_BUILD1_FIXTURE'))) {
+    if (!in_array($fixture, ['populated','empty'], true)) throw new \RuntimeException('Unknown fixture');
+    $fixturePath = __DIR__.'/../var/build1/'.$fixture.'.sqlite';
+    if (!is_file($fixturePath)) throw new \RuntimeException('Run bin/build1-fixtures.php first');
+    $config['dsn'] = 'sqlite:'.$fixturePath;
+    $config['db_user'] = $config['db_password'] = null;
+    $config['mail']['transport'] = 'disabled';
+}
 // Use a project-local folder for PHP sessions.
 $sessionDirectory = __DIR__ . '/../var/sessions';
+if ($fixture) $sessionDirectory = __DIR__.'/../var/build1/sessions-'.$fixture;
 if (
     !is_dir($sessionDirectory)
     && !mkdir($sessionDirectory, 0700, true)
@@ -29,7 +40,7 @@ if (
     throw new \RuntimeException('Cannot create session directory');
 }
 session_save_path($sessionDirectory);
-session_name('tablequest');
+session_name($fixture ? 'tablequest-build1-'.$fixture : 'tablequest');
 session_start(['cookie_httponly'=>true,'cookie_samesite'=>'Lax','cookie_secure'=>!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off','use_strict_mode'=>true]);
 $_SESSION['csrf'] ??= bin2hex(random_bytes(32));
 $_SESSION['owner'] ??= bin2hex(random_bytes(32));
@@ -58,7 +69,7 @@ $database = Database::connect($config);
 $users = new UserModel($database);
 $profile = new ProfileModel($database);
 $currentUser = isset($_SESSION['user_id']) ? $users->find((int)$_SESSION['user_id']) : null;
-if (isset($_SESSION['user_id']) && (!$currentUser || (int)($_SESSION['session_version'] ?? 0) !== (int)$currentUser['session_version'])) {
+if (isset($_SESSION['user_id']) && (!$currentUser || $currentUser['blocked'] || (int)($_SESSION['session_version'] ?? 0) !== (int)$currentUser['session_version'])) {
     $savedLanguage = $_SESSION['lang'] ?? 'en';
     $_SESSION = ['lang'=>$savedLanguage,'owner'=>bin2hex(random_bytes(32)),'csrf'=>bin2hex(random_bytes(32))];
     session_regenerate_id(true);
@@ -78,6 +89,7 @@ $emailController = new EmailController($controller,$users,new AccountTokenModel(
 $auth = new AuthController($controller,$users,$base,$profile,$emailController);
 $admin = new \App\Controller\AdminController($controller,$users,new \App\Model\AdminModel($database),$base);
 $app->get('/admin',[$admin,'dashboard']);
+$app->get('/admin/booking-options/{option:customers|times}',[$admin,'bookingOptions']);
 $app->post('/admin/reservations/cancel',[$admin,'cancel']);
 $app->get('/admin/{kind:games|reservations|customers}/{id:new|[0-9]+}',[$admin,'edit']);
 $app->post('/admin/{kind:games|reservations|customers}/{id:new|[0-9]+}',[$admin,'save']);
@@ -92,13 +104,80 @@ $app->get('/shop',[$controller,'shop']);
 $app->get('/games/{id:[0-9]+}',[$controller,'game']);
 $app->get('/wishlist',[$controller,'wishlist']);
 $app->get('/cart',[$controller,'cart']);
+$app->get('/api/cart-stock',[$controller,'cartStock']);
+$checkout = new \App\Controller\CheckoutController($controller,new \App\Model\OrderModel($database),$base,new \App\Service\Places($config['google_places_key'] ?? ''),new \App\Service\OrderNotifier($database,new AccountMailer($config),$config),$users);
+$app->get('/checkout',[$checkout,'form']);
+$app->post('/checkout',[$checkout,'submit']);
+$app->post('/checkout/address/{mode:search|select}',[$checkout,'address']);
+$app->get('/admin/orders',[$checkout,'adminHistory']);
+$app->get('/admin/orders/{code:TQ-[A-F0-9]{16}}',[$checkout,'adminDetail']);
+$app->post('/admin/orders/{code:TQ-[A-F0-9]{16}}/retry',[$checkout,'retry']);
+$app->post('/admin/orders/{code:TQ-[A-F0-9]{16}}/tracking',[$checkout,'tracking']);
+$app->get('/orders',[$checkout,'history']);
+$app->get('/orders/{code:TQ-[A-F0-9]{16}}',[$checkout,'detail']);
+$contact = new \App\Controller\ContactController($controller,$database,new AccountMailer($config),$base);
+$app->post('/contact',[$contact,'submit']);
 $app->get('/book',[$controller,'booking']);
 $app->get('/reservations',[$controller,'history']);
 $app->get('/api/availability',[$controller,'availability']);
+$weather = new \App\Controller\WeatherController(new \App\Service\Weather());
+$app->get('/api/weather',[$weather,'forecast']);
 $app->post('/actions/{action}',[$controller,'action']);
 $gameApi = new \App\Controller\GameApiController($database);
-$app->get('/api/v1/games', [$gameApi, 'index']);
+// Lab 7 collection and editing endpoints.
+$lab7Api = new \App\Controller\Lab7ApiController(
+    $database,
+    $currentUser
+);
+
+$app->get(
+    '/api/v1/client-session',
+    [$lab7Api, 'session']
+);
+
+$app->get(
+    '/api/v1/{resource:games|locations}',
+    [$lab7Api, 'index']
+);
+
+$app->map(
+    ['PUT', 'PATCH'],
+    '/api/v1/{resource:games|locations}/{id:[0-9]+}',
+    [$lab7Api, 'update']
+);
+//$app->get('/api/v1/games', [$gameApi, 'index']);
+$app->get('/build1', function ($request, $response) use ($view) {
+    return $view->render($response, 'build1.twig');
+});
 $app->get('/api/v1/games/{gameId:[0-9]+}', [$gameApi, 'show']);
+// Serve the Lab 7 client from its dedicated project directory.
+$app->get('/client', function ($request, $response) {
+    $response->getBody()->write(
+        file_get_contents(__DIR__ . '/../client/index.html')
+    );
+
+    return $response->withHeader(
+        'Content-Type',
+        'text/html; charset=UTF-8'
+    );
+});
+
+$app->get(
+    '/client/{file:app\.js|styles\.css}',
+    function ($request, $response, array $args) {
+        $file = $args['file'];
+
+        $response->getBody()->write(
+            file_get_contents(__DIR__ . '/../client/' . $file)
+        );
+
+        $type = $file === 'app.js'
+            ? 'application/javascript; charset=UTF-8'
+            : 'text/css; charset=UTF-8';
+
+        return $response->withHeader('Content-Type', $type);
+    }
+);
 $app->get('/{page}',[$controller,'page']);
 $app->add(TwigMiddleware::create($app,$view));
 $app->addBodyParsingMiddleware();
@@ -112,4 +191,32 @@ $errors->setDefaultErrorHandler(function ($request, $exception) use ($app,$contr
 $app->add(function ($request,$handler) {
     return $handler->handle($request)->withHeader('X-Content-Type-Options','nosniff')->withHeader('Referrer-Policy','strict-origin-when-cross-origin')->withHeader('X-Frame-Options','DENY')->withHeader('Cache-Control','no-store')->withHeader('Content-Security-Policy',"default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'");
 });
+// Allow the separate lab client to call the API.
+$app->add(function ($request, $handler) use ($app) {
+    $path = $request->getUri()->getPath();
+
+    // Apply CORS only to the versioned API.
+    if (strpos($path, '/api/v1/') === false) {
+        return $handler->handle($request);
+    }
+
+    // Answer browser preflight requests before running the route.
+    if ($request->getMethod() === 'OPTIONS') {
+        $response = $app->getResponseFactory()->createResponse(200);
+    } else {
+        $response = $handler->handle($request);
+    }
+
+    return $response
+        ->withHeader('Access-Control-Allow-Origin', '*')
+        ->withHeader(
+            'Access-Control-Allow-Methods',
+            'GET, POST, PUT, PATCH, DELETE, OPTIONS'
+        )
+        ->withHeader(
+            'Access-Control-Allow-Headers',
+            'Content-Type, Accept, Authorization, X-CSRF-Token'
+        );
+});
+
 $app->run();

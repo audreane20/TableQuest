@@ -34,9 +34,28 @@ final class AdminController
         if ($filters['date'] !== '' && (!$date || $date->format('Y-m-d') !== $filters['date'])) $filters['date'] = '';
         if (!isset(Catalog::locations()[$filters['location']])) $filters['location'] = '';
         if (!in_array($filters['status'],['Confirmed','Cancelled'],true)) $filters['status'] = '';
-        $rows = match ($tab) { 'customers'=>$this->admin->customers($page),'games'=>array_slice(array_values(Catalog::games()),($page-1)*25,26),default=>$this->admin->reservations($filters,$page) };
+        $filters['q'] = is_string($query['q'] ?? null) ? mb_substr(trim($query['q']),0,200) : '';
+        $rows = match ($tab) { 'customers'=>$this->admin->customers($page,$filters['q']),'games'=>array_slice(array_values(Catalog::games()),($page-1)*25,26),default=>$this->admin->reservations($filters,$page) };
         $link = fn(int $p): string => $this->base.'/admin?'.http_build_query($filters+['tab'=>$tab,'page'=>$p]);
-        return $this->pages->render($response,'admin',['stats'=>$this->admin->overview(),'tab'=>$tab,'rows'=>array_slice($rows,0,25),'filters'=>$filters,'page'=>$page,'previous'=>$page>1 ? $link($page-1) : null,'next'=>count($rows)>25 ? $link($page+1) : null]);
+        $stockWarnings = array_filter(Catalog::games(), fn(array $game): bool => $game['stock'] < 5);
+        return $this->pages->render($response,'admin',['stock_warnings'=>$stockWarnings,'stats'=>$this->admin->overview(),'tab'=>$tab,'rows'=>array_slice($rows,0,25),'filters'=>$filters,'page'=>$page,'previous'=>$page>1 ? $link($page-1) : null,'next'=>count($rows)>25 ? $link($page+1) : null]);
+    }
+
+    public function bookingOptions(Request $request, Response $response, array $args): Response
+    {
+        if ($denied = $this->authorize($response)) return $denied;
+        $data = $request->getQueryParams();
+        foreach ($data as $value) if (!is_string($value)) return $response->withStatus(400);
+        if ($args['option'] === 'customers') {
+            $q = mb_substr(trim($data['q'] ?? ''),0,200);
+            $result = mb_strlen($q) < 2 ? [] : array_map(static fn(array $u): array => array_intersect_key($u,array_flip(['id','name','email','phone'])),array_slice($this->admin->customers(1,$q),0,8));
+        } else {
+            $id = filter_var($data['id'] ?? '',FILTER_VALIDATE_INT,['options'=>['min_range'=>1]]) ?: null;
+            if ($id && !$this->admin->reservation($id)) return $response->withStatus(404);
+            $result = $this->admin->reservationTimes($data,$id);
+        }
+        $response->getBody()->write(json_encode($result,JSON_THROW_ON_ERROR));
+        return $response->withHeader('Content-Type','application/json')->withHeader('Cache-Control','no-store');
     }
 
     public function edit(Request $request, Response $response, array $args): Response
@@ -69,11 +88,17 @@ final class AdminController
         try {
             if ($args['kind'] === 'customers' && !$id) return $this->pages->render($response->withStatus(404),'error',['message'=>'not_found']);
             if ($id && !(match ($args['kind']) { 'games'=>Catalog::games()[$id] ?? null, 'customers'=>$this->users->find($id), default=>$this->admin->reservation($id) })) return $this->pages->render($response->withStatus(404),'error',['message'=>'not_found']);
-            if (($data['action'] ?? '') === 'delete') {
+            if ($args['kind'] === 'customers' && in_array($data['action'] ?? '',['block','unblock'],true)) {
+                $this->users->setBlocked($id,$data['action'] === 'block',(int)$_SESSION['user_id']);
+            } elseif (($data['action'] ?? '') === 'delete') {
                 if ($args['kind'] === 'customers') throw new \InvalidArgumentException('admin_invalid');
                 if (!$id || ($data['confirm'] ?? '') !== 'yes') throw new \InvalidArgumentException('admin_confirm');
                 $this->admin->delete($args['kind'],$id);
-            } elseif ($args['kind'] === 'games') $this->admin->saveGame($id,$data);
+            } elseif ($args['kind'] === 'games') {
+                $image = $request->getUploadedFiles()['game_image'] ?? null;
+                if ($image !== null && !$image instanceof \Psr\Http\Message\UploadedFileInterface) throw new \InvalidArgumentException('admin_image_invalid');
+                $this->admin->saveGame($id,$data,$image);
+            }
             elseif ($args['kind'] === 'customers') {
                 $updated = $this->users->saveProfile($id,$data['name'] ?? '',$data['email'] ?? '',$data['phone'] ?? '');
                 if ($id === (int)$_SESSION['user_id']) $_SESSION['session_version'] = (int)$updated['session_version'];

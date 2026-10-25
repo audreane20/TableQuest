@@ -105,7 +105,6 @@ class Weather
         $completed = curl_exec($handle);
         $status = curl_getinfo($handle, CURLINFO_RESPONSE_CODE);
         if ($completed === false || $status !== 200) throw new \RuntimeException('weather_unavailable');
-        curl_close($handle);
         $data = json_decode($raw, true);
         if (!is_array($data)) throw new \RuntimeException('weather_unavailable');
         return $data;

@@ -8,6 +8,13 @@ final class AdminModel
 {
     public function __construct(private PDO $db) {}
 
+    public static function randomDecoration(): array
+    {
+        $colors = ['sage', 'plum', 'ochre', 'rust'];
+        $symbols = ['✦', '⬡', '☾', '↗'];
+        return ['color'=>$colors[random_int(0, 3)], 'symbol'=>$symbols[random_int(0, 3)]];
+    }
+
     public function reservation(int $id): ?array
     {
         $q = $this->db->prepare('SELECT * FROM reservations WHERE id=?');
@@ -34,7 +41,8 @@ final class AdminModel
         $game['genre'] = $data['genre'] ?? '';
         $game['locations'] = [];
         foreach (Catalog::locations() as $location) if (($data['location_'.$location['id']] ?? '') === 'yes') $game['locations'][] = $location['id'];
-        $game['color'] = 'sage'; $game['symbol'] = '✦';
+        // Choose decoration once on creation; edits retain the saved appearance.
+        $game = array_replace($game, self::randomDecoration());
         if ($id) {
             $old = Catalog::games()[$id] ?? null;
             if (!$old) throw new \InvalidArgumentException('not_found');

@@ -45,6 +45,10 @@ locations, menus, reservations, customer orders, promotions, reviews, blog, and 
 - Audréane Deschênes — Front-end, Back-end, board game part, order API
 - Both team members — API planning, documentation, testing, database
 
+## Finding the code
+
+See [PROJECT-MAP.md](docs/PROJECT-MAP.md) for the folder layout, the main request flows and where to make common changes.
+
 ## Tech Stack
 
 - Database sql

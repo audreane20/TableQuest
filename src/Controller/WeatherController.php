@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+
 namespace App\Controller;
 
 use App\Service\Weather;
@@ -15,13 +16,17 @@ final class WeatherController
         try {
             $data = $this->weather->forecast($request->getQueryParams());
         } catch (\InvalidArgumentException) {
-            $data = ['status'=>'invalid', 'error'=>'invalid_booking'];
+            $data = ['status' => 'invalid', 'error' => 'invalid_booking'];
             $response = $response->withStatus(422);
         } catch (\Throwable) {
-            $data = ['status'=>'unavailable', 'error'=>'weather_unavailable'];
+            $data = ['status' => 'unavailable', 'error' => 'weather_unavailable'];
             $response = $response->withStatus(503);
         }
-        $response->getBody()->write(json_encode($data, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE));
-        return $response->withHeader('Content-Type', 'application/json')->withHeader('Cache-Control', 'no-store');
+        $response
+            ->getBody()
+            ->write(json_encode($data, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE));
+        return $response
+            ->withHeader('Content-Type', 'application/json')
+            ->withHeader('Cache-Control', 'no-store');
     }
 }

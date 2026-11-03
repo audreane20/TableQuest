@@ -1,3 +1,4 @@
+// Preview the selected photo before it is uploaded.
 (() => {
   const input = document.querySelector('[data-image-input]');
   if (!input) return;
@@ -23,7 +24,11 @@
       input.setCustomValidity(input.dataset.error);
       restore();
     };
-    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type) || file.size > 5 * 1024 * 1024) return fail();
+    if (
+      !['image/jpeg', 'image/png', 'image/webp'].includes(file.type) ||
+      file.size > 5 * 1024 * 1024
+    )
+      return fail();
     const reader = new FileReader();
     reader.onerror = fail;
     reader.onload = () => {

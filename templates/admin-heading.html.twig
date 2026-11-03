@@ -1,4 +1,5 @@
 <span class="eyebrow">TableQuest · {{ t('admin') }}</span>
 <h1>{{ t('admin_dashboard') }}</h1>
-<div class="admin-stats">{% for key,value in stats %}<article><span>{{ t('admin_' ~ key) }}</span><strong>{{ value }}</strong></article>{% endfor %}</div>
+<div class="admin-stats">{% for key,value in stats %}<article>
+    <span>{{ t('admin_' ~ key) }}</span><strong>{{ value }}</strong></article>{% endfor %}</div>
 {% include 'admin-nav.html.twig' %}

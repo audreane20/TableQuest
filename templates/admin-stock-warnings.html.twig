@@ -1,1 +1,8 @@
-{% if stock_warnings %}<section aria-label="{{ t('admin_stock_alerts') }}"><h2>{{ t('admin_stock_alerts') }}</h2><div class="admin-stock-alerts">{% for game in stock_warnings %}<a class="stock-warning {{ game.stock == 0 ? 'stock-out' : 'stock-low' }}" href="{{ url('/admin/games/' ~ game.id) }}"><strong>{{ game.name }}</strong> — {{ game.stock == 0 ? t('admin_stock_out') : t('admin_stock_low') }} ({{ game.stock }})</a>{% endfor %}</div></section>{% endif %}
+{% if stock_warnings %}<section aria-label="{{ t('admin_stock_alerts') }}">
+  <h2>{{ t('admin_stock_alerts') }}</h2>
+  <div class="admin-stock-alerts">{% for game in stock_warnings %}<a
+      class="stock-warning {{ game.stock == 0 ? 'stock-out' : 'stock-low' }}"
+      href="{{ url('/admin/games/' ~ game.id) }}"><strong>{{ game.name }}</strong> —
+      {{ game.stock == 0 ? t('admin_stock_out') : t('admin_stock_low') }}
+      ({{ game.stock }})</a>{% endfor %}</div>
+</section>{% endif %}

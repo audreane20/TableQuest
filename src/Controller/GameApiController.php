@@ -9,14 +9,14 @@ use Psr\Http\Message\ServerRequestInterface as Request;
 
 final class GameApiController
 {
-    public function __construct(private PDO $database)
-    {
-    }
+    public function __construct(private PDO $database) {}
 
     // GET /api/v1/games
     public function index(Request $request, Response $response): Response
     {
-        $rows = $this->database->query('SELECT id,name,price,genre,stock FROM games WHERE deleted = 0 ORDER BY id')->fetchAll();
+        $rows = $this->database
+            ->query('SELECT id,name,price,genre,stock FROM games WHERE deleted = 0 ORDER BY id')
+            ->fetchAll();
 
         // An empty database result becomes [].
         $games = [];
@@ -29,11 +29,11 @@ final class GameApiController
     }
 
     // GET /api/v1/games/{gameId}
-    public function show(Request $request, Response $response, array $args
-    ): Response {
+    public function show(Request $request, Response $response, array $args): Response
+    {
         $statement = $this->database->prepare(
             'SELECT id,name,price,genre,stock FROM games
-             WHERE id = :id AND deleted = 0'
+             WHERE id = :id AND deleted = 0',
         );
 
         $statement->execute([
@@ -43,8 +43,7 @@ final class GameApiController
         $row = $statement->fetch();
 
         if ($row === false) {
-            return $this->json($response, ['error' => 'Game not found'], 404
-            );
+            return $this->json($response, ['error' => 'Game not found'], 404);
         }
 
         return $this->json($response, $this->publicGame($row));
@@ -53,25 +52,21 @@ final class GameApiController
     // Convert stored data into the documented public API object.
     private function publicGame(array $row): array
     {
-        $data = $row;
-
         return [
             'id' => (int) $row['id'],
-            'name' => $data['name'],
-            'priceCents' => (int) $data['price'],
-            'genre' => $data['genre'],
-            'stock' => (int) $data['stock'],
+            'name' => $row['name'],
+            'priceCents' => (int) $row['price'],
+            'genre' => $row['genre'],
+            'stock' => (int) $row['stock'],
         ];
     }
 
-    private function json(Response $response, array $data, int $status = 200
-    ): Response {
-        $response->getBody()->write(
-            json_encode($data, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE)
-        );
+    private function json(Response $response, array $data, int $status = 200): Response
+    {
+        $response
+            ->getBody()
+            ->write(json_encode($data, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE));
 
-        return $response
-            ->withHeader('Content-Type', 'application/json')
-            ->withStatus($status);
+        return $response->withHeader('Content-Type', 'application/json')->withStatus($status);
     }
 }

@@ -1,3 +1,44 @@
 {% extends 'base.html.twig' %}
 {% block title %}{{ t('cart') }}{% endblock %}
-{% block content %}<section class="container section" data-cart-stock-url="{{ url('/api/cart-stock') }}" data-stock-message="{{ t('cart_stock_changed') }}" data-stock-gone="{{ t('cart_stock_gone') }}"><div class="eyebrow">{{ t('cart') }}</div><h1 class="page-title">{{ t('cart_title') }}</h1><div class="cart-layout"><div>{% for item in items %}<article class="cart-row" data-game-id="{{ item.game.id }}"><div class="cart-thumb {{ item.game.color }}" aria-hidden="true">{{ item.game.symbol }}</div><div><a href="{{ url('/games/' ~ item.game.id) }}"><h2>{{ item.game.name }}</h2></a><p>{{ money(item.game.price) }}</p><p><span data-stock-count>{{ item.game.stock }}</span> {{ t('stock') }}</p><p class="cart-stock-warning" data-stock-warning role="status" {% if item.quantity <= item.game.stock %}hidden{% endif %}>{{ item.game.stock == 0 ? t('cart_stock_gone') : t('cart_stock_changed')|replace({'{stock}':item.game.stock}) }}</p></div><form method="post" action="{{ url('/actions/cart') }}"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="id" value="{{ item.game.id }}"><label>{{ t('quantity') }}<input type="number" name="quantity" data-auto-quantity value="{{ item.quantity }}" min="0" max="{{ item.game.stock }}" required></label></form><strong>{{ money(item.total) }}</strong><form method="post" action="{{ url('/actions/cart') }}"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="id" value="{{ item.game.id }}"><input type="hidden" name="quantity" value="0"><button class="text-button" aria-label="{{ t('remove') }} — {{ item.game.name }}">×</button></form></article>{% else %}<div class="empty"><h2>{{ t('empty') }}</h2><a class="button" href="{{ url('/shop') }}">{{ t('shop') }} →</a></div>{% endfor %}</div><aside class="panel"><h2>{{ t('subtotal') }} <span>{{ money(total) }}</span></h2><p>{{ t('currency') }}</p><hr>{% if items %}<a class="button" href="{{ url('/checkout') }}">{{ t('checkout') }} →</a>{% endif %}<p class="muted">{{ t('checkout_note') }}</p><a class="button" href="{{ url('/shop') }}">{{ t('continue') }} →</a></aside></div></section><script src="{{ url('/assets/cart.js') }}" defer></script>{% endblock %}
+{% block content %}<section class="container section"
+  data-cart-stock-url="{{ url('/api/cart-stock') }}"
+  data-stock-message="{{ t('cart_stock_changed') }}" data-stock-gone="{{ t('cart_stock_gone') }}">
+  <div class="eyebrow">{{ t('cart') }}</div>
+  <h1 class="page-title">{{ t('cart_title') }}</h1>
+  <div class="cart-layout">
+    <div>{% for item in items %}<article class="cart-row" data-game-id="{{ item.game.id }}">
+        <div class="cart-thumb {{ item.game.color }}" aria-hidden="true">{{ item.game.symbol }}
+        </div>
+        <div><a href="{{ url('/games/' ~ item.game.id) }}">
+            <h2>{{ item.game.name }}</h2>
+          </a>
+          <p>{{ money(item.game.price) }}</p>
+          <p><span data-stock-count>{{ item.game.stock }}</span> {{ t('stock') }}</p>
+          <p class="cart-stock-warning" data-stock-warning role="status"
+            {% if item.quantity <= item.game.stock %}hidden{% endif %}>
+            {{ item.game.stock == 0 ? t('cart_stock_gone') : t('cart_stock_changed')|replace({'{stock}':item.game.stock}) }}
+          </p>
+        </div>
+        <form method="post" action="{{ url('/actions/cart') }}"><input type="hidden" name="csrf"
+            value="{{ csrf }}"><input type="hidden" name="id"
+            value="{{ item.game.id }}"><label>{{ t('quantity') }}<input type="number"
+              name="quantity" data-auto-quantity value="{{ item.quantity }}" min="0"
+              max="{{ item.game.stock }}" required></label></form>
+        <strong>{{ money(item.total) }}</strong>
+        <form method="post" action="{{ url('/actions/cart') }}"><input type="hidden" name="csrf"
+            value="{{ csrf }}"><input type="hidden" name="id" value="{{ item.game.id }}"><input
+            type="hidden" name="quantity" value="0"><button class="text-button"
+            aria-label="{{ t('remove') }} — {{ item.game.name }}">×</button></form>
+      </article>{% else %}<div class="empty">
+        <h2>{{ t('empty') }}</h2><a class="button" href="{{ url('/shop') }}">{{ t('shop') }} →</a>
+      </div>{% endfor %}</div>
+    <aside class="panel">
+      <h2>{{ t('subtotal') }} <span>{{ money(total) }}</span></h2>
+      <p>{{ t('currency') }}</p>
+      <hr>{% if items %}<a class="button" href="{{ url('/checkout') }}">{{ t('checkout') }}
+        →</a>{% endif %}<p class="muted">{{ t('checkout_note') }}</p><a class="button"
+        href="{{ url('/shop') }}">{{ t('continue') }} →</a>
+    </aside>
+  </div>
+</section>
+<script src="{{ url('/assets/cart.js') }}" defer></script>{% endblock %}

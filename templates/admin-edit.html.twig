@@ -2,51 +2,123 @@
 {% block title %}{{ t('admin') }} · {{ t('admin_' ~ kind) }}{% endblock %}
 {% block content %}
 <section class="container admin-area">
-<a href="{{ url('/admin') }}?tab={{ kind }}">← {{ t('admin_dashboard') }}</a>
-<h1>{{ t(record_id == 'new' ? 'admin_create' : 'admin_edit') }} · {{ t('admin_' ~ kind) }}</h1>
-{% if admin_error %}<p class="flash" role="alert">{{ t(admin_error) }}</p>{% endif %}
-<form {% if kind == 'reservations' %}data-admin-booking data-options-url="{{ url('/admin/booking-options') }}" data-record-id="{{ record_id }}" data-empty="{{ t('admin_no_times') }}" data-loading="{{ t('admin_loading') }}" data-error="{{ t('admin_options_error') }}" data-no-customers="{{ t('admin_no_customers') }}"{% endif %} {% if kind == 'games' %}data-game-editor data-api="{{ url('/api/v1') }}" data-admin="{{ url('/admin') }}" data-record-id="{{ record_id }}" data-location-ids="{{ record.locations|default([])|json_encode }}"{% endif %} method="post" enctype="multipart/form-data" class="admin-form" action="{{ url('/admin/' ~ kind ~ '/' ~ record_id) }}">
-<input type="hidden" name="csrf" value="{{ csrf }}">
-{% if kind == 'customers' %}
-<p class="admin-wide">{{ t('admin_customer_edit_note') }}</p>
-<label>{{ t('admin_name') }}<input name="name" value="{{ record.name }}" maxlength="100" required></label>
-<label>{{ t('admin_email') }}<input name="email" type="email" value="{{ record.email }}" maxlength="254" required></label>
-<label>{{ t('phone') }}<input name="phone" type="tel" value="{{ record.phone }}" maxlength="30"></label>
-{% elseif kind == 'games' %}
-<label>{{ t('admin_game_image') }}<input type="file" name="game_image" accept="image/jpeg,image/png,image/webp" data-image-input data-error="{{ t('admin_image_invalid') }}"><small>{{ t('admin_image_help') }}</small></label>
-{% set built_in_images = {1:'catan.png',2:'azul.jpg',3:'wingspan.jpg',4:'codenames.jpg',5:'dixit.jpg',6:'ticket-to-ride.jpg'} %}
-{% set current_image = record.image|default(built_in_images[record_id] is defined ? '/assets/games/' ~ built_in_images[record_id] : '') %}
-<figure data-image-preview {% if not current_image %}hidden{% endif %}>
-  <img data-preview-image data-original="{{ current_image ? url(current_image) : '' }}" {% if current_image %}src="{{ url(current_image) }}"{% endif %} alt="{{ t('admin_image_preview') }}" width="240">
-  <figcaption>{{ t('admin_image_preview') }}</figcaption>
-</figure>
-<p data-image-error class="admin-wide" role="status"></p>
-<label>{{ t('admin_new_genre') }}<input name="new_genre" maxlength="80" value="{{ record.new_genre }}"></label>
-<label>{{ t('admin_new_genre_fr') }}<input name="new_genre_fr" maxlength="80" value="{{ record.new_genre_fr }}"></label>
-<p class="admin-wide">{{ t('admin_genre_help') }}</p>
-{% for key in ['name','players','duration','publisher','languages'] %}<label>{{ t('admin_' ~ key) }}<input name="{{ key }}" value="{{ record[key] }}" maxlength="150" required></label>{% endfor %}
-{% for key in ['price','stock','age'] %}<label>{{ t('admin_' ~ key) }}<input type="number" name="{{ key }}" min="0" max="{{ key == 'price' ? 10000000 : (key == 'stock' ? 100000 : 100) }}" step="1" value="{{ record[key]|default(0) }}" required></label>{% endfor %}
-<label>{{ t('admin_genre') }}<select name="genre">{% for code,genre in genres %}<option value="{{ code }}" {{ record.genre == code ? 'selected' }}>{{ genre['name_' ~ lang] }}</option>{% endfor %}</select></label>
-<fieldset><legend>{{ t('admin_location') }}</legend>{% for l in locations %}<label><input type="checkbox" name="location_{{ l.id }}" value="yes" {{ l.id in record.locations|default([]) ? 'checked' }}> {{ l.name }}</label>{% endfor %}</fieldset>
-{% for key in ['description_en','description_fr','contents_en','contents_fr'] %}<label>{{ t('admin_' ~ key) }}<textarea name="{{ key }}" rows="4" maxlength="4000" required>{{ record[key] }}</textarea></label>{% endfor %}
-{% else %}
-<p class="admin-wide">{{ t('admin_customer_autofill_help') }}</p><div class="admin-wide" data-customer-results aria-live="polite"></div>
-<input name="user_id" type="hidden" value="{{ record.user_id }}">
-<label>{{ t('admin_name') }}<input name="name" maxlength="100" value="{{ record.name }}" required></label>
-<label>{{ t('admin_email') }}<input name="email" type="email" maxlength="254" value="{{ record.email }}" required></label>
-<label>{{ t('phone') }}<input name="phone" type="tel" maxlength="30" value="{{ record.phone }}"></label>
-<label>{{ t('admin_date') }}<input name="date" type="date" min="{{ 'now'|date('Y-m-d') }}" max="{{ 'now'|date_modify('+90 days')|date('Y-m-d') }}" value="{{ record.date }}" required></label>
-<label>{{ t('admin_time') }}<select name="time" data-selected="{{ record.time }}" required><option value="">{{ t('admin_choose_date') }}</option></select><span data-time-message role="status"></span></label>
-<label>{{ t('admin_location') }}<select name="location_id">{% for l in locations %}<option value="{{ l.id }}" {{ record.location_id == l.id ? 'selected' }}>{{ l.name }}</option>{% endfor %}</select></label>
-<label>{{ t('admin_seating') }}<select name="seating">{% for s in ['indoor','outdoor'] %}<option value="{{ s }}" {{ record.seating == s ? 'selected' }}>{{ t('admin_' ~ s) }}</option>{% endfor %}</select></label>
-<label>{{ t('admin_guests') }}<input name="guests" type="number" min="1" max="6" value="{{ record.guests|default(2) }}" required></label>
-{% if record_id != 'new' %}<label>{{ t('admin_status') }}<select name="status">{% for s in ['Confirmed','Cancelled'] %}<option value="{{ s }}" {{ record.status == s ? 'selected' }}>{{ t('admin_' ~ s) }}</option>{% endfor %}</select></label>{% endif %}
-<label>{{ t('admin_requests') }}<textarea name="requests" maxlength="2000" rows="4">{{ record.requests }}</textarea></label>
-{% endif %}
-{% if kind == 'games' %}<p class="admin-wide" data-game-editor-message role="status" aria-live="polite"></p>{% endif %}<div class="admin-wide"><button class="button" name="action" value="save">{{ t('admin_save') }}</button></div>
-</form>
-{% if kind == 'customers' and record_id != 'new' and not record.is_admin %}<section class="admin-delete"><h2>{{ t(record.blocked ? 'admin_blocked' : 'admin_active') }}</h2><p>{{ t('admin_block_help') }}</p><form method="post" action="{{ url('/admin/customers/' ~ record_id) }}"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="button" name="action" value="{{ record.blocked ? 'unblock' : 'block' }}">{{ t(record.blocked ? 'admin_unblock' : 'admin_block') }}</button></form></section>{% endif %}
-{% if record_id != 'new' and kind != 'customers' %}<details class="admin-delete"><summary>{{ kind == 'games' ? (lang == 'fr' ? 'Retirer le jeu' : 'Remove game') : t('admin_delete') }}</summary><p>{{ kind == 'games' ? (lang == 'fr' ? 'Retire le jeu du catalogue, des paniers et des favoris. Les commandes passées sont conservées.' : 'Removes this game from the catalogue, carts and wishlists. Past orders are preserved.') : t('admin_delete_help') }}</p><form {% if kind == 'games' %}data-game-delete data-record-id="{{ record_id }}"{% endif %} method="post" action="{{ url('/admin/' ~ kind ~ '/' ~ record_id) }}"><input type="hidden" name="csrf" value="{{ csrf }}"><label><input type="checkbox" name="confirm" value="yes" required> {{ t('admin_confirm') }}</label><button class="button" name="action" value="delete">{{ kind == 'games' ? (lang == 'fr' ? 'Retirer le jeu' : 'Remove game') : t('admin_delete') }}</button></form></details>{% endif %}
+  <a href="{{ url('/admin') }}?tab={{ kind }}">← {{ t('admin_dashboard') }}</a>
+  <h1>{{ t(record_id == 'new' ? 'admin_create' : 'admin_edit') }} · {{ t('admin_' ~ kind) }}</h1>
+  {% if admin_error %}<p class="flash" role="alert">{{ t(admin_error) }}</p>{% endif %}
+  <form {% if kind == 'reservations' %}data-admin-booking
+    data-options-url="{{ url('/admin/booking-options') }}" data-record-id="{{ record_id }}"
+    data-empty="{{ t('admin_no_times') }}" data-loading="{{ t('admin_loading') }}"
+    data-error="{{ t('admin_options_error') }}" data-no-customers="{{ t('admin_no_customers') }}"
+    {% endif %} {% if kind == 'games' %}data-game-editor data-api="{{ url('/api/v1') }}"
+    data-admin="{{ url('/admin') }}" data-record-id="{{ record_id }}"
+    data-location-ids="{{ record.locations|default([])|json_encode }}" {% endif %} method="post"
+    enctype="multipart/form-data" class="admin-form"
+    action="{{ url('/admin/' ~ kind ~ '/' ~ record_id) }}">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    {% if kind == 'customers' %}
+    <p class="admin-wide">{{ t('admin_customer_edit_note') }}</p>
+    <label>{{ t('admin_name') }}<input name="name" value="{{ record.name }}" maxlength="100"
+        required></label>
+    <label>{{ t('admin_email') }}<input name="email" type="email" value="{{ record.email }}"
+        maxlength="254" required></label>
+    <label>{{ t('phone') }}<input name="phone" type="tel" value="{{ record.phone }}"
+        maxlength="30"></label>
+    {% elseif kind == 'games' %}
+    <label>{{ t('admin_game_image') }}<input type="file" name="game_image"
+        accept="image/jpeg,image/png,image/webp" data-image-input
+        data-error="{{ t('admin_image_invalid') }}"><small>{{ t('admin_image_help') }}</small></label>
+    {% set built_in_images = {1:'catan.png',2:'azul.jpg',3:'wingspan.jpg',4:'codenames.jpg',5:'dixit.jpg',6:'ticket-to-ride.jpg'} %}
+    {% set current_image = record.image|default(built_in_images[record_id] is defined ? '/assets/games/' ~ built_in_images[record_id] : '') %}
+    <figure data-image-preview {% if not current_image %}hidden{% endif %}>
+      <img data-preview-image data-original="{{ current_image ? url(current_image) : '' }}"
+        {% if current_image %}src="{{ url(current_image) }}" {% endif %}
+        alt="{{ t('admin_image_preview') }}" width="240">
+      <figcaption>{{ t('admin_image_preview') }}</figcaption>
+    </figure>
+    <p data-image-error class="admin-wide" role="status"></p>
+    <label>{{ t('admin_new_genre') }}<input name="new_genre" maxlength="80"
+        value="{{ record.new_genre }}"></label>
+    <label>{{ t('admin_new_genre_fr') }}<input name="new_genre_fr" maxlength="80"
+        value="{{ record.new_genre_fr }}"></label>
+    <p class="admin-wide">{{ t('admin_genre_help') }}</p>
+    {% for key in ['name','players','duration','publisher','languages'] %}<label>{{ t('admin_' ~ key) }}<input
+        name="{{ key }}" value="{{ record[key] }}" maxlength="150" required></label>{% endfor %}
+    {% for key in ['price','stock','age'] %}<label>{{ t('admin_' ~ key) }}<input type="number"
+        name="{{ key }}" min="0"
+        max="{{ key == 'price' ? 10000000 : (key == 'stock' ? 100000 : 100) }}" step="1"
+        value="{{ record[key]|default(0) }}" required></label>{% endfor %}
+    <label>{{ t('admin_genre') }}<select name="genre">{% for code,genre in genres %}<option
+          value="{{ code }}" {{ record.genre == code ? 'selected' }}>{{ genre['name_' ~ lang] }}
+        </option>{% endfor %}</select></label>
+    <fieldset>
+      <legend>{{ t('admin_location') }}</legend>{% for l in locations %}<label><input
+          type="checkbox" name="location_{{ l.id }}" value="yes"
+          {{ l.id in record.locations|default([]) ? 'checked' }}> {{ l.name }}</label>{% endfor %}
+    </fieldset>
+    {% for key in ['description_en','description_fr','contents_en','contents_fr'] %}<label>{{ t('admin_' ~ key) }}<textarea
+        name="{{ key }}" rows="4" maxlength="4000"
+        required>{{ record[key] }}</textarea></label>{% endfor %}
+    {% else %}
+    <p class="admin-wide">{{ t('admin_customer_autofill_help') }}</p>
+    <div class="admin-wide" data-customer-results aria-live="polite"></div>
+    <input name="user_id" type="hidden" value="{{ record.user_id }}">
+    <label>{{ t('admin_name') }}<input name="name" maxlength="100" value="{{ record.name }}"
+        required></label>
+    <label>{{ t('admin_email') }}<input name="email" type="email" maxlength="254"
+        value="{{ record.email }}" required></label>
+    <label>{{ t('phone') }}<input name="phone" type="tel" maxlength="30"
+        value="{{ record.phone }}"></label>
+    <label>{{ t('admin_date') }}<input name="date" type="date" min="{{ 'now'|date('Y-m-d') }}"
+        max="{{ 'now'|date_modify('+90 days')|date('Y-m-d') }}" value="{{ record.date }}"
+        required></label>
+    <label>{{ t('admin_time') }}<select name="time" data-selected="{{ record.time }}" required>
+        <option value="">{{ t('admin_choose_date') }}</option>
+      </select><span data-time-message role="status"></span></label>
+    <label>{{ t('admin_location') }}<select name="location_id">{% for l in locations %}<option
+          value="{{ l.id }}" {{ record.location_id == l.id ? 'selected' }}>{{ l.name }}</option>
+        {% endfor %}</select></label>
+    <label>{{ t('admin_seating') }}<select name="seating">{% for s in ['indoor','outdoor'] %}<option
+          value="{{ s }}" {{ record.seating == s ? 'selected' }}>{{ t('admin_' ~ s) }}</option>
+        {% endfor %}</select></label>
+    <label>{{ t('admin_guests') }}<input name="guests" type="number" min="1" max="6"
+        value="{{ record.guests|default(2) }}" required></label>
+    {% if record_id != 'new' %}<label>{{ t('admin_status') }}<select
+        name="status">{% for s in ['Confirmed','Cancelled'] %}<option value="{{ s }}"
+          {{ record.status == s ? 'selected' }}>{{ t('admin_' ~ s) }}</option>
+        {% endfor %}</select></label>{% endif %}
+    <label>{{ t('admin_requests') }}<textarea name="requests" maxlength="2000"
+        rows="4">{{ record.requests }}</textarea></label>
+    {% endif %}
+    {% if kind == 'games' %}<p class="admin-wide" data-game-editor-message role="status"
+      aria-live="polite"></p>{% endif %}<div class="admin-wide"><button class="button" name="action"
+        value="save">{{ t('admin_save') }}</button></div>
+  </form>
+  {% if kind == 'customers' and record_id != 'new' and not record.is_admin %}<section
+    class="admin-delete">
+    <h2>{{ t(record.blocked ? 'admin_blocked' : 'admin_active') }}</h2>
+    <p>{{ t('admin_block_help') }}</p>
+    <form method="post" action="{{ url('/admin/customers/' ~ record_id) }}"><input type="hidden"
+        name="csrf" value="{{ csrf }}"><button class="button" name="action"
+        value="{{ record.blocked ? 'unblock' : 'block' }}">{{ t(record.blocked ? 'admin_unblock' : 'admin_block') }}</button>
+    </form>
+  </section>{% endif %}
+  {% if record_id != 'new' and kind != 'customers' %}<details class="admin-delete">
+    <summary>
+      {{ kind == 'games' ? (lang == 'fr' ? 'Retirer le jeu' : 'Remove game') : t('admin_delete') }}
+    </summary>
+    <p>
+      {{ kind == 'games' ? (lang == 'fr' ? 'Retire le jeu du catalogue, des paniers et des favoris. Les commandes passées sont conservées.' : 'Removes this game from the catalogue, carts and wishlists. Past orders are preserved.') : t('admin_delete_help') }}
+    </p>
+    <form {% if kind == 'games' %}data-game-delete data-record-id="{{ record_id }}" {% endif %}
+      method="post" action="{{ url('/admin/' ~ kind ~ '/' ~ record_id) }}"><input type="hidden"
+        name="csrf" value="{{ csrf }}"><label><input type="checkbox" name="confirm" value="yes"
+          required> {{ t('admin_confirm') }}</label><button class="button" name="action"
+        value="delete">{{ kind == 'games' ? (lang == 'fr' ? 'Retirer le jeu' : 'Remove game') : t('admin_delete') }}</button>
+    </form>
+  </details>{% endif %}
 </section>
-{% if kind == 'reservations' %}<script src="{{ url('/assets/admin-booking.js') }}" defer></script>{% endif %}
-{% if kind == 'games' %}<script src="{{ url('/assets/admin-image-preview.js') }}" defer></script><script src="{{ url('/assets/admin-games.js') }}" defer></script>{% endif %}{% endblock %}
+{% if kind == 'reservations' %}
+<script src="{{ url('/assets/admin-booking.js') }}" defer></script>{% endif %}
+{% if kind == 'games' %}
+<script src="{{ url('/assets/admin-image-preview.js') }}" defer></script>
+<script src="{{ url('/assets/admin-games.js') }}" defer></script>{% endif %}{% endblock %}

@@ -1,36 +1,171 @@
 <!doctype html>
 <html lang="en">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TableQuest Order Confirmation — EN</title></head>
-<body style="margin:0;background:#fcfaf3;color:#103e34;font-family:Arial,Helvetica,sans-serif;">
-<div style="display:none;max-height:0;overflow:hidden;opacity:0;">Your order summary and delivery details.</div>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#fcfaf3;"><tr><td align="center" style="padding:24px 12px;">
-<table role="presentation" width="600" cellpadding="0" cellspacing="0" style="width:100%;max-width:600px;background:#fffef9;border:1px solid #e0ddcf;">
-<tr><td style="padding:28px;background:#103e34;color:#f2c86c;font-family:Georgia,serif;font-size:30px;letter-spacing:1px;">TableQuest</td></tr>
-<tr><td style="padding:28px;line-height:1.6;">
-<h1 style="font-family:Georgia,serif;font-size:28px;line-height:1.2;margin:0 0 20px;">Your next game night starts here.</h1>
-<p>Thanks, {{ params.name }}. Your order has been recorded. You can view its details and status in your account.</p>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>TableQuest Order Confirmation — EN</title>
+  </head>
+  <body
+    style="
+      margin: 0;
+      background: #fcfaf3;
+      color: #103e34;
+      font-family: Arial, Helvetica, sans-serif;
+    "
+  >
+    <div style="display: none; max-height: 0; overflow: hidden; opacity: 0">
+      Your order summary and delivery details.
+    </div>
+    <table
+      role="presentation"
+      width="100%"
+      cellpadding="0"
+      cellspacing="0"
+      style="background: #fcfaf3"
+    >
+      <tr>
+        <td align="center" style="padding: 24px 12px">
+          <table
+            role="presentation"
+            width="600"
+            cellpadding="0"
+            cellspacing="0"
+            style="width: 100%; max-width: 600px; background: #fffef9; border: 1px solid #e0ddcf"
+          >
+            <tr>
+              <td
+                style="
+                  padding: 28px;
+                  background: #103e34;
+                  color: #f2c86c;
+                  font-family: Georgia, serif;
+                  font-size: 30px;
+                  letter-spacing: 1px;
+                "
+              >
+                TableQuest
+              </td>
+            </tr>
+            <tr>
+              <td style="padding: 28px; line-height: 1.6">
+                <h1
+                  style="
+                    font-family: Georgia, serif;
+                    font-size: 28px;
+                    line-height: 1.2;
+                    margin: 0 0 20px;
+                  "
+                >
+                  Your next game night starts here.
+                </h1>
+                <p>
+                  Thanks, {{ params.name }}. Your order has been recorded. You can view its details
+                  and status in your account.
+                </p>
 
-<p><strong>Order {{ params.confirmation }}</strong><br>Date : {{ params.created_at }}<br>Status : {{ params.status }}</p>
-<table width="100%" cellpadding="8" cellspacing="0" style="border-collapse:collapse;font-size:14px;">
-<thead><tr style="background:#103e34;color:#fffef9;"><th align="left">Item</th><th>Qty</th><th align="right">Unit price</th></tr></thead>
-<tbody>{% for item in params.items %}
-<tr><td style="border-bottom:1px solid #e0ddcf;">{{ item.name }}</td><td align="center" style="border-bottom:1px solid #e0ddcf;">{{ item.quantity }}</td><td align="right" style="border-bottom:1px solid #e0ddcf;">{{ item.unit_price }} CAD</td></tr>
-{% endfor %}</tbody></table>
-<table width="100%" cellpadding="0" cellspacing="0" style="margin-top:16px;">
-<tr><td style="padding:6px 0;">Subtotal</td><td align="right" style="padding:6px 0;">{{ params.subtotal }} CAD</td></tr>
-<tr><td style="padding:6px 0;">Discount (deducted)</td><td align="right" style="padding:6px 0;">{{ params.discount }} CAD</td></tr>
-<tr><td style="padding:6px 0;">Shipping</td><td align="right" style="padding:6px 0;">{{ params.shipping }} CAD</td></tr>
-<tr><td style="padding:6px 0;">GST (5%)</td><td align="right" style="padding:6px 0;">{{ params.gst }} CAD</td></tr>
-<tr><td style="padding:6px 0;">QST (9.975%)</td><td align="right" style="padding:6px 0;">{{ params.qst }} CAD</td></tr>
-<tr><td style="padding:12px 0;border-top:2px solid #cf9225;"><strong>Total</strong></td><td align="right" style="padding:12px 0;border-top:2px solid #cf9225;"><strong>{{ params.total }} CAD</strong></td></tr></table>
-<h2 style="font-size:18px;">Contact and delivery</h2>
-<p>{{ params.name }}<br>{{ params.email }}<br>{{ params.phone }}</p>
-<p>Method : {{ params.method }}<br>{{ params.address }}<br>{% if params.apartment %}{{ params.apartment }}<br>{% endif %}{{ params.city }}, {{ params.province }} {{ params.postal }}<br>Canada</p>
-{% if params.comments %}<p><strong>Order notes</strong><br>{{ params.comments }}</p>{% endif %}
-<p>Sign in to view tracking updates.</p>
-<table role="presentation" cellpadding="0" cellspacing="0" style="margin:24px 0;"><tr><td style="background:#cf9225;border-radius:4px;"><a href="{{ params.order_url }}" style="display:inline-block;padding:14px 22px;color:#103e34;text-decoration:none;font-weight:bold;">View my order</a></td></tr></table>
-<p style="font-size:12px;overflow-wrap:anywhere;">If the button does not work, copy this link into your browser:<br>{{ params.order_url }}</p>
-</td></tr><tr><td style="padding:20px 28px;background:#f3f0e5;font-size:12px;color:#5e7168;">TableQuest · Good food. Great games. Your table.</td></tr>
-</table></td></tr></table>
-</body></html>
-
+                <p>
+                  <strong>Order {{ params.confirmation }}</strong><br />Date : {{ params.created_at
+                  }}<br />Status : {{ params.status }}
+                </p>
+                <table
+                  width="100%"
+                  cellpadding="8"
+                  cellspacing="0"
+                  style="border-collapse: collapse; font-size: 14px"
+                >
+                  <thead>
+                    <tr style="background: #103e34; color: #fffef9">
+                      <th align="left">Item</th>
+                      <th>Qty</th>
+                      <th align="right">Unit price</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {% for item in params.items %}
+                    <tr>
+                      <td style="border-bottom: 1px solid #e0ddcf">{{ item.name }}</td>
+                      <td align="center" style="border-bottom: 1px solid #e0ddcf">
+                        {{ item.quantity }}
+                      </td>
+                      <td align="right" style="border-bottom: 1px solid #e0ddcf">
+                        {{ item.unit_price }} CAD
+                      </td>
+                    </tr>
+                    {% endfor %}
+                  </tbody>
+                </table>
+                <table width="100%" cellpadding="0" cellspacing="0" style="margin-top: 16px">
+                  <tr>
+                    <td style="padding: 6px 0">Subtotal</td>
+                    <td align="right" style="padding: 6px 0">{{ params.subtotal }} CAD</td>
+                  </tr>
+                  <tr>
+                    <td style="padding: 6px 0">Discount (deducted)</td>
+                    <td align="right" style="padding: 6px 0">{{ params.discount }} CAD</td>
+                  </tr>
+                  <tr>
+                    <td style="padding: 6px 0">Shipping</td>
+                    <td align="right" style="padding: 6px 0">{{ params.shipping }} CAD</td>
+                  </tr>
+                  <tr>
+                    <td style="padding: 6px 0">GST (5%)</td>
+                    <td align="right" style="padding: 6px 0">{{ params.gst }} CAD</td>
+                  </tr>
+                  <tr>
+                    <td style="padding: 6px 0">QST (9.975%)</td>
+                    <td align="right" style="padding: 6px 0">{{ params.qst }} CAD</td>
+                  </tr>
+                  <tr>
+                    <td style="padding: 12px 0; border-top: 2px solid #cf9225">
+                      <strong>Total</strong>
+                    </td>
+                    <td align="right" style="padding: 12px 0; border-top: 2px solid #cf9225">
+                      <strong>{{ params.total }} CAD</strong>
+                    </td>
+                  </tr>
+                </table>
+                <h2 style="font-size: 18px">Contact and delivery</h2>
+                <p>{{ params.name }}<br />{{ params.email }}<br />{{ params.phone }}</p>
+                <p>
+                  Method : {{ params.method }}<br />{{ params.address }}<br />{% if params.apartment
+                  %}{{ params.apartment }}<br />{% endif %}{{ params.city }}, {{ params.province }}
+                  {{ params.postal }}<br />Canada
+                </p>
+                {% if params.comments %}
+                <p><strong>Order notes</strong><br />{{ params.comments }}</p>
+                {% endif %}
+                <p>Sign in to view tracking updates.</p>
+                <table role="presentation" cellpadding="0" cellspacing="0" style="margin: 24px 0">
+                  <tr>
+                    <td style="background: #cf9225; border-radius: 4px">
+                      <a
+                        href="{{ params.order_url }}"
+                        style="
+                          display: inline-block;
+                          padding: 14px 22px;
+                          color: #103e34;
+                          text-decoration: none;
+                          font-weight: bold;
+                        "
+                        >View my order</a
+                      >
+                    </td>
+                  </tr>
+                </table>
+                <p style="font-size: 12px; overflow-wrap: anywhere">
+                  If the button does not work, copy this link into your browser:<br />{{
+                  params.order_url }}
+                </p>
+              </td>
+            </tr>
+            <tr>
+              <td style="padding: 20px 28px; background: #f3f0e5; font-size: 12px; color: #5e7168">
+                TableQuest · Good food. Great games. Your table.
+              </td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>

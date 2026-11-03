@@ -1,30 +1,138 @@
 <!doctype html>
 <html lang="fr">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TableQuest Nouvelle commande — Admin FR</title></head>
-<body style="margin:0;background:#fcfaf3;color:#103e34;font-family:Arial,Helvetica,sans-serif;">
-<div style="display:none;max-height:0;overflow:hidden;opacity:0;">Une nouvelle commande est prête à être examinée.</div>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#fcfaf3;"><tr><td align="center" style="padding:24px 12px;">
-<table role="presentation" width="600" cellpadding="0" cellspacing="0" style="width:100%;max-width:600px;background:#fffef9;border:1px solid #e0ddcf;">
-<tr><td style="padding:28px;background:#103e34;color:#f2c86c;font-family:Georgia,serif;font-size:30px;letter-spacing:1px;">TableQuest</td></tr>
-<tr><td style="padding:28px;line-height:1.6;">
-<h1 style="font-family:Georgia,serif;font-size:28px;line-height:1.2;margin:0 0 20px;">Une nouvelle quête vous attend.</h1>
-<p>{{ params.name }} a passé une commande. Vérifiez les articles et les coordonnées, puis mettez à jour son statut dans l’administration.</p>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>TableQuest Nouvelle commande — Admin FR</title>
+  </head>
+  <body
+    style="
+      margin: 0;
+      background: #fcfaf3;
+      color: #103e34;
+      font-family: Arial, Helvetica, sans-serif;
+    "
+  >
+    <div style="display: none; max-height: 0; overflow: hidden; opacity: 0">
+      Une nouvelle commande est prête à être examinée.
+    </div>
+    <table
+      role="presentation"
+      width="100%"
+      cellpadding="0"
+      cellspacing="0"
+      style="background: #fcfaf3"
+    >
+      <tr>
+        <td align="center" style="padding: 24px 12px">
+          <table
+            role="presentation"
+            width="600"
+            cellpadding="0"
+            cellspacing="0"
+            style="width: 100%; max-width: 600px; background: #fffef9; border: 1px solid #e0ddcf"
+          >
+            <tr>
+              <td
+                style="
+                  padding: 28px;
+                  background: #103e34;
+                  color: #f2c86c;
+                  font-family: Georgia, serif;
+                  font-size: 30px;
+                  letter-spacing: 1px;
+                "
+              >
+                TableQuest
+              </td>
+            </tr>
+            <tr>
+              <td style="padding: 28px; line-height: 1.6">
+                <h1
+                  style="
+                    font-family: Georgia, serif;
+                    font-size: 28px;
+                    line-height: 1.2;
+                    margin: 0 0 20px;
+                  "
+                >
+                  Une nouvelle quête vous attend.
+                </h1>
+                <p>
+                  {{ params.name }} a passé une commande. Vérifiez les articles et les coordonnées,
+                  puis mettez à jour son statut dans l’administration.
+                </p>
 
-<p><strong>Commande {{ params.confirmation }}</strong><br>Date : {{ params.created_at }}<br>Statut : {{ params.status }}</p>
-<table width="100%" cellpadding="8" cellspacing="0" style="border-collapse:collapse;font-size:14px;">
-<thead><tr style="background:#103e34;color:#fffef9;"><th align="left">Article</th><th>Quantité</th></tr></thead>
-<tbody>{% for item in params.items %}
-<tr><td style="border-bottom:1px solid #e0ddcf;">{{ item.name }}</td><td align="center" style="border-bottom:1px solid #e0ddcf;">{{ item.quantity }}</td></tr>
-{% endfor %}</tbody></table>
-<h2 style="font-size:18px;">Coordonnées de l’acheteur</h2>
-<p>{{ params.name }}<br>{{ params.email }}<br>{{ params.phone }}</p>
-<h2 style="font-size:18px;">Adresse et méthode de livraison</h2>
-<p>Méthode : {{ params.method }}<br>{{ params.address }}<br>{% if params.apartment %}{{ params.apartment }}<br>{% endif %}{{ params.city }}, {{ params.province }} {{ params.postal }}<br>Canada</p>
-{% if params.comments %}<p><strong>Instructions</strong><br>{{ params.comments }}</p>{% endif %}
+                <p>
+                  <strong>Commande {{ params.confirmation }}</strong><br />Date : {{
+                  params.created_at }}<br />Statut : {{ params.status }}
+                </p>
+                <table
+                  width="100%"
+                  cellpadding="8"
+                  cellspacing="0"
+                  style="border-collapse: collapse; font-size: 14px"
+                >
+                  <thead>
+                    <tr style="background: #103e34; color: #fffef9">
+                      <th align="left">Article</th>
+                      <th>Quantité</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {% for item in params.items %}
+                    <tr>
+                      <td style="border-bottom: 1px solid #e0ddcf">{{ item.name }}</td>
+                      <td align="center" style="border-bottom: 1px solid #e0ddcf">
+                        {{ item.quantity }}
+                      </td>
+                    </tr>
+                    {% endfor %}
+                  </tbody>
+                </table>
+                <h2 style="font-size: 18px">Coordonnées de l’acheteur</h2>
+                <p>{{ params.name }}<br />{{ params.email }}<br />{{ params.phone }}</p>
+                <h2 style="font-size: 18px">Adresse et méthode de livraison</h2>
+                <p>
+                  Méthode : {{ params.method }}<br />{{ params.address }}<br />{% if
+                  params.apartment %}{{ params.apartment }}<br />{% endif %}{{ params.city }}, {{
+                  params.province }} {{ params.postal }}<br />Canada
+                </p>
+                {% if params.comments %}
+                <p><strong>Instructions</strong><br />{{ params.comments }}</p>
+                {% endif %}
 
-<table role="presentation" cellpadding="0" cellspacing="0" style="margin:24px 0;"><tr><td style="background:#cf9225;border-radius:4px;"><a href="{{ params.order_url }}" style="display:inline-block;padding:14px 22px;color:#103e34;text-decoration:none;font-weight:bold;">Gérer la commande</a></td></tr></table>
-<p style="font-size:12px;overflow-wrap:anywhere;">Si le bouton ne fonctionne pas, copiez ce lien dans votre navigateur :<br>{{ params.order_url }}</p>
-</td></tr><tr><td style="padding:20px 28px;background:#f3f0e5;font-size:12px;color:#5e7168;">TableQuest · À table, prêts, jouez !</td></tr>
-</table></td></tr></table>
-</body></html>
-
+                <table role="presentation" cellpadding="0" cellspacing="0" style="margin: 24px 0">
+                  <tr>
+                    <td style="background: #cf9225; border-radius: 4px">
+                      <a
+                        href="{{ params.order_url }}"
+                        style="
+                          display: inline-block;
+                          padding: 14px 22px;
+                          color: #103e34;
+                          text-decoration: none;
+                          font-weight: bold;
+                        "
+                        >Gérer la commande</a
+                      >
+                    </td>
+                  </tr>
+                </table>
+                <p style="font-size: 12px; overflow-wrap: anywhere">
+                  Si le bouton ne fonctionne pas, copiez ce lien dans votre navigateur :<br />{{
+                  params.order_url }}
+                </p>
+              </td>
+            </tr>
+            <tr>
+              <td style="padding: 20px 28px; background: #f3f0e5; font-size: 12px; color: #5e7168">
+                TableQuest · À table, prêts, jouez !
+              </td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>

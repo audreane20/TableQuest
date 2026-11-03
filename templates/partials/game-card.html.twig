@@ -1,11 +1,34 @@
 <article class="game-card">
   <div class="game-art {{ game.color }}">
     <span class="game-tag">{{ genres[game.genre]['name_' ~ lang]|default(t(game.genre)) }}</span>
-    <form action="{{ url('/actions/wishlist') }}" method="post" class="heart-form"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="id" value="{{ game.id }}"><button class="heart" aria-label="{{ wishlist[game.id] is defined ? t('unsave') : t('save') }} — {{ game.name }}" aria-pressed="{{ wishlist[game.id] is defined ? 'true' : 'false' }}">{{ wishlist[game.id] is defined ? '♥' : '♡' }}</button></form>
+    <form action="{{ url('/actions/wishlist') }}" method="post" class="heart-form"><input
+        type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="id"
+        value="{{ game.id }}"><button class="heart"
+        aria-label="{{ wishlist[game.id] is defined ? t('unsave') : t('save') }} — {{ game.name }}"
+        aria-pressed="{{ wishlist[game.id] is defined ? 'true' : 'false' }}">{{ wishlist[game.id] is defined ? '♥' : '♡' }}</button>
+    </form>
     {% set images = {1:'catan.png',2:'azul.jpg',3:'wingspan.jpg',4:'codenames.jpg',5:'dixit.jpg',6:'ticket-to-ride.jpg'} %}
-    {% if game.image or images[game.id] is defined %}<a class="game-photo" href="{{ url('/games/' ~ game.id) }}" aria-label="{{ t('details') }} — {{ game.name }}"><img src="{{ url(game.image|default('/assets/games/' ~ images[game.id]|default(''))) }}" alt="{{ game.name }}" loading="lazy"></a>{% else %}<a class="game-box {{ game.color }}" href="{{ url('/games/' ~ game.id) }}"><span class="box-publisher">{{ game.publisher }}</span><span class="box-symbol" aria-hidden="true">{{ game.symbol }}</span><strong>{{ game.name }}</strong><span class="box-bottom">TABLEQUEST · {{ lang == 'fr' ? 'DÉCOUVERTE' : 'GAME NIGHT PICK' }}</span></a>{% endif %}
+    {% if game.image or images[game.id] is defined %}<a class="game-photo"
+      href="{{ url('/games/' ~ game.id) }}" aria-label="{{ t('details') }} — {{ game.name }}"><img
+        src="{{ url(game.image|default('/assets/games/' ~ images[game.id]|default(''))) }}"
+        alt="{{ game.name }}" loading="lazy"></a>{% else %}<a class="game-box {{ game.color }}"
+      href="{{ url('/games/' ~ game.id) }}"><span
+        class="box-publisher">{{ game.publisher }}</span><span class="box-symbol"
+        aria-hidden="true">{{ game.symbol }}</span><strong>{{ game.name }}</strong><span
+        class="box-bottom">TABLEQUEST ·
+        {{ lang == 'fr' ? 'DÉCOUVERTE' : 'GAME NIGHT PICK' }}</span></a>{% endif %}
   </div>
-  <div class="game-card-title"><a href="{{ url('/games/' ~ game.id) }}"><h3>{{ game.name }}</h3></a><strong>{{ money(game.price) }}</strong></div>
-  <p class="game-meta">{{ game.players }} {{ t('players') }} <span>·</span> {{ game.duration }} {{ t('minutes') }} <span>·</span> {{ game.age }}+</p>
-  <div class="game-card-bottom"><span class="stock {{ game.stock == 0 ? 'sold-out' }}">{% if game.stock > 0 %}{{ game.stock }} {{ t('stock') }}{% else %}{{ t('out_stock') }}{% endif %}</span><form action="{{ url('/actions/cart') }}" method="post"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="id" value="{{ game.id }}"><input type="hidden" name="mode" value="add"><button class="text-button" {{ game.stock == 0 ? 'disabled' }}>{{ t('add_cart') }} +</button></form></div>
+  <div class="game-card-title"><a href="{{ url('/games/' ~ game.id) }}">
+      <h3>{{ game.name }}</h3>
+    </a><strong>{{ money(game.price) }}</strong></div>
+  <p class="game-meta">{{ game.players }} {{ t('players') }} <span>·</span> {{ game.duration }}
+    {{ t('minutes') }} <span>·</span> {{ game.age }}+</p>
+  <div class="game-card-bottom"><span
+      class="stock {{ game.stock == 0 ? 'sold-out' }}">{% if game.stock > 0 %}{{ game.stock }}
+      {{ t('stock') }}{% else %}{{ t('out_stock') }}{% endif %}</span>
+    <form action="{{ url('/actions/cart') }}" method="post"><input type="hidden" name="csrf"
+        value="{{ csrf }}"><input type="hidden" name="id" value="{{ game.id }}"><input type="hidden"
+        name="mode" value="add"><button class="text-button"
+        {{ game.stock == 0 ? 'disabled' }}>{{ t('add_cart') }} +</button></form>
+  </div>
 </article>

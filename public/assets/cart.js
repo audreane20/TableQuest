@@ -1,3 +1,4 @@
+// Refreshes stock information so the cart can warn about unavailable items.
 (() => {
   const cart = document.querySelector('[data-cart-stock-url]');
   if (!cart) return;
@@ -9,15 +10,24 @@
       saving = true;
       input.form.requestSubmit();
     };
-    input.addEventListener('input', () => { clearTimeout(delay); delay = setTimeout(save, 600); });
-    input.addEventListener('change', () => { clearTimeout(delay); save(); });
+    input.addEventListener('input', () => {
+      clearTimeout(delay);
+      delay = setTimeout(save, 600);
+    });
+    input.addEventListener('change', () => {
+      clearTimeout(delay);
+      save();
+    });
   }
   let checking = false;
   async function checkStock() {
     if (checking || saving || document.hidden) return;
     checking = true;
     try {
-      const response = await fetch(cart.dataset.cartStockUrl, {headers: {Accept: 'application/json'}, cache: 'no-store'});
+      const response = await fetch(cart.dataset.cartStockUrl, {
+        headers: { Accept: 'application/json' },
+        cache: 'no-store',
+      });
       if (!response.ok) return;
       const items = await response.json();
       for (const item of items) {
@@ -28,10 +38,16 @@
         row.querySelector('[data-stock-count]').textContent = item.stock;
         const warning = row.querySelector('[data-stock-warning]');
         warning.hidden = Number(input.value) <= item.stock;
-        warning.textContent = item.stock === 0 ? cart.dataset.stockGone : cart.dataset.stockMessage.replace('{stock}', item.stock);
+        warning.textContent =
+          item.stock === 0
+            ? cart.dataset.stockGone
+            : cart.dataset.stockMessage.replace('{stock}', item.stock);
       }
-    } catch { /* A temporary connection failure must not change the saved cart. */ }
-    finally { checking = false; }
+    } catch {
+      /* A temporary connection failure must not change the saved cart. */
+    } finally {
+      checking = false;
+    }
   }
   checkStock();
   setInterval(checkStock, 15000);

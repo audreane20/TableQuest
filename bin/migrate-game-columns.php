@@ -19,3 +19,18 @@ if(in_array('data',App\Model\GameSchema::columns($db),true)) {
     echo 'Legacy game backup saved: '.basename($backup).PHP_EOL;
 }
 echo App\Model\GameSchema::migrate($db)." legacy games migrated and verified. Game IDs and existing orders preserved.\n";
+
+$legacyGenres=$db->query('SELECT code FROM genres')->fetchAll(PDO::FETCH_COLUMN);
+if(array_filter($legacyGenres,fn($code)=>preg_match('/^genre-[a-f0-9]{40}$/D',$code))) {
+    $folder=__DIR__.'/../var/database-backups';
+    if(!is_dir($folder)&&!mkdir($folder,0700,true)&&!is_dir($folder))throw new RuntimeException('Cannot create private backup directory');
+    file_put_contents($folder.'/.htaccess',"Require all denied\n");
+    $sql="-- Genre recovery snapshot. Restore into a separate database with the same schema.\n";
+    foreach(['genres','games'] as $table)foreach($db->query('SELECT * FROM '.$table) as $row) {
+        $sql.='INSERT INTO '.$table.' (`'.implode('`,`',array_keys($row)).'`) VALUES ('.implode(',',array_map(fn($v)=>$v===null?'NULL':$db->quote((string)$v),array_values($row))).");\n";
+    }
+    $backup=$folder.'/before-readable-genres-'.date('Ymd-His').'-'.bin2hex(random_bytes(3)).'.sql';
+    if(file_put_contents($backup,$sql,LOCK_EX)!==strlen($sql))throw new RuntimeException('Backup failed; category migration stopped');
+    echo 'Private category backup saved: '.basename($backup).PHP_EOL;
+}
+foreach (App\Model\GenreCodes::migrate($db) as $old=>$new) echo "Category updated: $new\n";

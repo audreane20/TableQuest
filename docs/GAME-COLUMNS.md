@@ -63,3 +63,7 @@ nodes and the existing API policy logs request IDs without form bodies/secrets.
   stock, photos, ownership/CSRF denial, validation and deletion.
 - Existing checkout, regression, Build 2 and HTTP suites remain applicable.
 - `tests/catalog-import.php`: isolated MySQL snapshot/import compatibility.
+
+## Readable category identifiers
+
+Custom categories now use readable identifiers such as `classic-card-games` instead of generated hashes. The explicit `bin/migrate-game-columns.php` utility also migrates old hashed category codes transactionally, preserving English/French labels and updating game references. It saves a private recovery snapshot before category changes. Existing category names are reused; slug collisions get numeric suffixes. This does not modify receipt/order data.

@@ -7,7 +7,7 @@
   "variable": [
     {
       "key": "baseUrl",
-      "value": "http://localhost:8085"
+      "value": "http://localhost/TableQuest/public"
     },
     {
       "key": "email",
@@ -36,6 +36,10 @@
     {
       "key": "outingDate",
       "value": "YYYY-MM-DD"
+    },
+    {
+      "key": "nextUrl",
+      "value": "http://localhost/TableQuest/public/api/v1/games?page=1"
     }
   ],
   "item": [
@@ -171,7 +175,10 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.collectionVariables.set('nextPath',pm.response.json().links.next || '/api/v1/games?page=1');"
+              "const next = pm.response.json().links.next;",
+              "const base = pm.variables.get('baseUrl').replace(/\\/$/,'');",
+              "const origin = base.replace(/^(https?:\\/\\/[^/]+).*$/, '$1');",
+              "pm.collectionVariables.set('nextUrl', typeof next === 'string' && next.startsWith('/') && !next.startsWith('//') ? origin + next : base + '/api/v1/games?page=1');"
             ]
           }
         }
@@ -187,7 +194,7 @@
             "value": "application/json"
           }
         ],
-        "url": "{{baseUrl}}{{nextPath}}"
+        "url": "{{nextUrl}}"
       }
     },
     {

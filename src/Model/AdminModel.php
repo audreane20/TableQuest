@@ -46,9 +46,8 @@ final class AdminModel
         $this->db->beginTransaction();
         try {
             if ($newGenre !== '') {
-                // A normalized name gives repeat submissions the same genre key.
-                $code = 'genre-'.substr(hash('sha256',mb_strtolower($newGenre)),0,40);
-                foreach (Catalog::genres() as $existingCode=>$genre) if (mb_strtolower($genre['name_en']) === mb_strtolower($newGenre)) $code = $existingCode;
+                // Readable, stable category words; suffixes distinguish slug collisions.
+                $code = GenreCodes::choose($this->db,$newGenre);
                 $insert = $this->db->getAttribute(PDO::ATTR_DRIVER_NAME) === 'mysql' ? 'INSERT IGNORE' : 'INSERT OR IGNORE';
                 $this->db->prepare($insert.' INTO genres (code,name_en,name_fr) VALUES (?,?,?)')->execute([$code,$newGenre,$newGenreFr]);
                 $game['genre'] = $code;

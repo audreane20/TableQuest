@@ -186,10 +186,14 @@ if (booking) {
     weatherRequest = new AbortController();
     try {
       const response = await fetch(`${weather.dataset.api}?${query}`, {signal: weatherRequest.signal});
-      const data = await response.json();
+      const result = await response.json();
       if (requestVersion !== weatherVersion) return;
-      if (response.ok && Array.isArray(data.days)) renderDays(data);
-      else forecast.textContent = response.status === 422 ? weather.dataset.invalid : weather.dataset.unavailable;
+      const data = result.weather;
+      if (response.ok && !result.degraded && data && Array.isArray(data.days)) {
+        renderDays(data);
+        forecast.textContent = `${result.location.name} · ${forecast.textContent}`;
+      } else forecast.textContent = response.status === 422 ? weather.dataset.invalid
+        : `${result.location?.name ? result.location.name + ' · ' : ''}${weather.dataset.unavailable}`;
     } catch (error) {
       if (error.name !== 'AbortError' && requestVersion === weatherVersion) forecast.textContent = weather.dataset.unavailable;
     }

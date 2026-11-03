@@ -165,6 +165,22 @@ try {
         $status === 200 && simplexml_load_string($body) !== false,
         'Public middleware returns valid XML',
     );
+    // Exercise the real routing and middleware, not only direct controller calls.
+    [$status, $body] = send2('GET', '/api/v1/games/' . $gid, null, ['Accept: application/yaml']);
+    httpCheck($status === 200 && \Symfony\Component\Yaml\Yaml::parse($body)['id'] === $gid,
+        'Public middleware returns YAML with integer ID');
+    foreach (['application/xml' => '<request type="object"><stock type="integer">6</stock></request>',
+        'application/yaml' => "stock: 6\n"] as $type => $payload) {
+        [$status, $body] = send2('PATCH', '/api/v1/games/' . $gid, $payload,
+            ['Content-Type: ' . $type, 'Accept: application/json', 'X-CSRF-Token: ' . $token]);
+        httpCheck($status === 200 && json_decode($body, true)['stock'] === 6,
+            'Real PATCH route accepts ' . $type);
+    }
+    [$status] = send2('PATCH', '/api/v1/games/' . $gid, '<request>',
+        ['Content-Type: application/xml', 'X-CSRF-Token: ' . $token]);
+    httpCheck($status === 400, 'Real route rejects malformed XML without parser warnings');
+    [$status] = send2('PATCH', '/api/v1/games/' . $gid, str_repeat(' ', 65537), $headers);
+    httpCheck($status === 413, 'Real route rejects oversized body before parsing');
     [$status, $body, $h] = send2('GET', '/api/v1/games?limit=0');
     httpCheck(
         $status === 400 &&
@@ -191,6 +207,20 @@ try {
             isset($outing['location']),
         'Real composite route has controlled upstream failure',
     );
+    $consumer = proc_open([PHP_BINARY, '-d', 'extension_dir=' . ini_get('extension_dir'),
+        '-d', 'browscap=', $root . '/bin/php-consumer.php', $base, '1'],
+        [0 => ['pipe', 'r'], 1 => ['pipe', 'w'], 2 => ['pipe', 'w']], $consumerPipes);
+    if (!is_resource($consumer)) {
+        throw new RuntimeException('Could not start PHP consumer');
+    }
+    fclose($consumerPipes[0]);
+    $consumerOutput = stream_get_contents($consumerPipes[1]);
+    $consumerError = stream_get_contents($consumerPipes[2]);
+    fclose($consumerPipes[1]);
+    fclose($consumerPipes[2]);
+    httpCheck(proc_close($consumer) === 0 && $consumerError === '' &&
+        str_contains($consumerOutput, 'Weather unavailable; the local location is still available.'),
+        'PHP consumer reads the composite and explains the degraded forecast');
     [$status, $body] = send2('DELETE', '/api/v1/games/' . $gid, null, $headers);
     httpCheck($status === 204 && $body === '', 'Real DELETE returns empty 204');
     [$status] = send2('GET', '/api/v1/games/' . $gid);

@@ -12,7 +12,7 @@ $db = new PDO($config['dsn'], $config['db_user'], $config['db_password'], [
 if ($db->getAttribute(PDO::ATTR_DRIVER_NAME) !== 'mysql') {
     throw new RuntimeException('MySQL required');
 }
-$source = App\Model\GameRepository::all($db, true);
+$source = App\Model\GameModel::all($db, true);
 $sql = file_get_contents(__DIR__ . '/../db/catalog.sql');
 if (
     !$sql ||
@@ -40,21 +40,16 @@ try {
     );
     $db->exec('CREATE TABLE orders(id INTEGER PRIMARY KEY,details TEXT NOT NULL) ENGINE=InnoDB');
     $db->exec("INSERT INTO orders VALUES(1,'retain this receipt')");
-    App\Model\GameRepository::save(
-        $db,
-        7,
-        ['name' => 'Unrelated teammate game', 'stock' => 19],
-        true,
-    );
-    App\Model\GameRepository::save($db, 41, ['name' => 'UNO', 'stock' => 999], true);
-    $unrelated = App\Model\GameRepository::find($db, 7);
+    App\Model\GameModel::save($db, 7, ['name' => 'Unrelated teammate game', 'stock' => 19], true);
+    App\Model\GameModel::save($db, 41, ['name' => 'UNO', 'stock' => 999], true);
+    $unrelated = App\Model\GameModel::find($db, 7);
     $db->exec($sql);
-    $first = App\Model\GameRepository::all($db, true);
+    $first = App\Model\GameModel::all($db, true);
     $db->exec($sql);
-    if (App\Model\GameRepository::all($db, true) !== $first) {
+    if (App\Model\GameModel::all($db, true) !== $first) {
         throw new RuntimeException('Repeated import changed data or IDs');
     }
-    if (App\Model\GameRepository::find($db, 7) !== $unrelated) {
+    if (App\Model\GameModel::find($db, 7) !== $unrelated) {
         throw new RuntimeException('Unrelated local ID overwritten');
     }
     if (
@@ -88,7 +83,7 @@ try {
         if (count($rows) !== 1) {
             throw new RuntimeException('Missing or duplicated game');
         }
-        $actual = App\Model\GameRepository::hydrate($db, $rows[0]);
+        $actual = App\Model\GameModel::hydrate($db, $rows[0]);
         unset($actual['id'], $actual['color'], $actual['symbol']);
         if ($actual != $expected) {
             throw new RuntimeException('Catalogue fields or memberships differ');

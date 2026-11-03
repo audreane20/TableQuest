@@ -59,20 +59,11 @@ final class ContactController
             'sha256',
             'contact:' . ($request->getServerParams()['REMOTE_ADDR'] ?? 'unknown'),
         );
-        $now = time();
-        $this->db
-            ->prepare('INSERT INTO auth_attempts (identity_key,ip_key,attempted_at) VALUES (?,?,?)')
-            ->execute(['contact', $ip, $now]);
-        $count = $this->db->prepare(
-            'SELECT COUNT(*) FROM auth_attempts WHERE ip_key=? AND attempted_at>=?',
-        );
-        $count->execute([$ip, $now - 900]);
-        if ((int) $count->fetchColumn() > 5) {
+        $attempts = new \App\Model\AuthAttemptModel($this->db);
+        if ($attempts->recordContact($ip, time()) > 5) {
             return $error('contact_throttled', 429);
         }
-        $recipients = $this->db
-            ->query('SELECT u.email FROM users u JOIN admin_users a ON a.user_id=u.id')
-            ->fetchAll(PDO::FETCH_COLUMN);
+        $recipients = (new \App\Model\UserModel($this->db))->administratorEmails();
         if (!$recipients || !$this->mailer->ready()) {
             return $error('contact_failed', 503);
         }

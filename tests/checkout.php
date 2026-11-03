@@ -326,10 +326,10 @@ check(
 // A stock change after review must not produce a partial order or clear the cart.
 $profile->changeCart((int) $other['id'], 2, 1);
 $staleQuote = $orders->quote((int) $other['id'], $valid);
-$savedGame = \App\Model\GameRepository::find($db, 2);
+$savedGame = \App\Model\GameModel::find($db, 2);
 $changedGame = $savedGame;
 $changedGame['stock'] = 0;
-\App\Model\GameRepository::save($db, 2, $changedGame);
+\App\Model\GameModel::save($db, 2, $changedGame);
 rejects(
     fn() => $orders->place(
         (int) $other['id'],
@@ -343,7 +343,7 @@ check(
     $profile->cart((int) $other['id'])[2] === 1 && $orders->history((int) $other['id']) === [],
     'Stock failure changed cart/orders',
 );
-\App\Model\GameRepository::save($db, 2, $savedGame);
+\App\Model\GameModel::save($db, 2, $savedGame);
 // Force a late write failure to prove rollback includes stock, order and notification rows.
 $db->exec(
     "CREATE TRIGGER fail_order_item BEFORE INSERT ON order_items BEGIN SELECT RAISE(ABORT, 'test failure'); END",
@@ -411,7 +411,7 @@ rejects(
 );
 $manualGame = $savedGame;
 $manualGame['stock'] = 3;
-\App\Model\GameRepository::save($db, 2, $manualGame);
+\App\Model\GameModel::save($db, 2, $manualGame);
 $_SESSION = [
     'user_id' => (int) $other['id'],
     'session_version' => 0,
@@ -444,7 +444,7 @@ check(
 // Two customers can have the last copy in their carts; only one can buy it.
 $lastGame = $savedGame;
 $lastGame['stock'] = 1;
-\App\Model\GameRepository::save($db, 2, $lastGame);
+\App\Model\GameModel::save($db, 2, $lastGame);
 $profile->changeCart((int) $buyer['id'], 2, 1);
 $profile->changeCart((int) $other['id'], 2, 1);
 $buyerQuote = $orders->quote((int) $buyer['id'], $valid);

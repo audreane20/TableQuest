@@ -243,4 +243,11 @@ final class UserModel
             ->prepare('UPDATE reservations SET owner_token=? WHERE owner_token=?')
             ->execute([$userOwner, $guestOwner]);
     }
+
+    public function administratorEmails(): array
+    {
+        return $this->db
+            ->query('SELECT u.email FROM users u JOIN admin_users a ON a.user_id=u.id')
+            ->fetchAll(PDO::FETCH_COLUMN);
+    }
 }

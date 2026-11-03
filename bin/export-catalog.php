@@ -13,7 +13,7 @@ $db = new PDO($config['dsn'], $config['db_user'], $config['db_password'], [
 ]);
 $db->beginTransaction();
 try {
-    $games = App\Model\GameRepository::all($db, true);
+    $games = App\Model\GameModel::all($db, true);
     $genres = $db->query('SELECT code,name_en,name_fr FROM genres ORDER BY code')->fetchAll();
     $db->commit();
 } catch (Throwable $error) {
@@ -75,8 +75,8 @@ foreach ($games as $row) {
     }
     $name = $literal(mb_strtolower(trim($game['name']), 'UTF-8'));
     $values = array_replace(
-        App\Model\GameRepository::DEFAULTS,
-        array_intersect_key($game, App\Model\GameRepository::DEFAULTS),
+        App\Model\GameModel::DEFAULTS,
+        array_intersect_key($game, App\Model\GameModel::DEFAULTS),
     );
     $values['deleted'] = (int) $row['deleted'];
     $encoded = [];

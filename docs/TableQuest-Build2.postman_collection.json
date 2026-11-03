@@ -342,7 +342,7 @@
         "header": [
           {
             "key": "Accept",
-            "value": "application/yaml"
+            "value": "text/csv"
           }
         ],
         "url": "{{baseUrl}}/api/v1/games"
@@ -385,6 +385,69 @@
           }
         ],
         "url": "{{baseUrl}}/api/v1/outing?location=1&date={{outingDate}}&time=18:00"
+      }
+    },
+    {
+      "name": "YAML game read",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/games/{{gameId}}",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/yaml"
+          }
+        ]
+      }
+    },
+    {
+      "name": "XML stock PATCH",
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/api/v1/games/{{gameId}}",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/xml"
+          },
+          {
+            "key": "X-CSRF-Token",
+            "value": "{{csrf}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "<request type=\"object\"><stock type=\"integer\">7</stock></request>"
+        }
+      }
+    },
+    {
+      "name": "YAML stock PATCH",
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/api/v1/games/{{gameId}}",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/yaml"
+          },
+          {
+            "key": "X-CSRF-Token",
+            "value": "{{csrf}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "stock: 8\n"
+        }
       }
     },
     {

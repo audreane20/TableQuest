@@ -201,7 +201,7 @@ final class OrderNotifier
         if (!$admin) {
             foreach (['subtotal', 'discount', 'shipping', 'gst', 'qst', 'total'] as $field) {
                 $params[$field] = $format($order[$field]);
-            };
+            }
         }
         return $params;
     }

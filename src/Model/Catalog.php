@@ -17,7 +17,7 @@ final class Catalog
         if (!self::$db) {
             return self::samples();
         }
-        $games = GameRepository::all(self::$db);
+        $games = GameModel::all(self::$db);
         if ($availableOnly) {
             $q = self::$db->prepare(
                 'SELECT game_id,SUM(quantity) AS held FROM checkout_holds WHERE expires_at>? AND user_id<>? GROUP BY game_id',
@@ -45,13 +45,7 @@ final class Catalog
                 'party' => ['name_en' => 'Party', 'name_fr' => 'Ambiance'],
             ];
         }
-        foreach (
-            self::$db->query('SELECT code,name_en,name_fr FROM genres ORDER BY name_en')
-            as $row
-        ) {
-            $genres[$row['code']] = $row;
-        }
-        return $genres;
+        return GenreModel::all(self::$db);
     }
 
     public static function seed(\PDO $db): int
@@ -62,7 +56,7 @@ final class Catalog
         $db->beginTransaction();
         try {
             foreach (self::samples() as $id => $game) {
-                GameRepository::save($db, $id, $game, true);
+                GameModel::save($db, $id, $game, true);
             }
             $db->commit();
         } catch (\Throwable $error) {
@@ -271,21 +265,6 @@ final class Catalog
 
         $locations = [];
 
-        $statement = self::$db->query(
-            'SELECT id, data
-         FROM locations
-         WHERE deleted = 0
-         ORDER BY id',
-        );
-
-        foreach ($statement as $row) {
-            $location = json_decode($row['data'], true, 512, JSON_THROW_ON_ERROR);
-
-            $location['id'] = (int) $row['id'];
-
-            $locations[$location['id']] = $location;
-        }
-
-        return $locations;
+        return LocationModel::all(self::$db);
     }
 }

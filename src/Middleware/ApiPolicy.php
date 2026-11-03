@@ -23,7 +23,7 @@ final class ApiPolicy
             if ($format === null) {
                 $response = $this->error(
                     406,
-                    'Supported responses: application/json, application/xml.',
+                    'Supported responses: application/json, application/xml, application/yaml.',
                 );
             } else {
                 $response = $handler->handle($request->withAttribute('request_id', $id));
@@ -50,6 +50,14 @@ final class ApiPolicy
             $response = $response
                 ->withBody($stream)
                 ->withHeader('Content-Type', 'application/xml; charset=UTF-8');
+        }
+        if ($format === 'yaml' && $response->getStatusCode() !== 204) {
+            // Decode the JSON object before dumping so empty objects stay distinct from arrays.
+            $data = json_decode((string) $response->getBody(), false, 512, JSON_THROW_ON_ERROR);
+            $yaml = \Symfony\Component\Yaml\Yaml::dump($data, 20, 2,
+                \Symfony\Component\Yaml\Yaml::DUMP_OBJECT_AS_MAP);
+            $response = $response->withBody((new \Slim\Psr7\Factory\StreamFactory())->createStream($yaml))
+                ->withHeader('Content-Type', 'application/yaml; charset=UTF-8');
         }
         // No cookies, bodies, credentials or query values go into request logs.
         error_log(
@@ -98,7 +106,7 @@ final class ApiPolicy
         }
         $best = null;
         $bestQuality = 0;
-        foreach (['application/json' => 'json', 'application/xml' => 'xml'] as $media => $format) {
+        foreach (['application/json' => 'json', 'application/xml' => 'xml', 'application/yaml' => 'yaml'] as $media => $format) {
             $specificity = -1;
             $quality = 0;
             foreach ($ranges as [$range, $q]) {

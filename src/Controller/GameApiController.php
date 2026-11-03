@@ -14,9 +14,7 @@ final class GameApiController
     // GET /api/v1/games
     public function index(Request $request, Response $response): Response
     {
-        $rows = $this->database
-            ->query('SELECT id,name,price,genre,stock FROM games WHERE deleted = 0 ORDER BY id')
-            ->fetchAll();
+        $rows = \App\Model\GameModel::publicRows($this->database);
 
         // An empty database result becomes [].
         $games = [];
@@ -31,18 +29,9 @@ final class GameApiController
     // GET /api/v1/games/{gameId}
     public function show(Request $request, Response $response, array $args): Response
     {
-        $statement = $this->database->prepare(
-            'SELECT id,name,price,genre,stock FROM games
-             WHERE id = :id AND deleted = 0',
-        );
+        $row = \App\Model\GameModel::find($this->database, (int) $args['gameId']);
 
-        $statement->execute([
-            'id' => (int) $args['gameId'],
-        ]);
-
-        $row = $statement->fetch();
-
-        if ($row === false) {
+        if ($row === null) {
             return $this->json($response, ['error' => 'Game not found'], 404);
         }
 

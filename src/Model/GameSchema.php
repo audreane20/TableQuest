@@ -53,7 +53,7 @@ final class GameSchema
             }
             if (
                 array_diff(array_keys($game), [
-                    ...array_keys(GameRepository::DEFAULTS),
+                    ...array_keys(GameModel::DEFAULTS),
                     'id',
                     'locations',
                     'deleted',
@@ -102,13 +102,13 @@ final class GameSchema
         $db->beginTransaction();
         try {
             foreach ($decoded as $id => $game) {
-                GameRepository::save($db, $id, $game);
+                GameModel::save($db, $id, $game);
             }
             foreach ($decoded as $id => $game) {
                 $query = $db->prepare('SELECT * FROM games WHERE id=?');
                 $query->execute([$id]);
-                $actual = GameRepository::hydrate($db, $query->fetch(PDO::FETCH_ASSOC));
-                foreach (array_replace(GameRepository::DEFAULTS, $game) as $key => $value) {
+                $actual = GameModel::hydrate($db, $query->fetch(PDO::FETCH_ASSOC));
+                foreach (array_replace(GameModel::DEFAULTS, $game) as $key => $value) {
                     if (in_array($key, ['id', 'deleted', 'color', 'symbol'], true)) {
                         continue;
                     }

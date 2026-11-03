@@ -1,5 +1,5 @@
 {
-    "testedAt": "2026-11-03T12:00:16-05:00",
+    "testedAt": "2026-11-03T18:24:01-05:00",
     "php": "8.5.1",
     "database": "isolated SQLite in memory",
     "mode": "Slim dispatch; deterministic weather fake, not live provider",

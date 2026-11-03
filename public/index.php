@@ -208,18 +208,21 @@ $app->get('/api/weather', [$weather, 'forecast']);
 $app->post('/actions/{action}', [$controller, 'action']);
 $gameApi = new \App\Controller\GameApiController($database);
 // Lab 7 collection and editing endpoints.
-$lab7Api = new \App\Controller\Lab7ApiController($database, $currentUser);
+$catalogApi = new \App\Controller\CatalogApiController($database, $currentUser);
 
-$app->get('/api/v1/client-session', [$lab7Api, 'session']);
+$app->get('/api/v1/client-session', [$catalogApi, 'session']);
 
-$app->get('/api/v1/{resource:games|locations}', [$lab7Api, 'index']);
+$app->get('/api/v1/{resource:games|locations}', [$catalogApi, 'index']);
 
-$app->map(['PUT', 'PATCH'], '/api/v1/{resource:games|locations}/{id:[0-9]+}', [$lab7Api, 'update']);
-$app->post('/api/v1/{resource:games|locations}', [$lab7Api, 'update']);
-$app->get('/api/v1/games/{id:[0-9]+}/editor', [$lab7Api, 'editor']);
-$app->post('/api/v1/games/{id:[0-9]+}/image', [$lab7Api, 'image']);
-$app->delete('/api/v1/{resource:games|locations}/{id:[0-9]+}', [$lab7Api, 'delete']);
-$app->get('/api/v1/{resource:locations}/{id:[0-9]+}', [$lab7Api, 'show']);
+$app->map(['PUT', 'PATCH'], '/api/v1/{resource:games|locations}/{id:[0-9]+}', [
+    $catalogApi,
+    'update',
+]);
+$app->post('/api/v1/{resource:games|locations}', [$catalogApi, 'update']);
+$app->get('/api/v1/games/{id:[0-9]+}/editor', [$catalogApi, 'editor']);
+$app->post('/api/v1/games/{id:[0-9]+}/image', [$catalogApi, 'image']);
+$app->delete('/api/v1/{resource:games|locations}/{id:[0-9]+}', [$catalogApi, 'delete']);
+$app->get('/api/v1/{resource:locations}/{id:[0-9]+}', [$catalogApi, 'show']);
 $outing = new \App\Controller\OutingController(new \App\Service\Weather());
 $app->get('/api/v1/outing', [$outing, 'show']);
 $app->get('/build1', function ($request, $response) use ($view) {
@@ -245,21 +248,26 @@ $app->get('/client/{file:app\.js|styles\.css}', function ($request, $response, a
 });
 $app->get('/{page}', [$controller, 'page']);
 $app->add(TwigMiddleware::create($app, $view));
-$app->addBodyParsingMiddleware();
+// Versioned controllers read a bounded body and decode its declared format themselves.
+// Keep Slim parsing for the existing website forms only.
+$app->add(function ($request, $handler) {
+    if (str_contains($request->getUri()->getPath(), '/api/v1/')) {
+        return $handler->handle($request);
+    }
+    return (new \Slim\Middleware\BodyParsingMiddleware())->process($request, $handler);
+});
 $app->addRoutingMiddleware();
 $errors = $app->addErrorMiddleware((bool) $config['debug'], true, true);
 $errors->setDefaultErrorHandler(function ($request, $exception) use ($app, $controller) {
     $status = $exception instanceof \Slim\Exception\HttpException ? $exception->getCode() : 500;
     if (str_contains($request->getUri()->getPath(), '/api/v1/')) {
         $response = $app->getResponseFactory()->createResponse($status);
-        $response
-            ->getBody()
-            ->write(
-                json_encode([
-                    'error' => $status >= 500 ? 'Internal server error.' : 'Request failed.',
-                    'status' => $status,
-                ]),
-            );
+        $response->getBody()->write(
+            json_encode([
+                'error' => $status >= 500 ? 'Internal server error.' : 'Request failed.',
+                'status' => $status,
+            ]),
+        );
         return $response->withHeader('Content-Type', 'application/json');
     }
     if ($status >= 500) {

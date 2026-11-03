@@ -16,99 +16,12 @@ final class AdminModel
         return $q->fetch() ?: null;
     }
 
-    // The website editor and API both use these game validation rules.
     public function saveGame(
         ?int $id,
         array $data,
         ?\Psr\Http\Message\UploadedFileInterface $image = null,
     ): int {
-        $game = [];
-        foreach (
-            [
-                'name',
-                'players',
-                'duration',
-                'publisher',
-                'languages',
-                'description_en',
-                'description_fr',
-                'contents_en',
-                'contents_fr',
-            ]
-            as $key
-        ) {
-            $game[$key] = trim($data[$key] ?? '');
-            if (
-                $game[$key] === '' ||
-                mb_strlen($game[$key]) >
-                    (str_starts_with($key, 'description') || str_starts_with($key, 'contents')
-                        ? 4000
-                        : 150)
-            ) {
-                throw new \InvalidArgumentException('admin_invalid');
-            }
-        }
-        foreach (['price' => 10000000, 'stock' => 100000, 'age' => 100] as $key => $max) {
-            $value = filter_var($data[$key] ?? '', FILTER_VALIDATE_INT, [
-                'options' => ['min_range' => 0, 'max_range' => $max],
-            ]);
-            if ($value === false) {
-                throw new \InvalidArgumentException('admin_invalid');
-            }
-            $game[$key] = $value;
-        }
-        $newGenre = trim($data['new_genre'] ?? '');
-        $newGenreFr = trim($data['new_genre_fr'] ?? '') ?: $newGenre;
-        if (mb_strlen($newGenre) > 80 || mb_strlen($newGenreFr) > 80) {
-            throw new \InvalidArgumentException('admin_invalid');
-        }
-        if ($newGenre === '' && !isset(Catalog::genres()[$data['genre'] ?? ''])) {
-            throw new \InvalidArgumentException('admin_invalid');
-        }
-        $game['genre'] = $data['genre'] ?? '';
-        $game['locations'] = [];
-        foreach (Catalog::locations() as $location) {
-            if (($data['location_' . $location['id']] ?? '') === 'yes') {
-                $game['locations'][] = $location['id'];
-            }
-        }
-        if ($id) {
-            $old = Catalog::games()[$id] ?? null;
-            if (!$old) {
-                throw new \InvalidArgumentException('not_found');
-            }
-            if (isset($old['image'])) {
-                $game['image'] = $old['image'];
-            }
-        }
-        $imagePath = \App\Service\GameImage::save($image);
-        if ($imagePath) {
-            $game['image'] = $imagePath;
-        }
-        $this->db->beginTransaction();
-        try {
-            if ($newGenre !== '') {
-                // Readable, stable category words; suffixes distinguish slug collisions.
-                $code = GenreCodes::choose($this->db, $newGenre);
-                $insert =
-                    $this->db->getAttribute(PDO::ATTR_DRIVER_NAME) === 'mysql'
-                        ? 'INSERT IGNORE'
-                        : 'INSERT OR IGNORE';
-                $this->db
-                    ->prepare($insert . ' INTO genres (code,name_en,name_fr) VALUES (?,?,?)')
-                    ->execute([$code, $newGenre, $newGenreFr]);
-                $game['genre'] = $code;
-            }
-            $id = GameRepository::save($this->db, $id, $game);
-            $this->db->commit();
-            return $id;
-        } catch (\Throwable $e) {
-            $this->db->rollBack();
-            if ($imagePath) {
-                unlink(__DIR__ . '/../../public' . $imagePath);
-            }
-            throw $e;
-        }
+        return GameModel::saveDetails($this->db, $id, $data, $image);
     }
 
     public function delete(string $kind, int $id): void
@@ -116,9 +29,7 @@ final class AdminModel
         $this->db->beginTransaction();
         try {
             if ($kind === 'games') {
-                $this->db->prepare('UPDATE games SET deleted=1 WHERE id=?')->execute([$id]);
-                $this->db->prepare('DELETE FROM cart_items WHERE game_id=?')->execute([$id]);
-                $this->db->prepare('DELETE FROM favorites WHERE game_id=?')->execute([$id]);
+                GameModel::remove($this->db, $id);
             } else {
                 $this->db
                     ->prepare('DELETE FROM reservation_slots WHERE reservation_id=?')

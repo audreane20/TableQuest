@@ -4,11 +4,14 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
+use App\Model\GameModel;
+use App\Model\GenreModel;
+use App\Model\LocationModel;
 use PDO;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
 
-final class Lab7ApiController
+final class CatalogApiController
 {
     public function __construct(private PDO $database, private ?array $user) {}
 
@@ -32,7 +35,7 @@ final class Lab7ApiController
         ]);
     }
 
-    // Read a filtered and paginated collection.
+    // Keep the original bare game array; query parameters request a paginated envelope.
     public function index(Request $request, Response $response, array $args): Response
     {
         $resource = $args['resource'];
@@ -70,55 +73,22 @@ final class Lab7ApiController
             return $this->json($response, ['error' => 'Invalid collection parameters.'], 400);
         }
         if ($resource === 'games') {
-            $where = ['deleted=0'];
-            $values = [];
-            if (trim($query['name'] ?? '') !== '') {
-                $where[] = "LOWER(name) LIKE ? ESCAPE '!'";
-                $values[] =
-                    '%' .
-                    str_replace(
-                        ['!', '%', '_'],
-                        ['!!', '!%', '!_'],
-                        mb_strtolower(trim($query['name'])),
-                    ) .
-                    '%';
-            }
-            if (($query['genre'] ?? '') !== '') {
-                $where[] = 'genre=?';
-                $values[] = $query['genre'];
-            }
-            $condition = implode(' AND ', $where);
-            $sortColumn = [
-                'id' => 'id',
-                'name' => 'name',
-                'priceCents' => 'price',
-                'stock' => 'stock',
-            ][$sort];
-            $order = strtoupper($direction);
-            $read = $this->database->prepare(
-                'SELECT id,name,price,stock,genre FROM games WHERE ' .
-                    $condition .
-                    ' ORDER BY ' .
-                    $sortColumn .
-                    ' ' .
-                    $order .
-                    ',id ' .
-                    $order .
-                    ($query === []
-                        ? ''
-                        : ' LIMIT ' . (int) $limit . ' OFFSET ' . ($page - 1) * $limit),
+            $result = GameModel::collection(
+                $this->database,
+                $query,
+                $page,
+                $limit,
+                $sort,
+                $direction,
             );
-            $read->execute($values);
             $items = array_map(
                 fn(array $row): array => $this->publicItem($row, 'games'),
-                $read->fetchAll(PDO::FETCH_ASSOC),
+                $result['rows'],
             );
             if ($query === []) {
                 return $this->json($response, $items);
             }
-            $count = $this->database->prepare('SELECT COUNT(*) FROM games WHERE ' . $condition);
-            $count->execute($values);
-            $total = (int) $count->fetchColumn();
+            $total = $result['total'];
             $pages = (int) ceil($total / $limit);
             $link = static fn(int $number): string => $request->getUri()->getPath() .
                 '?' .
@@ -139,24 +109,11 @@ final class Lab7ApiController
                 ],
             ]);
         }
-        // SQL identifiers come only from the resource allowlist. Values are bound.
-        $rows =
-            $resource === 'games'
-                ? \App\Model\GameRepository::all($this->database)
-                : $this->database->query(
-                    'SELECT id, data FROM locations WHERE deleted = 0 ORDER BY id',
-                );
+        $rows = LocationModel::all($this->database);
         $items = [];
         foreach ($rows as $row) {
             $item = $this->publicItem($row, $resource);
             if (isset($query['name']) && stripos($item['name'], trim($query['name'])) === false) {
-                continue;
-            }
-            if (
-                isset($query['genre']) &&
-                $query['genre'] !== '' &&
-                $item['genre'] !== $query['genre']
-            ) {
                 continue;
             }
             $items[] = $item;
@@ -169,10 +126,6 @@ final class Lab7ApiController
             $comparison = $comparison ?: $a['id'] <=> $b['id'];
             return $direction === 'asc' ? $comparison : -$comparison;
         });
-        // Preserve the original Build 1 array when no collection controls are supplied.
-        if ($resource === 'games' && $query === []) {
-            return $this->json($response, $items);
-        }
         $total = count($items);
         $pages = (int) ceil($total / $limit);
         $link = static function (int $number) use ($request, $query, $limit): string {
@@ -226,22 +179,28 @@ final class Lab7ApiController
 
         $contentType = strtolower(trim(explode(';', $request->getHeaderLine('Content-Type'))[0]));
 
-        if ($contentType !== 'application/json') {
-            return $this->json($response, ['error' => 'Send application/json.'], 415);
+        if (!in_array($contentType, \App\Service\Representation::TYPES, true)) {
+            return $this->json($response, ['error' => 'Send application/json, application/xml or application/yaml.'], 415);
         }
-
-        // Read and decode the JSON body ourselves.
+        // Bound the read before parsing, including bodies without Content-Length.
         $request->getBody()->rewind();
-        $raw = $request->getBody()->getContents();
-
-        try {
-            $object = json_decode($raw, false, 512, JSON_THROW_ON_ERROR);
-        } catch (\JsonException $exception) {
-            return $this->json($response, ['error' => 'Malformed JSON.'], 400);
+        $raw = '';
+        $stream = $request->getBody();
+        // A stream may return fewer bytes than requested, so keep reading up to the cap.
+        while (!$stream->eof() && strlen($raw) < 65537) {
+            $chunk = $stream->read(65537 - strlen($raw));
+            if ($chunk === '') {
+                break;
+            }
+            $raw .= $chunk;
         }
-
-        if (!($object instanceof \stdClass)) {
-            return $this->json($response, ['error' => 'The JSON body must be an object.'], 400);
+        if (strlen($raw) > 65536) {
+            return $this->json($response, ['error' => 'Request body exceeds 64 KiB.'], 413);
+        }
+        try {
+            $object = \App\Service\Representation::decode($raw, $contentType);
+        } catch (\InvalidArgumentException) {
+            return $this->json($response, ['error' => 'Malformed body or invalid object structure.'], 400);
         }
 
         $input = (array) $object;
@@ -281,6 +240,12 @@ final class Lab7ApiController
                 if (array_diff(array_keys($details), $detailFields)) {
                     $errors['details'] = 'Unknown game details are not accepted.';
                 }
+                foreach (['players', 'duration', 'publisher', 'languages', 'description_en',
+                    'description_fr', 'contents_en', 'contents_fr', 'age', 'locations'] as $required) {
+                    if (!array_key_exists($required, $details)) {
+                        $errors[$required] = 'This game detail is required.';
+                    }
+                }
                 foreach ($details as $key => $value) {
                     if ($key === 'age') {
                         if (!is_int($value) || $value < 0 || $value > 100) {
@@ -297,10 +262,17 @@ final class Lab7ApiController
                                 ) {
                                     $errors[$key] = 'Choose existing locations.';
                                 }
-                            };
+                            }
                         }
                     } elseif (!is_string($value)) {
                         $errors[$key] = 'Text is required.';
+                    } else {
+                        $optional = in_array($key, ['new_genre', 'new_genre_fr'], true);
+                        $maximum = $optional ? 80 :
+                            ((str_starts_with($key, 'description') || str_starts_with($key, 'contents')) ? 4000 : 150);
+                        if ((!$optional && trim($value) === '') || mb_strlen(trim($value)) > $maximum) {
+                            $errors[$key] = "Enter text within the $maximum character limit.";
+                        }
                     }
                 }
             }
@@ -327,15 +299,13 @@ final class Lab7ApiController
                         !isset($input[$field]) ||
                         !is_int($input[$field]) ||
                         $input[$field] < 0 ||
-                        $input[$field] > 100000000
+                        $input[$field] > ($field === 'stock' ? \App\Model\GameModel::MAX_STOCK : \App\Model\GameModel::MAX_PRICE)
                     ) {
                         $errors[$field] = "$field must be a nonnegative integer.";
                     }
                 }
 
-                $genres = $this->database
-                    ->query('SELECT code FROM genres')
-                    ->fetchAll(PDO::FETCH_COLUMN);
+                $genres = GenreModel::codes($this->database);
 
                 if (
                     is_string($input['genre'] ?? null) &&
@@ -356,7 +326,7 @@ final class Lab7ApiController
                 !isset($input['stock']) ||
                 !is_int($input['stock']) ||
                 $input['stock'] < 0 ||
-                $input['stock'] > 100000000
+                $input['stock'] > \App\Model\GameModel::MAX_STOCK
             ) {
                 $errors['stock'] = 'Stock must be a nonnegative integer.';
             }
@@ -385,9 +355,7 @@ final class Lab7ApiController
         if ($details !== null) {
             $id = $creating ? null : (int) $args['id'];
             if ($id) {
-                $exists = $this->database->prepare('SELECT id FROM games WHERE id=? AND deleted=0');
-                $exists->execute([$id]);
-                if (!$exists->fetchColumn()) {
+                if (!GameModel::find($this->database, $id)) {
                     return $this->json($response, ['error' => 'Game not found.'], 404);
                 }
             }
@@ -402,7 +370,7 @@ final class Lab7ApiController
             }
             unset($form['locations']);
             try {
-                $id = (new \App\Model\AdminModel($this->database))->saveGame($id, $form);
+                $id = GameModel::saveDetails($this->database, $id, $form);
             } catch (\InvalidArgumentException) {
                 return $this->json(
                     $response,
@@ -410,7 +378,7 @@ final class Lab7ApiController
                     422,
                 );
             }
-            $game = \App\Model\GameRepository::find($this->database, $id);
+            $game = GameModel::find($this->database, $id);
             if ($creating) {
                 $response = $response->withHeader(
                     'Location',
@@ -438,18 +406,13 @@ final class Lab7ApiController
                     ]
                     : ['color' => 'sage', 'accessible' => true];
         } else {
-            $statement = $this->database->prepare(
-                "SELECT * FROM $resource WHERE id = :id AND deleted = 0",
-            );
-            $statement->execute(['id' => (int) $args['id']]);
-            $row = $statement->fetch();
-            if ($row === false) {
-                return $this->json($response, ['error' => 'Record not found.'], 404);
-            }
             $stored =
                 $resource === 'games'
-                    ? \App\Model\GameRepository::hydrate($this->database, $row)
-                    : json_decode($row['data'], true, 512, JSON_THROW_ON_ERROR);
+                    ? GameModel::find($this->database, (int) $args['id'])
+                    : LocationModel::find($this->database, (int) $args['id']);
+            if ($stored === null) {
+                return $this->json($response, ['error' => 'Record not found.'], 404);
+            }
         }
 
         if (!$patch) {
@@ -469,16 +432,12 @@ final class Lab7ApiController
             $stored['patio'] = $input['patio'];
         }
 
-        $encoded = json_encode($stored, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE);
-
         if ($resource === 'games') {
             if ($patch) {
                 $id = (int) $args['id'];
-                $this->database
-                    ->prepare('UPDATE games SET stock=? WHERE id=? AND deleted=0')
-                    ->execute([$input['stock'], $id]);
+                GameModel::updateStock($this->database, $id, $input['stock']);
             } else {
-                $id = \App\Model\GameRepository::save(
+                $id = GameModel::save(
                     $this->database,
                     $creating ? null : (int) $args['id'],
                     $stored,
@@ -492,30 +451,20 @@ final class Lab7ApiController
             }
             return $this->json(
                 $response,
-                $this->publicItem(\App\Model\GameRepository::find($this->database, $id), 'games'),
+                $this->publicItem(GameModel::find($this->database, $id), 'games'),
                 $creating ? 201 : 200,
             );
         }
+        $id = LocationModel::save($this->database, $creating ? null : (int) $args['id'], $stored);
         if ($creating) {
-            $save = $this->database->prepare(
-                "INSERT INTO $resource (data, deleted) VALUES (:data, 0)",
-            );
-            $save->execute(['data' => $encoded]);
-            $id = (int) $this->database->lastInsertId();
             $response = $response->withHeader(
                 'Location',
                 rtrim($request->getUri()->getPath(), '/') . '/' . $id,
             );
-        } else {
-            $id = (int) $args['id'];
-            $save = $this->database->prepare(
-                "UPDATE $resource SET data = :data WHERE id = :id AND deleted = 0",
-            );
-            $save->execute(['data' => $encoded, 'id' => $id]);
         }
         return $this->json(
             $response,
-            $this->publicItem(['id' => $id, 'data' => $encoded], $resource),
+            $this->publicItem(array_replace($stored, ['id' => $id]), 'locations'),
             $creating ? 201 : 200,
         );
     }
@@ -526,12 +475,11 @@ final class Lab7ApiController
         if (!in_array($resource, ['games', 'locations'], true)) {
             return $this->json($response, ['error' => 'Resource not found.'], 404);
         }
-        $statement = $this->database->prepare(
-            "SELECT * FROM $resource WHERE id = :id AND deleted = 0",
-        );
-        $statement->execute(['id' => (int) $args['id']]);
-        $row = $statement->fetch();
-        return $row === false
+        $row =
+            $resource === 'games'
+                ? GameModel::find($this->database, (int) $args['id'])
+                : LocationModel::find($this->database, (int) $args['id']);
+        return $row === null
             ? $this->json($response, ['error' => 'Record not found.'], 404)
             : $this->json($response, $this->publicItem($row, $resource));
     }
@@ -544,7 +492,7 @@ final class Lab7ApiController
         if (empty($this->user['is_admin'])) {
             return $this->json($response, ['error' => 'Administrator access required.'], 403);
         }
-        $game = \App\Model\GameRepository::find($this->database, (int) $args['id']);
+        $game = GameModel::find($this->database, (int) $args['id']);
         if (!$game) {
             return $this->json($response, ['error' => 'Game not found.'], 404);
         }
@@ -564,9 +512,7 @@ final class Lab7ApiController
         if ($token === '' || !hash_equals($_SESSION['csrf'] ?? '', $token)) {
             return $this->json($response, ['error' => 'Invalid session token.'], 403);
         }
-        $read = $this->database->prepare('SELECT id FROM games WHERE id=? AND deleted=0');
-        $read->execute([(int) $args['id']]);
-        if (!$read->fetchColumn()) {
+        if (!GameModel::find($this->database, (int) $args['id'])) {
             return $this->json($response, ['error' => 'Game not found.'], 404);
         }
         $file = $request->getUploadedFiles()['game_image'] ?? null;
@@ -580,9 +526,7 @@ final class Lab7ApiController
                 return $this->json($response, ['error' => 'Choose an image.'], 422);
             }
             // Update just the image so a simultaneous stock update is preserved.
-            $update = $this->database->prepare('UPDATE games SET image=? WHERE id=? AND deleted=0');
-            $update->execute([$path, (int) $args['id']]);
-            if (!$update->rowCount()) {
+            if (!GameModel::updateImage($this->database, (int) $args['id'], $path)) {
                 unlink(__DIR__ . '/../../public' . $path);
                 return $this->json($response, ['error' => 'Game not found.'], 404);
             }
@@ -618,23 +562,16 @@ final class Lab7ApiController
             return $this->json($response, ['error' => 'Resource not found.'], 404);
         }
         if ($resource === 'games') {
-            (new \App\Model\AdminModel($this->database))->delete('games', (int) $args['id']);
+            GameModel::remove($this->database, (int) $args['id']);
             return $response->withStatus(204);
         }
-        // Soft deletion preserves references in existing orders and reservations. Repeat DELETE is harmless.
-        $statement = $this->database->prepare(
-            "UPDATE $resource SET deleted = 1 WHERE id = :id AND deleted = 0",
-        );
-        $statement->execute(['id' => (int) $args['id']]);
+        LocationModel::remove($this->database, (int) $args['id']);
         return $response->withStatus(204);
     }
 
     private function publicItem(array $row, string $resource): array
     {
-        $data =
-            $resource === 'games'
-                ? $row
-                : json_decode($row['data'], true, 512, JSON_THROW_ON_ERROR);
+        $data = $row;
 
         if ($resource === 'games') {
             return [

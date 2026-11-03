@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 require __DIR__ . '/../vendor/autoload.php';
-use App\Controller\Lab7ApiController;
+use App\Controller\CatalogApiController;
 use App\Model\Catalog;
 use App\Model\Database;
 use Slim\Factory\AppFactory;
@@ -42,7 +42,7 @@ function app2(?array $user): Slim\App
 {
     global $db, $fake;
     $app = AppFactory::create();
-    $api = new Lab7ApiController($db, $user);
+    $api = new CatalogApiController($db, $user);
     $app->get('/api/v1/games/{id:[0-9]+}/editor', [$api, 'editor']);
     $app->post('/api/v1/games/{id:[0-9]+}/image', [$api, 'image']);
     $app->get('/api/v1/client-session', [$api, 'session']);
@@ -208,7 +208,7 @@ check2(
     'Request ID and Vary headers present',
 );
 check2(
-    req2('GET', '/api/v1/games', null, ['Accept' => 'application/yaml'])[0] === 406,
+    req2('GET', '/api/v1/games', null, ['Accept' => 'text/csv'])[0] === 406,
     'Unsupported Accept returns 406',
 );
 check2(

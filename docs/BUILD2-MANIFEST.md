@@ -14,7 +14,7 @@ Use **BUILD2-WALKTHROUGH.md** for the complete website/Postman demonstration wit
 | B2-02 | Broader operations and pages | Normal Admin → Games uses API POST/GET/PUT/PATCH/DELETE; full descriptions, memberships and photo workflow; soft removal preserves receipt history. Locations API CRUD also implemented | Locations do not have the same normal game editor workflow; test each submitted scope explicitly |
 | B2-03 | Collections | Game filtering, allowed sorting with ID tie-break, bounded SQL pagination, preserved navigation, empty results and invalid-query checks | Offset pages may drift with concurrent changes; locations retain PHP-side collection processing |
 | B2-04 | Common rules | ApiPolicy, safe structured errors/logging, request IDs, prepared values, allowed sort fields, validation and focused role/session/CSRF checks | Full security/performance audit belongs to remaining QA |
-| B2-05 | Representations | JSON input, JSON/XML output, Accept negotiation, Vary, 406 and 415 | YAML output and XML/YAML input unfinished; confirm deferral against agreed task plan |
+| B2-05 | Representations | JSON/XML/YAML input and output, bounded parsing, typed XML, Accept negotiation, Vary, 400/406/413/415/422 | Image upload remains multipart; unversioned routes keep their contracts; see REPRESENTATIONS.md |
 | B2-06 | Composition and consumer | /api/v1/outing combines stored location and Open-Meteo. Normal booking page now consumes it; timeout/size limits and explicit degraded responses; controlled-failure HTTP evidence | Weather coordinates cover seeded IDs 1–3 only; forecast horizon shorter than reservation horizon |
 | B2-07 | Security preparation and progress evidence | Existing administrator/session/CSRF controls; OpenAPI, Postman collection, schema, draw.io files, walkthrough and automated evidence | Human review, teacher access, external board updates and LEA submission not verified |
 
@@ -26,7 +26,7 @@ The booking forecast uses the same Build 2 outing composite as the API demonstra
 
 ## Reproduction and checks
 
-For the current configured installation, keep the USB attached, start Apache and MariaDB through Wampoon, and open the normal website. Private config.local.php contains the connection and is excluded from Git; config.example.php is the shareable template. Do not import a fresh schema over existing data. For a fresh installation, consult README.md and GAME-COLUMNS.md for dependencies, schema and explicit migration commands. No dependencies were added for the readable genre fix.
+For the current configured installation, keep the USB attached, start Apache and MariaDB through Wampoon, and open the normal website. Private config.local.php contains the connection and is excluded from Git; config.example.php is the shareable template. Do not import a fresh schema over existing data. For a fresh installation, consult README.md and SCHEMA.md for dependencies, schema and explicit migration commands. Symfony YAML 7.4.22 was added for representation parsing and encoding; run composer install from the locked dependencies.
 
 Runtime: Wampoon PHP 8.5, MariaDB/MySQL, PDO MySQL for live data, PDO SQLite for disposable tests, cURL for weather, SimpleXML for XML checks. Do not share private data, credentials, sessions or runtime backups.
 
@@ -39,8 +39,9 @@ Latest local automated checks:
 | tests/admin-games-api.php additional checks | 23 |
 | tests/game-columns.php | 17 |
 | tests/genre-codes.php | 9 |
-| tests/build2-http.php | 15 |
-| Total, counting Build 2 checks once | 565 |
+| tests/build2-http.php | 21 |
+| tests/representations.php additional checks | 22 |
+| Total, counting Build 2 checks once | 593 |
 
 These suites mainly use isolated SQLite. The catalogue import is separately checked in a disposable MySQL database. Live migration verification compares all unrelated table hashes and every game field apart from the intended category identifier. This is focused verification, not a claim of production readiness.
 
@@ -52,8 +53,18 @@ Public reads are allowed. Administrator writes require an authenticated administ
 
 ## Remaining plan and release packet
 
-Complete the agreed representation matrix (YAML output and XML/YAML input), broader role/ownership/integrity QA, arbitrary-location coordinates, concurrency controls and remaining planned domain APIs in the agreed Build 3 allocation. Check any additional LEA requirements before submission.
+Complete broader role/ownership/integrity QA, arbitrary-location coordinates, concurrency controls and remaining planned domain APIs in the agreed Build 3 allocation. Check any additional LEA requirements before submission.
 
 Project authors: Kiara Bartuccio and Audréane Deschênes. Assistant implementation assistance was used. Record actual owners/reviewers after review. Earlier recorded manual Postman results remain supporting historical evidence, not a claim that every current page was manually retested by those people.
 
 The release packet needs the reviewed exact commit SHA, task status, reproducible setup, schema/diagrams, contract/requests, expected-versus-actual tests, known limitations and submission record. Confirm teacher repository access and LEA receipt. No external project-board update or human review is claimed here. Do not silently move a submitted tag.
+
+## Local MVC organization
+
+Controllers call table models instead of issuing SQL. GameModel, GenreModel and LocationModel contain the catalogue database operations, while CatalogApiController handles requests and responses. Twig templates remain the views. This source reorganization does not require a database migration. Commit/push and the reviewed submission SHA are left to the project authors.
+
+## Current review tasks
+
+Representation and validation fixes were checked on November 3 2026. See BUILD2-VERIFICATION.md for commands and evidence and SECURITY-PLAN.md for access rules. A read-only PHP consumer is available in bin/php-consumer.php. The email setup instructions and editable templates have been preserved. The original Build 1 pages and Lab 7 client remain available.
+
+Local tracking: B2-01 through B2-05 have implementation and automated evidence; B2-06 has deterministic integration and controlled-failure evidence, with live provider demonstration still to record; B2-07 has implementation/documentation, with release review and submission still pending. These statuses do not claim the external project board was updated.

@@ -81,7 +81,7 @@ if (array_filter($legacyGenres, fn($code) => preg_match('/^genre-[a-f0-9]{40}$/D
                     ),
                 ) .
                 ");\n";
-        };
+        }
     }
     $backup =
         $folder .
@@ -95,6 +95,6 @@ if (array_filter($legacyGenres, fn($code) => preg_match('/^genre-[a-f0-9]{40}$/D
     }
     echo 'Private category backup saved: ' . basename($backup) . PHP_EOL;
 }
-foreach (App\Model\GenreCodes::migrate($db) as $old => $new) {
+foreach (App\Model\GenreModel::migrate($db) as $old => $new) {
     echo "Category updated: $new\n";
 }

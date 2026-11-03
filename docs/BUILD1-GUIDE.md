@@ -59,7 +59,7 @@ Open [Swagger Editor](https://editor.swagger.io/), import `docs/openapi.yaml`, a
 
 ## Explain the data flow
 
-`public/build1.js` fetches → `public/index.php` selects the Slim route → `GameApiController::index()` or `show()` queries PDO → `games` rows are decoded → a JSON array or object is returned. The item query binds the numeric identifier. Both queries exclude `deleted=1`; the list orders by ID. The basic page displays results with `textContent`. No controller response contains a hardcoded game list. [ER diagram and keys](SCHEMA.md).
+`public/build1.js` fetches → `public/index.php` selects the Slim route → `GameApiController::index()` or `show()` calls `GameModel` → PDO reads the `games` columns → a JSON array or object is returned. The item query binds the numeric identifier. Both queries exclude `deleted=1`; the list orders by ID. The basic page displays results with `textContent`. No controller response contains a hardcoded game list. [ER diagram and keys](SCHEMA.md).
 
 ## Repository, board and submission evidence
 

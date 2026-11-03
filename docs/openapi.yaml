@@ -3,7 +3,7 @@
   "info": {
     "title": "TableQuest Build 2 API",
     "version": "2.0.0",
-    "description": "Implemented games/locations operations and location/weather composite. JSON input only; JSON/XML output. XML uses a response root and type attributes; arrays use item children. YAML and XML/YAML input are explicitly scheduled for Build 3. Bare games GET retains its Build 1 array; collection parameters select an envelope. Unversioned website routes keep their existing contracts. The website admin games page consumes this API. Games are stored in typed columns; game_locations holds memberships."
+    "description": "Implemented games/locations operations and location/weather composite. JSON, typed XML and YAML input/output. XML requests use a request root, responses use a response root; each element has a type attribute and arrays use item children. See docs/REPRESENTATIONS.md for the exact matrix and multipart image exception. Bare games GET retains its Build 1 array; collection parameters select an envelope. Unversioned website routes keep their existing contracts. The normal admin games page consumes this API. Games use scalar columns and game_locations memberships."
   },
   "servers": [
     {
@@ -179,6 +179,72 @@
                 "schema": {
                   "$ref": "#/components/schemas/TypedXml"
                 }
+              },
+              "application/yaml": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Game"
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "metadata": {
+                          "type": "object",
+                          "properties": {
+                            "total_items": {
+                              "type": "integer"
+                            },
+                            "total_pages": {
+                              "type": "integer"
+                            },
+                            "current_page": {
+                              "type": "integer"
+                            },
+                            "per_page": {
+                              "type": "integer"
+                            }
+                          }
+                        },
+                        "data": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/Game"
+                          }
+                        },
+                        "links": {
+                          "type": "object",
+                          "properties": {
+                            "self": {
+                              "type": "string",
+                              "nullable": false
+                            },
+                            "first": {
+                              "type": "string",
+                              "nullable": false
+                            },
+                            "previous": {
+                              "type": "string",
+                              "nullable": true
+                            },
+                            "next": {
+                              "type": "string",
+                              "nullable": true
+                            }
+                          }
+                        }
+                      },
+                      "required": [
+                        "metadata",
+                        "data",
+                        "links"
+                      ]
+                    }
+                  ]
+                }
               }
             }
           },
@@ -218,6 +284,17 @@
               "schema": {
                 "$ref": "#/components/schemas/GameInput"
               }
+            },
+            "application/yaml": {
+              "schema": {
+                "$ref": "#/components/schemas/GameInput"
+              }
+            },
+            "application/xml": {
+              "schema": {
+                "type": "string",
+                "description": "Typed XML. Requests use a request root and a type attribute on every element. See docs/REPRESENTATIONS.md."
+              }
             }
           }
         },
@@ -246,6 +323,11 @@
                 "schema": {
                   "$ref": "#/components/schemas/TypedXml"
                 }
+              },
+              "application/yaml": {
+                "schema": {
+                  "$ref": "#/components/schemas/Game"
+                }
               }
             }
           },
@@ -269,6 +351,9 @@
           },
           "500": {
             "$ref": "#/components/responses/Error500"
+          },
+          "413": {
+            "description": "Request body exceeds 64 KiB"
           }
         }
       }
@@ -313,6 +398,11 @@
                 "schema": {
                   "$ref": "#/components/schemas/TypedXml"
                 }
+              },
+              "application/yaml": {
+                "schema": {
+                  "$ref": "#/components/schemas/Game"
+                }
               }
             }
           },
@@ -352,6 +442,17 @@
               "schema": {
                 "$ref": "#/components/schemas/GameInput"
               }
+            },
+            "application/yaml": {
+              "schema": {
+                "$ref": "#/components/schemas/GameInput"
+              }
+            },
+            "application/xml": {
+              "schema": {
+                "type": "string",
+                "description": "Typed XML. Requests use a request root and a type attribute on every element. See docs/REPRESENTATIONS.md."
+              }
             }
           }
         },
@@ -381,6 +482,11 @@
                 "schema": {
                   "$ref": "#/components/schemas/TypedXml"
                 }
+              },
+              "application/yaml": {
+                "schema": {
+                  "$ref": "#/components/schemas/Game"
+                }
               }
             }
           },
@@ -407,6 +513,9 @@
           },
           "500": {
             "$ref": "#/components/responses/Error500"
+          },
+          "413": {
+            "description": "Request body exceeds 64 KiB"
           }
         }
       },
@@ -438,13 +547,35 @@
                   "stock": {
                     "type": "integer",
                     "minimum": 0,
-                    "maximum": 100000000
+                    "maximum": 100000
                   }
                 },
                 "required": [
                   "stock"
                 ],
                 "additionalProperties": false
+              }
+            },
+            "application/yaml": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "stock": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 100000
+                  }
+                },
+                "required": [
+                  "stock"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "application/xml": {
+              "schema": {
+                "type": "string",
+                "description": "Typed XML. Requests use a request root and a type attribute on every element. See docs/REPRESENTATIONS.md."
               }
             }
           }
@@ -475,6 +606,11 @@
                 "schema": {
                   "$ref": "#/components/schemas/TypedXml"
                 }
+              },
+              "application/yaml": {
+                "schema": {
+                  "$ref": "#/components/schemas/Game"
+                }
               }
             }
           },
@@ -501,6 +637,9 @@
           },
           "500": {
             "$ref": "#/components/responses/Error500"
+          },
+          "413": {
+            "description": "Request body exceeds 64 KiB"
           }
         }
       },
@@ -687,6 +826,62 @@
                 "schema": {
                   "$ref": "#/components/schemas/TypedXml"
                 }
+              },
+              "application/yaml": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "metadata": {
+                      "type": "object",
+                      "properties": {
+                        "total_items": {
+                          "type": "integer"
+                        },
+                        "total_pages": {
+                          "type": "integer"
+                        },
+                        "current_page": {
+                          "type": "integer"
+                        },
+                        "per_page": {
+                          "type": "integer"
+                        }
+                      }
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Location"
+                      }
+                    },
+                    "links": {
+                      "type": "object",
+                      "properties": {
+                        "self": {
+                          "type": "string",
+                          "nullable": false
+                        },
+                        "first": {
+                          "type": "string",
+                          "nullable": false
+                        },
+                        "previous": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "next": {
+                          "type": "string",
+                          "nullable": true
+                        }
+                      }
+                    }
+                  },
+                  "required": [
+                    "metadata",
+                    "data",
+                    "links"
+                  ]
+                }
               }
             }
           },
@@ -726,6 +921,17 @@
               "schema": {
                 "$ref": "#/components/schemas/LocationInput"
               }
+            },
+            "application/yaml": {
+              "schema": {
+                "$ref": "#/components/schemas/LocationInput"
+              }
+            },
+            "application/xml": {
+              "schema": {
+                "type": "string",
+                "description": "Typed XML. Requests use a request root and a type attribute on every element. See docs/REPRESENTATIONS.md."
+              }
             }
           }
         },
@@ -754,6 +960,11 @@
                 "schema": {
                   "$ref": "#/components/schemas/TypedXml"
                 }
+              },
+              "application/yaml": {
+                "schema": {
+                  "$ref": "#/components/schemas/Location"
+                }
               }
             }
           },
@@ -777,6 +988,9 @@
           },
           "500": {
             "$ref": "#/components/responses/Error500"
+          },
+          "413": {
+            "description": "Request body exceeds 64 KiB"
           }
         }
       }
@@ -821,6 +1035,11 @@
                 "schema": {
                   "$ref": "#/components/schemas/TypedXml"
                 }
+              },
+              "application/yaml": {
+                "schema": {
+                  "$ref": "#/components/schemas/Location"
+                }
               }
             }
           },
@@ -860,6 +1079,17 @@
               "schema": {
                 "$ref": "#/components/schemas/LocationInput"
               }
+            },
+            "application/yaml": {
+              "schema": {
+                "$ref": "#/components/schemas/LocationInput"
+              }
+            },
+            "application/xml": {
+              "schema": {
+                "type": "string",
+                "description": "Typed XML. Requests use a request root and a type attribute on every element. See docs/REPRESENTATIONS.md."
+              }
             }
           }
         },
@@ -889,6 +1119,11 @@
                 "schema": {
                   "$ref": "#/components/schemas/TypedXml"
                 }
+              },
+              "application/yaml": {
+                "schema": {
+                  "$ref": "#/components/schemas/Location"
+                }
               }
             }
           },
@@ -915,6 +1150,9 @@
           },
           "500": {
             "$ref": "#/components/responses/Error500"
+          },
+          "413": {
+            "description": "Request body exceeds 64 KiB"
           }
         }
       },
@@ -952,6 +1190,26 @@
                 ],
                 "additionalProperties": false
               }
+            },
+            "application/yaml": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "patio": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "patio"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "application/xml": {
+              "schema": {
+                "type": "string",
+                "description": "Typed XML. Requests use a request root and a type attribute on every element. See docs/REPRESENTATIONS.md."
+              }
             }
           }
         },
@@ -981,6 +1239,11 @@
                 "schema": {
                   "$ref": "#/components/schemas/TypedXml"
                 }
+              },
+              "application/yaml": {
+                "schema": {
+                  "$ref": "#/components/schemas/Location"
+                }
               }
             }
           },
@@ -1007,6 +1270,9 @@
           },
           "500": {
             "$ref": "#/components/responses/Error500"
+          },
+          "413": {
+            "description": "Request body exceeds 64 KiB"
           }
         }
       },
@@ -1089,6 +1355,19 @@
                 "schema": {
                   "$ref": "#/components/schemas/TypedXml"
                 }
+              },
+              "application/yaml": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "csrf": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "csrf"
+                  ]
+                }
               }
             }
           },
@@ -1107,7 +1386,7 @@
     "/outing": {
       "get": {
         "summary": "Combine a local cafe location and external forecast",
-        "description": "Only seeded location IDs 1–3. Existing DB location plus Open-Meteo with 3s connect / 8s total timeout and 1 MiB response limit. External failure returns 200 with degraded=true, weather=null and local data. No fabricated forecast. Dates outside forecast horizon are marked explicitly.",
+        "description": "Only seeded location IDs 1ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Å“3. Existing DB location plus Open-Meteo with 3s connect / 8s total timeout and 1 MiB response limit. External failure returns 200 with degraded=true, weather=null and local data. No fabricated forecast. Dates outside forecast horizon are marked explicitly.",
         "parameters": [
           {
             "name": "location",
@@ -1176,6 +1455,11 @@
                 "schema": {
                   "$ref": "#/components/schemas/TypedXml"
                 }
+              },
+              "application/yaml": {
+                "schema": {
+                  "$ref": "#/components/schemas/Outing"
+                }
               }
             }
           },
@@ -1222,6 +1506,11 @@
               "application/xml": {
                 "schema": {
                   "$ref": "#/components/schemas/TypedXml"
+                }
+              },
+              "application/yaml": {
+                "schema": {
+                  "$ref": "#/components/schemas/GameEditor"
                 }
               }
             }
@@ -1307,6 +1596,22 @@
                     }
                   }
                 }
+              },
+              "application/yaml": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "image": {
+                      "type": "string"
+                    }
+                  }
+                }
+              },
+              "application/xml": {
+                "schema": {
+                  "type": "string",
+                  "description": "Typed XML. Requests use a request root and a type attribute on every element. See docs/REPRESENTATIONS.md."
+                }
               }
             }
           },
@@ -1356,7 +1661,7 @@
           "priceCents": {
             "type": "integer",
             "minimum": 0,
-            "maximum": 100000000
+            "maximum": 10000000
           },
           "genre": {
             "type": "string",
@@ -1366,7 +1671,7 @@
           "stock": {
             "type": "integer",
             "minimum": 0,
-            "maximum": 100000000
+            "maximum": 100000
           }
         },
         "required": [
@@ -1388,7 +1693,7 @@
           "priceCents": {
             "type": "integer",
             "minimum": 0,
-            "maximum": 100000000
+            "maximum": 10000000
           },
           "genre": {
             "type": "string",
@@ -1398,7 +1703,7 @@
           "stock": {
             "type": "integer",
             "minimum": 0,
-            "maximum": 100000000
+            "maximum": 100000
           },
           "details": {
             "$ref": "#/components/schemas/GameDetailsInput",
@@ -1707,6 +2012,11 @@
             "schema": {
               "$ref": "#/components/schemas/TypedXml"
             }
+          },
+          "application/yaml": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
           }
         }
       },
@@ -1734,6 +2044,11 @@
           "application/xml": {
             "schema": {
               "$ref": "#/components/schemas/TypedXml"
+            }
+          },
+          "application/yaml": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
             }
           }
         }
@@ -1763,6 +2078,11 @@
             "schema": {
               "$ref": "#/components/schemas/TypedXml"
             }
+          },
+          "application/yaml": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
           }
         }
       },
@@ -1790,6 +2110,11 @@
           "application/xml": {
             "schema": {
               "$ref": "#/components/schemas/TypedXml"
+            }
+          },
+          "application/yaml": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
             }
           }
         }
@@ -1819,6 +2144,11 @@
             "schema": {
               "$ref": "#/components/schemas/TypedXml"
             }
+          },
+          "application/yaml": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
           }
         }
       },
@@ -1846,6 +2176,11 @@
           "application/xml": {
             "schema": {
               "$ref": "#/components/schemas/TypedXml"
+            }
+          },
+          "application/yaml": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
             }
           }
         }
@@ -1875,6 +2210,11 @@
             "schema": {
               "$ref": "#/components/schemas/TypedXml"
             }
+          },
+          "application/yaml": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
           }
         }
       },
@@ -1902,6 +2242,11 @@
           "application/xml": {
             "schema": {
               "$ref": "#/components/schemas/TypedXml"
+            }
+          },
+          "application/yaml": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
             }
           }
         }

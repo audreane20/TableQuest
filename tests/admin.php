@@ -190,9 +190,13 @@ foreach ([0 => 'stock-out', 1 => 'stock-low', 4 => 'stock-low', 5 => ''] as $sto
         $class === ''
             ? !str_contains($html, $warningLink)
             : preg_match(
-                '/stock-warning ' . preg_quote($class, '/') . '"\s+' . preg_quote($warningLink, '/') . '/',
-                $html,
-            ) === 1,
+                    '/stock-warning ' .
+                        preg_quote($class, '/') .
+                        '"\s+' .
+                        preg_quote($warningLink, '/') .
+                        '/',
+                    $html,
+                ) === 1,
         'Stock warning boundary ' . $stock,
     );
 }

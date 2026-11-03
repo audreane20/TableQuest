@@ -81,10 +81,10 @@ Prepared values, allowed sort identifiers, common validation/errors and structur
 
 1. In Postman GET **/api/v1/games/ID** with **Accept: application/json**: expect **200**, JSON and application/json.
 2. Duplicate it and use **Accept: application/xml**: expect **200**, XML and application/xml. Compare the same ID, name, priceCents, genre and stock across both responses.
-3. Send the collection's unsupported Accept request: **application/yaml** currently returns **406**. This proves unsupported-format handling; it does not implement YAML.
+3. Send the collection's unsupported Accept request: **text/csv** returns **406**. Then request **application/yaml** and expect **200** with the same game values.
 4. Import **docs/openapi.yaml** into your OpenAPI/Swagger viewer. Check the server is **http://localhost/TableQuest/public/api/v1**. Inspect the item and collection reads, POST, PUT, PATCH, DELETE, the outing composite, required parameters, request schemas and documented response codes. Compare them to the real Network/Postman results.
 
-Current coverage: JSON request bodies and JSON/XML responses. XML/YAML request parsing and YAML responses remain unfinished. The supplied course guide says to develop negotiation in Build 2 and finish the agreed coverage in Build 3. Confirm that allocation against your agreed plan; do not claim these formats are finished.
+Current versioned coverage: JSON/XML/YAML request bodies and responses, with the image upload exception documented in REPRESENTATIONS.md. Check the same values and types across all three formats.
 
 Now remove only your disposable game using step 3. Confirm DELETE 204 and read-after-delete 404.
 
@@ -103,13 +103,13 @@ An out-of-forecast date is a separate case, not proof of a provider outage. The 
 ## 8. B2-07: evidence, review and submission
 
 1. Save screenshots showing the real admin page and Network request for create/edit/stock/remove, collection navigation, JSON/XML comparison and booking composite. Hide credentials, cookies and CSRF tokens before sharing.
-2. Record expected and actual status/output. The automated suites are separate supporting evidence: 453 regression checks, 48 Build 2 API checks, 23 admin-game API checks, 17 game-column migration checks, 9 readable-genre checks and 15 HTTP checks (565 total). They mainly use isolated SQLite data; they do not replace a live MySQL website walkthrough.
+2. Record expected and actual status/output. The automated suites are separate supporting evidence: 453 regression checks, 48 Build 2 API checks, 23 admin-game API checks, 17 game-column migration checks, 9 readable-genre checks and 21 HTTP checks and 22 additional representation checks (593 total). They mainly use isolated SQLite data; they do not replace a live MySQL website walkthrough.
 3. Show **docs/SCHEMA.md**, the checked-in draw.io diagrams, **docs/openapi.yaml**, the Postman collection and **docs/BUILD2-MANIFEST.md**. Identify completed, partial and deferred work.
 4. On GitHub select branch **build2-deliverable**. Open the latest reviewed commit and copy its full SHA for your release packet. A collaborator must pull that branch and update their local catalogue snapshot to see shared games/stock; separate localhost databases do not synchronize automatically.
 5. Record actual owners and human reviewers in the project board/manifest. Confirm teacher access. Do not claim an unperformed review.
 6. Follow the actual LEA deliverable instructions and save its submission receipt. Pushing GitHub does not submit LEA.
 
-Remaining agreed-scope work: YAML output and XML/YAML input; full security/ownership and integrity QA; arbitrary-location weather coordinates; concurrency protections; remaining planned domain APIs; human review and submission. The course guide places completion and hardening in Build 3, but your agreed task plan controls the allocation.
+Remaining agreed-scope work: full security/ownership and integrity QA; arbitrary-location weather coordinates; concurrency protections; remaining planned domain APIs; human review and submission. The course guide places completion and hardening in Build 3, but your agreed task plan controls the allocation.
 
 ## Compact evidence sheet
 
@@ -119,6 +119,12 @@ Remaining agreed-scope work: YAML output and XML/YAML input; full security/owner
 | B2-02 | Website POST 201, PUT 200, PATCH 200, DELETE 204, then GET 404 | Fill during your run |
 | B2-03 | Filters, ascending sort, next link, empty data 200, invalid limit 400 | Fill during your run |
 | B2-04 | Validation 422, request ID/log match, anonymous 401, wrong CSRF 403 | Fill during your run |
-| B2-05 | JSON/XML same values; unsupported Accept 406; aligned OpenAPI | Fill during your run; list unfinished formats |
+| B2-05 | JSON/XML/YAML same values; input formats; unsupported Accept 406; aligned OpenAPI | Fill during your run; record expected and actual results |
 | B2-06 | Booking composite 200; valid local/external sources; saved forced-failure evidence | Fill during your run; distinguish saved/live checks |
 | B2-07 | Reviewed commit SHA, owners/reviewers, teacher access, LEA receipt | Fill after actual review/submission |
+
+## Current format checks
+
+JSON, XML and YAML are now supported for versioned resource responses and game/location mutation bodies. See REPRESENTATIONS.md for the exact matrix and XML structure. Send Accept: application/yaml on a game GET and expect 200. Use Accept: text/csv for the unsupported-format 406 check. Send Content-Type: text/plain for the unsupported-body 415 check. On a disposable game, PATCH stock using each of the three documented bodies and verify the stored value after each request. Quoted stock is a validation error, not an automatic conversion.
+
+The PHP command-line consumer bin/php-consumer.php reads the same outing composite as the booking JavaScript. It does not create a reservation or alter the database. Choose tomorrow's date at demonstration time.

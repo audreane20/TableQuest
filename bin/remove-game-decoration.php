@@ -38,7 +38,7 @@ foreach ($remove as $column) {
 foreach ($rows as &$row) {
     foreach ($remove as $column) {
         unset($row[$column]);
-    };
+    }
 }
 unset($row);
 if ($rows !== $db->query('SELECT * FROM games ORDER BY id')->fetchAll()) {

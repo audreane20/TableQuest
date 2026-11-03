@@ -5,7 +5,7 @@ namespace App\Model;
 
 use PDO;
 
-final class GenreCodes
+final class GenreModel
 {
     public static function choose(PDO $db, string $name, ?string $ignoredCode = null): string
     {
@@ -33,7 +33,7 @@ final class GenreCodes
         $number = 2;
         while (isset($genres[$candidate])) {
             // Different names can produce the same code; add a number when needed.
-        $candidate = $base . '-' . $number++;
+            $candidate = $base . '-' . $number++;
         }
         return $candidate;
     }
@@ -74,7 +74,10 @@ final class GenreCodes
                         [$newCode, $genre['name_en'], $genre['name_fr']],
                     );
                 }
-                $db->prepare('UPDATE games SET genre=? WHERE genre=?')->execute([$newCode, $oldCode]);
+                $db->prepare('UPDATE games SET genre=? WHERE genre=?')->execute([
+                    $newCode,
+                    $oldCode,
+                ]);
                 $db->prepare('DELETE FROM genres WHERE code=?')->execute([$oldCode]);
                 $changes[$oldCode] = $newCode;
             }
@@ -86,5 +89,19 @@ final class GenreCodes
             }
             throw $error;
         }
+    }
+
+    public static function codes(PDO $db): array
+    {
+        return $db->query('SELECT code FROM genres')->fetchAll(PDO::FETCH_COLUMN);
+    }
+
+    public static function all(PDO $db): array
+    {
+        $genres = [];
+        foreach ($db->query('SELECT code,name_en,name_fr FROM genres ORDER BY name_en') as $row) {
+            $genres[$row['code']] = $row;
+        }
+        return $genres;
     }
 }

@@ -1,0 +1,29 @@
+{
+    "testedAt": "2026-11-03T18:24:01-05:00",
+    "database": "isolated SQLite in memory",
+    "passed": 22,
+    "checks": [
+        "YAML collection preserves JSON values and integer types",
+        "application/json input persists stock",
+        "application/xml input persists stock",
+        "application/yaml input persists stock",
+        "application/xml rejects invalid input with 422: <request type=\"object\"><stock type=\"string\">7",
+        "application/yaml rejects invalid input with 422: stock: \"7\"",
+        "application/xml rejects invalid input with 400: <request>",
+        "application/xml rejects invalid input with 400: <!DOCTYPE request [<!ENTITY secret SYSTEM \"fi",
+        "application/xml rejects invalid input with 400: <request type=\"object\"><stock type=\"integer\">",
+        "application/yaml rejects invalid input with 400: stock: [",
+        "application/yaml rejects invalid input with 400: first: &value [1]\nstock: *value",
+        "application/yaml rejects invalid input with 400: - 7",
+        "application/json rejects invalid input with 413:                                              ",
+        "application/json rejects invalid input with 422: {\"stock\":100001}",
+        "Full editor accepts the shared upper price and stock limits",
+        "Full editor identifies stock above the shared limit",
+        "Full editor identifies an empty required description",
+        "Missing rich detail is named",
+        "YAML degraded composite preserves boolean and null values",
+        "Empty filtered collection supports YAML",
+        "YAML preserves false patio",
+        "XML preserves true patio"
+    ]
+}

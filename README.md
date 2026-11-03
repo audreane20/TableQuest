@@ -4,11 +4,9 @@
 
 **Sharing games and stock:** [Team catalogue import instructions](docs/CATALOG-SHARING.md).
 
-**Website game administration:** Use `/admin?tab=games` for API-backed filtering, sorting, pagination, full game editing, photos and stock updates. [Schema upgrade and workflow](docs/GAME-COLUMNS.md).
+**Website game administration:** Use `/admin?tab=games` for API-backed filtering, sorting, pagination, full game editing, photos and stock updates. [Schema upgrade and workflow](docs/SCHEMA.md).
 
-**Checkout:** [Configuration, orders, taxes, emails and tracking](docs/CHECKOUT.md).
-
-**Build 2:** [Start here: setup, branch, seven requirements and exact demo](docs/BUILD2-GUIDE.md). [Manifest and remaining work](docs/BUILD2-MANIFEST.md).
+**Build 2:** [Start here: setup, branch, seven requirements and exact demo](docs/BUILD2-WALKTHROUGH.md). [Manifest and remaining work](docs/BUILD2-MANIFEST.md).
 
 **Build 1:** [Guide and verified results](docs/BUILD1-GUIDE.md). 
 
@@ -211,10 +209,16 @@ The TableQuest API is documented using the OpenAPI 3.0 specification.
 
 [Current editable schema](FINALdatabseSchema.drawio) · [Tables, keys and game columns](docs/SCHEMA.md)
 
-Games now use separate columns and a game_locations membership table. Existing databases need the [verified migration](docs/GAME-COLUMNS.md) before using this version.
+Games now use separate columns and a game_locations membership table. Existing databases need the [verified migration](docs/SCHEMA.md) before using this version.
 
 ## ER diagram
 <img width="2257" height="1199" alt="ERdiagramyes drawio" src="https://github.com/user-attachments/assets/5fa24df0-892e-4801-8506-27a19419fb54" />
 
 
 
+
+## Build 2 code and demonstration notes
+
+Read [the representation matrix](docs/REPRESENTATIONS.md), [the security plan](docs/SECURITY-PLAN.md) and [the current test record](docs/BUILD2-VERIFICATION.md). The Word demonstration guide is supplied separately. Email setup remains available in [EMAIL_SETUP.md](docs/EMAIL_SETUP.md) and [BREVO_SETUP.md](docs/BREVO_SETUP.md); the editable templates remain in docs/email-templates.
+
+Run composer install after pulling these changes because Symfony YAML is now a locked dependency. Do not install development changes directly over a submitted build. Commit the new model/controller files together with their updated callers when preparing the reviewed release.

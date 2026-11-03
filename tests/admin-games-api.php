@@ -3,7 +3,7 @@ declare(strict_types=1);
 require __DIR__ . '/build2.php';
 $before = count($checks);
 App\Model\Catalog::seed($db);
-$original = App\Model\GameRepository::find($db, 1);
+$original = App\Model\GameModel::find($db, 1);
 $details = array_intersect_key(
     $original,
     array_flip([
@@ -116,14 +116,11 @@ try {
     check2($response->getStatusCode() === 200, 'Website image upload API succeeds');
     $storedImage = json_decode((string) $response->getBody(), true)['image'];
     check2(is_file(__DIR__ . '/../public' . $storedImage), 'Uploaded image stored');
-    check2(
-        App\Model\GameRepository::find($db, $id)['image'] === $storedImage,
-        'Image column updated',
-    );
-    check2(App\Model\GameRepository::find($db, $id)['stock'] === 4, 'Image update preserves stock');
+    check2(App\Model\GameModel::find($db, $id)['image'] === $storedImage, 'Image column updated');
+    check2(App\Model\GameModel::find($db, $id)['stock'] === 4, 'Image update preserves stock');
     check2(
         req2('PUT', '/api/v1/games/' . $id, json_encode($payload))[0] === 200 &&
-            App\Model\GameRepository::find($db, $id)['image'] === $storedImage,
+            App\Model\GameModel::find($db, $id)['image'] === $storedImage,
         'Subsequent editor save preserves image',
     );
 } finally {

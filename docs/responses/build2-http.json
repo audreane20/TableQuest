@@ -2,7 +2,7 @@
     "php": "8.5.1",
     "database": "isolated SQLite fixtures",
     "mode": "Full public/index.php HTTP routes, cookie login and forced weather failure; no browser rendering or live provider claim",
-    "passed": 15,
+    "passed": 21,
     "checks": [
         "Public entry point boots",
         "Client HTML and composite form served",
@@ -14,9 +14,15 @@
         "Real item route proves readback",
         "Real PATCH route saves stock",
         "Public middleware returns valid XML",
+        "Public middleware returns YAML with integer ID",
+        "Real PATCH route accepts application/xml",
+        "Real PATCH route accepts application/yaml",
+        "Real route rejects malformed XML without parser warnings",
+        "Real route rejects oversized body before parsing",
         "Validation failure is safe JSON with request ID",
         "Framework errors are JSON through real error middleware",
         "Real composite route has controlled upstream failure",
+        "PHP consumer reads the composite and explains the degraded forecast",
         "Real DELETE returns empty 204",
         "Deleted item no longer reads"
     ]

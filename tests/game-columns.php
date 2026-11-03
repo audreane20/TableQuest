@@ -2,7 +2,7 @@
 declare(strict_types=1);
 require __DIR__ . '/../vendor/autoload.php';
 use App\Model\GameSchema;
-use App\Model\GameRepository;
+use App\Model\GameModel;
 $count = 0;
 function verifyMigration(bool $condition, string $message): void
 {
@@ -46,14 +46,14 @@ $db->prepare('INSERT INTO games(id,data,deleted) VALUES (?,?,?)')->execute([
 $db->exec("INSERT INTO order_items VALUES (42,7,'Original receipt',997,2)");
 verifyMigration(GameSchema::migrate($db) === 2, 'Both active and deleted games must migrate');
 verifyMigration(!in_array('data', GameSchema::columns($db), true), 'JSON game column still exists');
-$actual = GameRepository::find($db, 7);
+$actual = GameModel::find($db, 7);
 foreach ($game as $key => $value) {
     if ($key === 'locations') {
         sort($value);
     }
     verifyMigration($actual[$key] === $value, 'Changed field: ' . $key);
 }
-verifyMigration(GameRepository::find($db, 9) === null, 'Soft-deleted game became visible');
+verifyMigration(GameModel::find($db, 9) === null, 'Soft-deleted game became visible');
 verifyMigration(
     (int) $db->query('SELECT deleted FROM games WHERE id=9')->fetchColumn() === 1,
     'Deleted flag lost',
@@ -67,7 +67,7 @@ verifyMigration(
     'Receipt game ID changed',
 );
 verifyMigration(GameSchema::migrate($db) === 0, 'Migration must be repeatable');
-$new = GameRepository::save($db, null, $game);
+$new = GameModel::save($db, null, $game);
 verifyMigration($new > 9, 'Next ID must not collide with existing records');
 $db2 = new PDO('sqlite::memory:', null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
 $db2->exec('CREATE TABLE games(id INTEGER PRIMARY KEY,data TEXT,deleted INTEGER)');

@@ -104,12 +104,12 @@ check($checkout->adminDetail($request,new Response(),['code'=>$lastCode])->getSt
 // A stock change after review must not produce a partial order or clear the cart.
 $profile->changeCart((int)$other['id'],2,1);
 $staleQuote = $orders->quote((int)$other['id'],$valid);
-$savedJson = $db->query('SELECT data FROM games WHERE id=2')->fetchColumn();
-$changedGame = json_decode($savedJson,true); $changedGame['stock']=0;
-$db->prepare('UPDATE games SET data=? WHERE id=2')->execute([json_encode($changedGame)]);
+$savedGame = \App\Model\GameRepository::find($db,2);
+$changedGame = $savedGame; $changedGame['stock']=0;
+\App\Model\GameRepository::save($db,2,$changedGame);
 rejects(fn()=> $orders->place((int)$other['id'],$data,bin2hex(random_bytes(32)),$staleQuote['fingerprint']),'checkout_stock');
 check($profile->cart((int)$other['id'])[2]===1 && $orders->history((int)$other['id'])===[],'Stock failure changed cart/orders');
-$db->prepare('UPDATE games SET data=? WHERE id=2')->execute([$savedJson]);
+\App\Model\GameRepository::save($db,2,$savedGame);
 // Force a late write failure to prove rollback includes stock, order and notification rows.
 $db->exec("CREATE TRIGGER fail_order_item BEFORE INSERT ON order_items BEGIN SELECT RAISE(ABORT, 'test failure'); END");
 $beforeStock = \App\Model\Catalog::games()[2]['stock'];
@@ -134,8 +134,8 @@ $manual = array_replace($data,['place_id'=>'','billing_same'=>'0','billing_addre
 $orders->validate($manual);
 rejects(fn()=> $orders->validate(array_replace($manual,['billing_postal'=>'invalid'])),'checkout_invalid');
 rejects(fn()=> $orders->validate(array_replace($manual,['billing_address'=>''])),'checkout_invalid');
-$manualGame=json_decode($savedJson,true); $manualGame['stock']=3;
-$db->prepare('UPDATE games SET data=? WHERE id=2')->execute([json_encode($manualGame)]);
+$manualGame=$savedGame; $manualGame['stock']=3;
+\App\Model\GameRepository::save($db,2,$manualGame);
 $_SESSION=['user_id'=>(int)$other['id'],'session_version'=>0,'csrf'=>'manual-csrf','lang'=>'en'];
 $manualBody=$manual+$card+['csrf'=>'manual-csrf','step'=>'review'];
 $checkout->form($request,new Response());
@@ -146,8 +146,8 @@ $manualConfirm=['csrf'=>'manual-csrf','step'=>'confirm','token'=>$_SESSION['chec
 check($checkout->submit($request->withParsedBody($manualConfirm),new Response())->getStatusCode()===303,'Manual address order failed');
 
 // Two customers can have the last copy in their carts; only one can buy it.
-$lastGame = json_decode($savedJson,true); $lastGame['stock']=1;
-$db->prepare('UPDATE games SET data=? WHERE id=2')->execute([json_encode($lastGame)]);
+$lastGame = $savedGame; $lastGame['stock']=1;
+\App\Model\GameRepository::save($db,2,$lastGame);
 $profile->changeCart((int)$buyer['id'],2,1);
 $profile->changeCart((int)$other['id'],2,1);
 $buyerQuote=$orders->quote((int)$buyer['id'],$valid);

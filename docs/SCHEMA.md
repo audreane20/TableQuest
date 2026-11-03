@@ -4,6 +4,7 @@ The only SQL schema is `db/tablequest-phpmyadmin.sql`. MySQL imports it directly
 
 ```mermaid
 erDiagram
+    games ||--o{ game_locations : available_at
     users ||--o{ cart_items : owns
     users ||--o{ favorites : saves
     users ||--o{ orders : places
@@ -21,8 +22,25 @@ erDiagram
     }
     games {
         integer id PK
-        text data "JSON game attributes"
+        varchar name
+        integer price "CAD cents"
+        integer stock
+        varchar genre
+        integer age
+        varchar players
+        varchar duration
+        varchar publisher
+        varchar languages
+        varchar image
+        text description_en
+        text description_fr
+        text contents_en
+        text contents_fr
         integer deleted "0 active, 1 deleted"
+    }
+    game_locations {
+        integer game_id PK,FK
+        integer location_id PK
     }
     cart_items {
         integer user_id PK,FK
@@ -104,7 +122,7 @@ Only enforced foreign keys are drawn. Cart/favorite `game_id` references and res
 
 Checkout adds order receipts and notification records; see [checkout setup](CHECKOUT.md). Order items retain product identifiers and snapshots without a product FK so receipts survive catalogue changes. Notification recipient IDs are historical identifiers without user FKs; current admin permission is checked again before sending. Orders retain a user FK without cascading deletion.
 
-Games have a relational integer primary key, a JSON text payload, and a soft-delete flag. This is the current schema, not a normalized future design. The public API maps JSON `price` to `priceCents` and returns only id, name, priceCents, genre, stock. Inventory and prices below are fictional demonstration values.
+Games have individual columns for name, price, stock, genre, age, players, duration, publisher, languages, image, colours and bilingual descriptions/contents, plus a soft-delete flag. The `game_locations` table stores one row per game/location membership and has a foreign key to games. The old game `data` column is removed by an explicit, verified migration. The public API maps the `price` column to `priceCents` and returns only id, name, priceCents, genre, stock. Inventory and prices below are fictional demonstration values.
 
 | ID | Name | Price cents | Stock |
 |---|---|---:|---:|
@@ -115,4 +133,4 @@ Games have a relational integer primary key, a JSON text payload, and a soft-del
 | 5 | Dixit | 4999 | 0 |
 | 6 | Ticket to Ride | 6999 | 9 |
 
-In phpMyAdmin, inspect `SELECT id, data, deleted FROM games ORDER BY id;`. In the isolated demo, `tests/build1.php` reads these rows directly through PDO and compares them with both API responses. A seed is inserted explicitly through `Catalog::seed()`; HTTP requests never reseed an empty database.
+In phpMyAdmin, inspect `SELECT id, name, price, stock, genre, deleted FROM games ORDER BY id;`. In the isolated demo, `tests/build1.php` reads these rows directly through PDO and compares them with both API responses. A seed is inserted explicitly through `Catalog::seed()`; HTTP requests never reseed an empty database.

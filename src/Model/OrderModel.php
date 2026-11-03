@@ -95,12 +95,11 @@ final class OrderModel
         $cart = $this->db->prepare('SELECT game_id,quantity FROM cart_items WHERE user_id=? ORDER BY game_id');
         $cart->execute([$user]);
         $items = []; $subtotal = 0;
-        $gameQuery = $this->db->prepare('SELECT data FROM games WHERE id=? AND deleted=0'.($lock && $this->db->getAttribute(PDO::ATTR_DRIVER_NAME) === 'mysql' ? ' FOR UPDATE' : ''));
+        $gameQuery = $this->db->prepare('SELECT name,price,stock FROM games WHERE id=? AND deleted=0'.($lock && $this->db->getAttribute(PDO::ATTR_DRIVER_NAME) === 'mysql' ? ' FOR UPDATE' : ''));
         foreach ($cart->fetchAll(PDO::FETCH_ASSOC) as $row) {
             $gameQuery->execute([$row['game_id']]);
-            $json = $gameQuery->fetchColumn();
-            if ($json === false) throw new InvalidArgumentException('checkout_stock');
-            $game = json_decode($json,true,512,JSON_THROW_ON_ERROR);
+            $game = $gameQuery->fetch(PDO::FETCH_ASSOC);
+            if ($game === false) throw new InvalidArgumentException('checkout_stock');
             $quantity = (int)$row['quantity'];
             if ($quantity < 1 || $quantity > (int)$game['stock']-$this->otherHolds($user,(int)$row['game_id'],$lock)) throw new InvalidArgumentException('checkout_stock');
             $price = (int)$game['price'];
@@ -150,15 +149,15 @@ final class OrderModel
                 $notification->execute([$id,$admin['id'],'admin',$admin['email']]);
             }
             // MySQL locking reads see the latest row, not an earlier transaction snapshot.
-            $read = $this->db->prepare('SELECT data FROM games WHERE id=?'.($sqlite ? '' : ' FOR UPDATE'));
-            $update = $this->db->prepare('UPDATE games SET data=? WHERE id=?');
+            $read = $this->db->prepare('SELECT name,price,stock FROM games WHERE id=?'.($sqlite ? '' : ' FOR UPDATE'));
+            $update = $this->db->prepare('UPDATE games SET stock=? WHERE id=?');
             $insert = $this->db->prepare('INSERT INTO order_items (order_id,game_id,name,unit_price,quantity) VALUES (?,?,?,?,?)');
             foreach ($quote['items'] as $item) {
                 $read->execute([$item['game_id']]);
-                $game = json_decode($read->fetchColumn(),true,512,JSON_THROW_ON_ERROR);
+                $game = $read->fetch(PDO::FETCH_ASSOC);
                 if ((int)$game['stock'] < $item['quantity']) throw new InvalidArgumentException('checkout_stock');
                 $game['stock'] -= $item['quantity'];
-                $update->execute([json_encode($game,JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE),$item['game_id']]);
+                $update->execute([$game['stock'],$item['game_id']]);
                 $insert->execute([$id,$item['game_id'],$item['name'],$item['unit_price'],$item['quantity']]);
             }
             $this->db->prepare('DELETE FROM cart_items WHERE user_id=?')->execute([$user]);

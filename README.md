@@ -4,6 +4,8 @@
 
 **Sharing games and stock:** [Team catalogue import instructions](docs/CATALOG-SHARING.md).
 
+**Website game administration:** Use `/admin?tab=games` for API-backed filtering, sorting, pagination, full game editing, photos and stock updates. [Schema upgrade and workflow](docs/GAME-COLUMNS.md).
+
 **Checkout:** [Configuration, orders, taxes, emails and tracking](docs/CHECKOUT.md).
 
 **Build 2:** [Start here: setup, branch, seven requirements and exact demo](docs/BUILD2-GUIDE.md). [Manifest and remaining work](docs/BUILD2-MANIFEST.md).
@@ -130,7 +132,7 @@ Normal HTTP startup must not automatically reseed an empty database.
 Verify the stored rows in phpMyAdmin:
 
 ```sql
-SELECT id, data, deleted FROM games ORDER BY id;
+SELECT id, name, price, stock, genre, deleted FROM games ORDER BY id;
 ```
 
 ### Start the backend
@@ -202,7 +204,10 @@ The TableQuest API is documented using the OpenAPI 3.0 specification.
 - Users
 
 ## Database Schema
-<img width="2507" height="1386" alt="CompleteERdiagram drawio" src="https://github.com/user-attachments/assets/0c94fe50-ffe1-47c8-95e9-b7fb7526df08" />
+
+[Current editable schema](FINALdatabseSchema.drawio) · [Tables, keys and game columns](docs/SCHEMA.md)
+
+Games now use separate columns and a game_locations membership table. Existing databases need the [verified migration](docs/GAME-COLUMNS.md) before using this version.
 
 ## ER diagram
 <img width="2257" height="1199" alt="ERdiagramyes drawio" src="https://github.com/user-attachments/assets/5fa24df0-892e-4801-8506-27a19419fb54" />

@@ -15,12 +15,7 @@ final class Catalog
     public static function games(bool $availableOnly = false): array
     {
         if (!self::$db) return self::samples();
-        $games = [];
-        foreach (self::$db->query('SELECT id,data FROM games WHERE deleted=0 ORDER BY id') as $row) {
-            $game = json_decode($row['data'],true,512,JSON_THROW_ON_ERROR);
-            $game['id'] = (int)$row['id'];
-            $games[$game['id']] = $game;
-        }
+        $games = GameRepository::all(self::$db);
         if ($availableOnly) {
             $q = self::$db->prepare('SELECT game_id,SUM(quantity) AS held FROM checkout_holds WHERE expires_at>? AND user_id<>? GROUP BY game_id');
             $q->execute([time(),(int)($_SESSION['user_id'] ?? 0)]);
@@ -42,9 +37,8 @@ final class Catalog
         if ((int)$db->query('SELECT COUNT(*) FROM games')->fetchColumn() > 0) return 0;
         $db->beginTransaction();
         try {
-            $insert = $db->prepare('INSERT INTO games (id,data,deleted) VALUES (?,?,0)');
             foreach (self::samples() as $id => $game) {
-                $insert->execute([$id,json_encode($game,JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE)]);
+                GameRepository::save($db,$id,$game,true);
             }
             $db->commit();
         } catch (\Throwable $error) {

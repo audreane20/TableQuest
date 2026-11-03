@@ -204,3 +204,21 @@ Say: “Build 3 will finish the representation coverage, security audit, arbitra
 - Record real contributors/reviewers; no review is claimed by the generated manifest.
 - Capture your own MySQL/phpMyAdmin and live browser/provider evidence before submission.
 - Submit through LEA as instructed. A Git push is not an LEA submission.
+
+## Website admin integration and game columns
+
+The games workflow is available in the actual website at
+`http://localhost/TableQuest/public/admin?tab=games`; `/client` remains an
+optional additional API demonstration. The website list uses API filtering,
+sorting and pagination; its editor uses API reads, creation, updates, stock
+patches, image uploads and confirmed soft deletion. Existing rich game fields
+and custom categories remain available.
+
+Game attributes now occupy separate database columns, and `game_locations`
+stores memberships. See [the migration and website workflow](GAME-COLUMNS.md)
+before updating another existing database. Games collection filtering, sorting
+and pagination execute in SQL. The locations collection retains its previous
+implementation. JSON/XML response-format tests still belong in Postman; the
+normal website intentionally uses JSON without exposing transport controls to
+administrators. This change does not complete deferred YAML/input formats or
+the remaining weather/submission checks in the manifest.

@@ -3,11 +3,12 @@
   "info": {
     "title": "TableQuest Build 2 API",
     "version": "2.0.0",
-    "description": "Implemented games/locations operations and location/weather composite. JSON input only; JSON/XML output. XML uses a response root and type attributes; arrays use item children. YAML and XML/YAML input are explicitly scheduled for Build 3. Bare games GET retains its Build 1 array; collection parameters select an envelope. Unversioned website routes keep their existing contracts."
+    "description": "Implemented games/locations operations and location/weather composite. JSON input only; JSON/XML output. XML uses a response root and type attributes; arrays use item children. YAML and XML/YAML input are explicitly scheduled for Build 3. Bare games GET retains its Build 1 array; collection parameters select an envelope. Unversioned website routes keep their existing contracts. The website admin games page consumes this API. Games are stored in typed columns; game_locations holds memberships."
   },
   "servers": [
     {
-      "url": "http://localhost:8085/api/v1"
+      "url": "http://localhost/TableQuest/public/api/v1",
+      "description": "Wampoon website"
     }
   ],
   "paths": {
@@ -1189,6 +1190,146 @@
           }
         }
       }
+    },
+    "/games/{id}/editor": {
+      "get": {
+        "summary": "Read full game fields for the website editor",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Full admin editor fields",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GameEditor"
+                }
+              },
+              "application/xml": {
+                "schema": {
+                  "$ref": "#/components/schemas/TypedXml"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
+          },
+          "406": {
+            "$ref": "#/components/responses/Error406"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error422"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          }
+        }
+      }
+    },
+    "/games/{id}/image": {
+      "post": {
+        "summary": "Upload a game picture without changing its other fields",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "game_image"
+                ],
+                "properties": {
+                  "game_image": {
+                    "type": "string",
+                    "format": "binary",
+                    "description": "JPEG, PNG or WebP; maximum 5 MB and 6000 pixels per side."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Saved image path",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "image": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
+          },
+          "406": {
+            "$ref": "#/components/responses/Error406"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error422"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -1242,7 +1383,7 @@
           "name": {
             "type": "string",
             "minLength": 2,
-            "maxLength": 255
+            "maxLength": 150
           },
           "priceCents": {
             "type": "integer",
@@ -1252,12 +1393,16 @@
           "genre": {
             "type": "string",
             "minLength": 2,
-            "maxLength": 255
+            "maxLength": 64
           },
           "stock": {
             "type": "integer",
             "minimum": 0,
             "maximum": 100000000
+          },
+          "details": {
+            "$ref": "#/components/schemas/GameDetailsInput",
+            "description": "Optional complete website-editor fields. Existing public-only API bodies remain valid."
           }
         },
         "required": [
@@ -1391,6 +1536,149 @@
       "TypedXml": {
         "type": "string",
         "description": "Typed XML of the same JSON values. Root response element; arrays use item children; type attributes preserve string/integer/number/boolean/null/object/array."
+      },
+      "GameDetailsInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "players",
+          "duration",
+          "publisher",
+          "languages",
+          "description_en",
+          "description_fr",
+          "contents_en",
+          "contents_fr",
+          "age",
+          "locations"
+        ],
+        "properties": {
+          "players": {
+            "type": "string",
+            "maxLength": 150
+          },
+          "duration": {
+            "type": "string",
+            "maxLength": 150
+          },
+          "publisher": {
+            "type": "string",
+            "maxLength": 150
+          },
+          "languages": {
+            "type": "string",
+            "maxLength": 150
+          },
+          "description_en": {
+            "type": "string",
+            "maxLength": 4000
+          },
+          "description_fr": {
+            "type": "string",
+            "maxLength": 4000
+          },
+          "contents_en": {
+            "type": "string",
+            "maxLength": 4000
+          },
+          "contents_fr": {
+            "type": "string",
+            "maxLength": 4000
+          },
+          "age": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "locations": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          "new_genre": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "new_genre_fr": {
+            "type": "string",
+            "maxLength": 80
+          }
+        }
+      },
+      "GameEditor": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "name": {
+            "type": "string"
+          },
+          "price": {
+            "type": "integer"
+          },
+          "stock": {
+            "type": "integer"
+          },
+          "genre": {
+            "type": "string"
+          },
+          "image": {
+            "type": "string"
+          },
+          "color": {
+            "type": "string"
+          },
+          "symbol": {
+            "type": "string"
+          },
+          "players": {
+            "type": "string",
+            "maxLength": 150
+          },
+          "duration": {
+            "type": "string",
+            "maxLength": 150
+          },
+          "publisher": {
+            "type": "string",
+            "maxLength": 150
+          },
+          "languages": {
+            "type": "string",
+            "maxLength": 150
+          },
+          "description_en": {
+            "type": "string",
+            "maxLength": 4000
+          },
+          "description_fr": {
+            "type": "string",
+            "maxLength": 4000
+          },
+          "contents_en": {
+            "type": "string",
+            "maxLength": 4000
+          },
+          "contents_fr": {
+            "type": "string",
+            "maxLength": 4000
+          },
+          "age": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "locations": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        }
       }
     },
     "responses": {

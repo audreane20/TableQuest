@@ -14,7 +14,7 @@ orders, reservations, carts, sessions and private configuration.
 ## Coworker: import an update without a terminal
 
 1. Pull the same branch containing the catalogue snapshot and product images.
-2. Start Apache and MySQL in Wampoon.
+2. Start Apache and MySQL in Wampoon. This snapshot requires the game-column migration described in GAME-COLUMNS.md before importing.
 3. In phpMyAdmin, select the existing TableQuest database.
 4. Use **Export → Quick → SQL → Go** to save a backup first.
 5. Pause checkouts and catalogue edits during the import.

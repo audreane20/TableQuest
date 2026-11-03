@@ -15,7 +15,7 @@ final class AdminModel
         return $q->fetch() ?: null;
     }
 
-    public function saveGame(?int $id, array $data, ?\Psr\Http\Message\UploadedFileInterface $image = null): void
+    public function saveGame(?int $id, array $data, ?\Psr\Http\Message\UploadedFileInterface $image = null): int
     {
         $game = [];
         foreach (['name','players','duration','publisher','languages','description_en','description_fr','contents_en','contents_fr'] as $key) {
@@ -53,9 +53,9 @@ final class AdminModel
                 $this->db->prepare($insert.' INTO genres (code,name_en,name_fr) VALUES (?,?,?)')->execute([$code,$newGenre,$newGenreFr]);
                 $game['genre'] = $code;
             }
-            if ($id) $this->db->prepare('UPDATE games SET data=? WHERE id=? AND deleted=0')->execute([json_encode($game,JSON_THROW_ON_ERROR),$id]);
-            else $this->db->prepare('INSERT INTO games (data) VALUES (?)')->execute([json_encode($game,JSON_THROW_ON_ERROR)]);
+            $id = GameRepository::save($this->db,$id,$game);
             $this->db->commit();
+            return $id;
         } catch (\Throwable $e) {
             $this->db->rollBack();
             if ($imagePath) unlink(__DIR__.'/../../public'.$imagePath);

@@ -279,3 +279,13 @@ Collection processing retrieves rows before filtering, sorting and paging in PHP
 The automated suites use SQLite. Their results do not establish complete MySQL compatibility, production readiness or a complete security audit.
 
 The submitted Git snapshot must include the reviewed local fixes before it can be identified as the locally tested version.
+
+## Website games update
+
+The normal admin games page now consumes the versioned API. Games use separate
+columns and a `game_locations` membership table. The games collection now uses
+SQL-level filtering, sorting and bounded pagination. See GAME-COLUMNS.md for the
+coordinated migration and checks. This supersedes earlier notes about JSON game
+storage, the separate client being necessary for game CRUD, and loading all game
+rows before filtering. The locations implementation and remaining representation,
+weather and submission limitations above are not claimed resolved by this update.

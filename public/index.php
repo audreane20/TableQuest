@@ -1,6 +1,13 @@
 <?php
 declare(strict_types=1);
 
+if (is_file(__DIR__.'/../var/maintenance.flag')) {
+    http_response_code(503);
+    header('Retry-After: 60');
+    echo 'TableQuest is updating. Please try again shortly.';
+    exit;
+}
+
 use App\Controller\PageController;
 use App\Controller\AuthController;
 use App\Model\UserModel;
@@ -150,6 +157,8 @@ $app->map(
     [$lab7Api, 'update']
 );
 $app->post('/api/v1/{resource:games|locations}', [$lab7Api, 'update']);
+$app->get('/api/v1/games/{id:[0-9]+}/editor', [$lab7Api, 'editor']);
+$app->post('/api/v1/games/{id:[0-9]+}/image', [$lab7Api, 'image']);
 $app->delete('/api/v1/{resource:games|locations}/{id:[0-9]+}', [$lab7Api, 'delete']);
 $app->get('/api/v1/{resource:locations}/{id:[0-9]+}', [$lab7Api, 'show']);
 $outing = new \App\Controller\OutingController(new \App\Service\Weather());

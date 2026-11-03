@@ -16,7 +16,7 @@ final class GameApiController
     // GET /api/v1/games
     public function index(Request $request, Response $response): Response
     {
-        $rows = $this->database->query('SELECT id, data FROM games WHERE deleted = 0 ORDER BY id')->fetchAll();
+        $rows = $this->database->query('SELECT id,name,price,genre,stock FROM games WHERE deleted = 0 ORDER BY id')->fetchAll();
 
         // An empty database result becomes [].
         $games = [];
@@ -32,7 +32,7 @@ final class GameApiController
     public function show(Request $request, Response $response, array $args
     ): Response {
         $statement = $this->database->prepare(
-            'SELECT id, data FROM games
+            'SELECT id,name,price,genre,stock FROM games
              WHERE id = :id AND deleted = 0'
         );
 
@@ -53,7 +53,7 @@ final class GameApiController
     // Convert stored data into the documented public API object.
     private function publicGame(array $row): array
     {
-        $data = json_decode($row['data'], true, 512, JSON_THROW_ON_ERROR);
+        $data = $row;
 
         return [
             'id' => (int) $row['id'],

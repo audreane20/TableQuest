@@ -31,7 +31,7 @@ verify(count($list['body']) === 6,'Expected six synthetic games');
 verify($emptyList['body'] === [],'Expected an empty array');
 verify($missing['body'] === ['error'=>'Game not found'],'Wrong missing-item response');
 $row = $before[0];
-$stored = json_decode($row['data'],true,512,JSON_THROW_ON_ERROR);
+$stored = $row;
 verify($item['body'] === $list['body'][0],'Item and list disagree');
 verify($item['body']['id'] === (int)$row['id'] && $item['body']['name'] === $stored['name'] && $item['body']['priceCents'] === $stored['price'],'Database and API disagree');
 foreach ($list['body'] as $game) {
@@ -42,11 +42,11 @@ foreach ($list['body'] as $game) {
 try {
     $changed = $stored;
     $changed['name'] = 'Database proof';
-    $db->prepare('UPDATE games SET data=? WHERE id=1')->execute([json_encode($changed,JSON_THROW_ON_ERROR)]);
+    $db->prepare('UPDATE games SET name=? WHERE id=1')->execute([$changed['name']]);
     verify(getJson($base.'/api/v1/games/1',200)['body']['name'] === 'Database proof','Item response is stale/hardcoded');
     verify(getJson($base.'/api/v1/games',200)['body'][0]['name'] === 'Database proof','List response is stale/hardcoded');
 } finally {
-    $db->prepare('UPDATE games SET data=? WHERE id=1')->execute([$row['data']]);
+    $db->prepare('UPDATE games SET name=? WHERE id=1')->execute([$row['name']]);
 }
 verify($before === $db->query('SELECT * FROM games ORDER BY id')->fetchAll(PDO::FETCH_ASSOC),'Fixture was not restored');
 verify(getJson($base.'/api/v1/games',200)['body'] === $list['body'],'Populated response changed after empty test');

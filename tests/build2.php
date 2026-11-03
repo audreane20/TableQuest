@@ -22,6 +22,8 @@ $fake = new class extends App\Service\Weather {
 function app2(?array $user): Slim\App {
     global $db,$fake;
     $app=AppFactory::create(); $api=new Lab7ApiController($db,$user);
+    $app->get('/api/v1/games/{id:[0-9]+}/editor',[$api,'editor']);
+    $app->post('/api/v1/games/{id:[0-9]+}/image',[$api,'image']);
     $app->get('/api/v1/client-session',[$api,'session']);
     $app->get('/api/v1/{resource:games|locations}',[$api,'index']);
     $app->post('/api/v1/{resource:games|locations}',[$api,'update']);
@@ -69,7 +71,7 @@ check2(req2('POST','/api/v1/games',json_encode($payload),[],app2(['is_admin'=>0]
 check2(req2('DELETE','/api/v1/games/'.$id)[0]===204,'Delete returns 204');
 check2(req2('GET','/api/v1/games/'.$id)[0]===404,'Deleted item hidden');
 check2(req2('DELETE','/api/v1/games/'.$id)[0]===204,'Repeated delete is harmless');
-$db->exec("UPDATE games SET data=json_set(data,'$.stock',10) WHERE id IN (1,2)");
+$db->exec("UPDATE games SET stock=10 WHERE id IN (1,2)");
 $tied=req2('GET','/api/v1/games?name=a&sort=stock&limit=50')[1]['data'];
 check2(array_column(array_filter($tied,fn($g)=>$g['stock']===10),'id')===[1,2],'Equal sort values use unique ID tie-breaker');
 function xml2(SimpleXMLElement $n): mixed {

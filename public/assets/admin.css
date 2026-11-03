@@ -3,3 +3,4 @@
 .stock-good{color:#166534;background:#eaf7ed;border-color:#66a87a}
 @media(min-width:651px) and (max-width:1000px){.admin-stats{grid-template-columns:repeat(2,1fr)}}
 [data-image-preview]{margin:0;max-width:100%}[data-preview-image]{display:block;max-width:100%;height:auto;max-height:280px;object-fit:contain}[data-image-error]:empty{display:none}
+.admin-inline-stock{display:flex;gap:8px;align-items:center;margin-top:10px;max-width:240px}.admin-inline-stock input{min-width:70px;max-width:110px}.admin-inline-stock button{white-space:nowrap}[data-game-message]:empty,[data-game-editor-message]:empty{display:none}[data-game-table][aria-busy=true]{opacity:.65}[data-game-filters] label{flex:1 1 130px}[data-game-editor-message][role=alert],[data-game-message][role=alert]{color:#a51d19;font-weight:600}

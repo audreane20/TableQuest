@@ -3,6 +3,7 @@
 {% block content %}
 <section class="container admin-area">
   {% include 'admin-heading.html.twig' %}
+  {% if tab == 'games' %}{% include 'admin-games.html.twig' %}{% else %}
   {% if tab == 'customers' %}<form class="admin-filters" method="get" action="{{ url('/admin') }}"><input type="hidden" name="tab" value="customers"><label>{{ t('admin_customer_search') }}<input type="search" name="q" value="{{ filters.q }}" maxlength="200" placeholder="{{ t('admin_customer_search_hint') }}"></label><button class="button">{{ t('admin_filter') }}</button><a href="{{ url('/admin') }}?tab=customers">{{ t('admin_reset') }}</a></form><p>{{ t('admin_address_search_note') }}</p>{% endif %}
   {% if tab == 'games' %}{% include 'admin-stock-warnings.html.twig' %}{% endif %}
   {% if tab != 'customers' %}<p><a class="button" href="{{ url('/admin/' ~ tab ~ '/new') }}">+ {{ t('admin_create') }}</a></p>{% endif %}
@@ -25,5 +26,5 @@
     </tr>{% else %}<tr><td colspan="5">{{ t('admin_empty') }}</td></tr>{% endfor %}</tbody>
   </table></div>
   <nav class="admin-tabs" aria-label="{{ t('admin_pages') }}">{% if previous %}<a class="button outline" href="{{ previous }}">← {{ t('admin_previous') }}</a>{% endif %}<span>{{ t('admin_page') }} {{ page }}</span>{% if next %}<a class="button outline" href="{{ next }}">{{ t('admin_next') }} →</a>{% endif %}</nav>
-</section>
+{% endif %}</section>
 {% endblock %}

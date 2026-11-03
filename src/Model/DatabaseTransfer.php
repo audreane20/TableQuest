@@ -10,7 +10,7 @@ final class DatabaseTransfer
     public const TABLES = [
         'users', 'reservations', 'games', 'auth_attempts', 'account_security',
         'account_tokens', 'admin_users', 'cart_items', 'favorites', 'reservation_slots',
-        'genres', 'orders', 'order_items', 'order_notifications', 'checkout_holds',
+        'game_locations', 'genres', 'orders', 'order_items', 'order_notifications', 'checkout_holds',
     ];
 
     public static function copy(PDO $source, PDO $target): array
@@ -19,6 +19,9 @@ final class DatabaseTransfer
         $source->beginTransaction();
         try {
             $target->beginTransaction();
+            if (in_array('data', GameSchema::columns($source), true)) {
+                throw new RuntimeException('Legacy game storage: back up and migrate the source game columns before transferring to this schema.');
+            }
             // Genres are seeded during connection; all other tables must be empty.
             foreach (self::TABLES as $table) {
                 if ($table !== 'genres' && (int)$target->query("SELECT COUNT(*) FROM `$table`")->fetchColumn() !== 0) {

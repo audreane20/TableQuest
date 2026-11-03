@@ -1,0 +1,20 @@
+{
+  "date": "2026-11-03",
+  "scope": "Website admin games API integration and conversion of game storage to columns",
+  "suites": {
+    "regression": 453,
+    "game_column_migration": 17,
+    "build2_api": 48,
+    "admin_game_api": 23,
+    "full_http": 15
+  },
+  "total": 556,
+  "mysql_migration": "Passed against a temporary copy of the live catalogue, repeated migration verified",
+  "mysql_catalogue_import": "Passed; repeated import, stable local IDs and receipts verified",
+  "browser": "Synthetic isolated site: create, read/edit full details, stock PATCH, filtering, pagination and confirmed removal verified",
+  "live_data": "7 original game records and IDs preserved; account/order/receipt/cart/reservation table hashes unchanged",
+  "limits": [
+    "Browser mutations used synthetic SQLite fixtures, not live customer data.",
+    "This does not complete deferred formats, all other resource workflows, or submission evidence."
+  ]
+}

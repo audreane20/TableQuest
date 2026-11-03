@@ -13,6 +13,8 @@ final class Database
             $pdo->exec('PRAGMA busy_timeout = 5000');
             $pdo->exec(self::sqliteSchema(file_get_contents(__DIR__.'/../../db/tablequest-phpmyadmin.sql')));
         }
+        if (in_array('data', GameSchema::columns($pdo), true)) throw new \RuntimeException('Run the backed-up game-column migration before using this version.');
+        $pdo->exec('CREATE TABLE IF NOT EXISTS game_locations (game_id INTEGER NOT NULL,location_id INTEGER NOT NULL,PRIMARY KEY(game_id,location_id),FOREIGN KEY(game_id) REFERENCES games(id) ON DELETE CASCADE)');
         $auto = $pdo->getAttribute(PDO::ATTR_DRIVER_NAME) === 'mysql' ? 'AUTO_INCREMENT' : 'AUTOINCREMENT';
         $pdo->exec("CREATE TABLE IF NOT EXISTS locations (id INTEGER PRIMARY KEY $auto, data TEXT NOT NULL, deleted INTEGER NOT NULL DEFAULT 0)");
         self::ensurePhoneColumns($pdo);

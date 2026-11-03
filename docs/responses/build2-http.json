@@ -1,5 +1,5 @@
 {
-    "php": "8.3.6",
+    "php": "8.5.1",
     "database": "isolated SQLite fixtures",
     "mode": "Full public/index.php HTTP routes, cookie login and forced weather failure; no browser rendering or live provider claim",
     "passed": 15,

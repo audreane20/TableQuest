@@ -343,11 +343,10 @@ final class Lab7ApiController
         if ($creating) {
             // Defaults keep the existing shop/detail templates compatible with API-created games.
             $stored = $resource === 'games'
-                ? ['players'=>'2–4','age'=>8,'duration'=>'30','color'=>'sage','symbol'=>'✦',
+                ? ['players'=>'2–4','age'=>8,'duration'=>'30',
                    'publisher'=>'','languages'=>'EN / FR','locations'=>[],
                    'description_en'=>'','description_fr'=>'','contents_en'=>'','contents_fr'=>'']
                 : ['color'=>'sage','accessible'=>true];
-            if ($resource === 'games') $stored = array_replace($stored, \App\Model\AdminModel::randomDecoration());
         } else {
             $statement = $this->database->prepare("SELECT * FROM $resource WHERE id = :id AND deleted = 0");
             $statement->execute(['id'=>(int)$args['id']]);

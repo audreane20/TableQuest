@@ -10,7 +10,7 @@ final class GameSchema
     public const COLUMNS = ['name'=>"VARCHAR(150) NOT NULL DEFAULT ''",'price'=>'INTEGER NOT NULL DEFAULT 0',
         'stock'=>'INTEGER NOT NULL DEFAULT 0','genre'=>"VARCHAR(64) NOT NULL DEFAULT 'family'",'players'=>"VARCHAR(150) NOT NULL DEFAULT ''",
         'age'=>'INTEGER NOT NULL DEFAULT 0','duration'=>"VARCHAR(150) NOT NULL DEFAULT ''",'publisher'=>"VARCHAR(150) NOT NULL DEFAULT ''",
-        'languages'=>"VARCHAR(150) NOT NULL DEFAULT ''",'color'=>"VARCHAR(30) NOT NULL DEFAULT 'sage'",'symbol'=>"VARCHAR(30) NOT NULL DEFAULT ''",
+        'languages'=>"VARCHAR(150) NOT NULL DEFAULT ''",
         'image'=>"VARCHAR(255) NOT NULL DEFAULT ''",'description_en'=>"TEXT NOT NULL DEFAULT ''",'description_fr'=>"TEXT NOT NULL DEFAULT ''",
         'contents_en'=>"TEXT NOT NULL DEFAULT ''",'contents_fr'=>"TEXT NOT NULL DEFAULT ''"];
     public static function columns(PDO $db): array
@@ -28,7 +28,7 @@ final class GameSchema
         foreach ($rows as $row) {
             $game=json_decode($row['data'],true,512,JSON_THROW_ON_ERROR);
             if (!is_array($game) || !isset($game['name']) || !is_string($game['name'])) throw new RuntimeException('Invalid legacy game; migration stopped.');
-            if (array_diff(array_keys($game),[...array_keys(GameRepository::DEFAULTS),'id','locations','deleted'])) throw new RuntimeException('Unknown legacy game fields; preserve and map these before migration.');
+            if (array_diff(array_keys($game),[...array_keys(GameRepository::DEFAULTS),'id','locations','deleted','color','symbol'])) throw new RuntimeException('Unknown legacy game fields; preserve and map these before migration.');
             foreach ($game as $key=>$value) {
                 if (in_array($key,['id','deleted'],true)) continue;
                 if ($key==='locations') {
@@ -50,7 +50,7 @@ final class GameSchema
                 $query=$db->prepare('SELECT * FROM games WHERE id=?'); $query->execute([$id]);
                 $actual=GameRepository::hydrate($db,$query->fetch(PDO::FETCH_ASSOC));
                 foreach (array_replace(GameRepository::DEFAULTS,$game) as $key=>$value) {
-                    if(in_array($key,['id','deleted'],true)) continue;
+                    if(in_array($key,['id','deleted','color','symbol'],true)) continue;
                     if($key==='locations') { $expected=array_values(array_unique($value));sort($expected);if($actual[$key]!==$expected) throw new RuntimeException('Location verification failed.'); }
                     elseif((string)($actual[$key]??'')!==(string)$value) throw new RuntimeException('Game verification failed for '.$key);
                 }

@@ -473,7 +473,7 @@
           <mxGeometry height="28" width="180" x="360" y="44" as="geometry" />
         </mxCell>
         <mxCell id="games" parent="1" style="swimlane;html=0;startSize=44;horizontal=1;fillColor=none;swimlaneFillColor=none;strokeColor=#000000;fontColor=#000000;fontSize=23;fontStyle=1;align=left;spacingLeft=15;collapsible=0;rounded=0;" value="games" vertex="1">
-          <mxGeometry height="548" width="540" x="1350" y="900" as="geometry" />
+          <mxGeometry height="492.0" width="540" x="1350" y="900" as="geometry" />
         </mxCell>
         <mxCell id="games-header" parent="games" style="rounded=0;html=0;fillColor=none;strokeColor=#000000;fontColor=#000000;fontSize=23;fontStyle=1;align=left;spacingLeft=15;" value="games" vertex="1">
           <mxGeometry height="44" width="540" as="geometry" />
@@ -993,77 +993,59 @@
         <mxCell id="games-column-9-2" parent="games" style="text;html=0;strokeColor=none;fillColor=none;align=left;spacingLeft=12;fontSize=18;fontColor=#000000;" value="VARCHAR(150)" vertex="1">
           <mxGeometry height="28" width="180" x="360" y="296" as="geometry" />
         </mxCell>
-        <mxCell id="games-column-10-0" parent="games" style="text;html=0;strokeColor=none;fillColor=none;align=left;spacingLeft=12;fontSize=18;fontColor=#000000;" value="" vertex="1">
-          <mxGeometry height="28" width="90" x="0" y="324" as="geometry" />
-        </mxCell>
-        <mxCell id="games-column-10-1" parent="games" style="text;html=0;strokeColor=none;fillColor=none;align=left;spacingLeft=12;fontSize=18;fontColor=#000000;" value="color" vertex="1">
-          <mxGeometry height="28" width="270" x="90" y="324" as="geometry" />
-        </mxCell>
-        <mxCell id="games-column-10-2" parent="games" style="text;html=0;strokeColor=none;fillColor=none;align=left;spacingLeft=12;fontSize=18;fontColor=#000000;" value="VARCHAR(30)" vertex="1">
-          <mxGeometry height="28" width="180" x="360" y="324" as="geometry" />
-        </mxCell>
-        <mxCell id="games-column-11-0" parent="games" style="text;html=0;strokeColor=none;fillColor=none;align=left;spacingLeft=12;fontSize=18;fontColor=#000000;" value="" vertex="1">
-          <mxGeometry height="28" width="90" x="0" y="352" as="geometry" />
-        </mxCell>
-        <mxCell id="games-column-11-1" parent="games" style="text;html=0;strokeColor=none;fillColor=none;align=left;spacingLeft=12;fontSize=18;fontColor=#000000;" value="symbol" vertex="1">
-          <mxGeometry height="28" width="270" x="90" y="352" as="geometry" />
-        </mxCell>
-        <mxCell id="games-column-11-2" parent="games" style="text;html=0;strokeColor=none;fillColor=none;align=left;spacingLeft=12;fontSize=18;fontColor=#000000;" value="VARCHAR(30)" vertex="1">
-          <mxGeometry height="28" width="180" x="360" y="352" as="geometry" />
-        </mxCell>
         <mxCell id="games-column-12-0" parent="games" style="text;html=0;strokeColor=none;fillColor=none;align=left;spacingLeft=12;fontSize=18;fontColor=#000000;" value="" vertex="1">
-          <mxGeometry height="28" width="90" x="0" y="380" as="geometry" />
+          <mxGeometry height="28" width="90" x="0" y="324.0" as="geometry" />
         </mxCell>
         <mxCell id="games-column-12-1" parent="games" style="text;html=0;strokeColor=none;fillColor=none;align=left;spacingLeft=12;fontSize=18;fontColor=#000000;" value="image" vertex="1">
-          <mxGeometry height="28" width="270" x="90" y="380" as="geometry" />
+          <mxGeometry height="28" width="270" x="90" y="324.0" as="geometry" />
         </mxCell>
         <mxCell id="games-column-12-2" parent="games" style="text;html=0;strokeColor=none;fillColor=none;align=left;spacingLeft=12;fontSize=18;fontColor=#000000;" value="VARCHAR(255)" vertex="1">
-          <mxGeometry height="28" width="180" x="360" y="380" as="geometry" />
+          <mxGeometry height="28" width="180" x="360" y="324.0" as="geometry" />
         </mxCell>
         <mxCell id="games-column-13-0" parent="games" style="text;html=0;strokeColor=none;fillColor=none;align=left;spacingLeft=12;fontSize=18;fontColor=#000000;" value="" vertex="1">
-          <mxGeometry height="28" width="90" x="0" y="408" as="geometry" />
+          <mxGeometry height="28" width="90" x="0" y="352.0" as="geometry" />
         </mxCell>
         <mxCell id="games-column-13-1" parent="games" style="text;html=0;strokeColor=none;fillColor=none;align=left;spacingLeft=12;fontSize=18;fontColor=#000000;" value="description_en" vertex="1">
-          <mxGeometry height="28" width="270" x="90" y="408" as="geometry" />
+          <mxGeometry height="28" width="270" x="90" y="352.0" as="geometry" />
         </mxCell>
         <mxCell id="games-column-13-2" parent="games" style="text;html=0;strokeColor=none;fillColor=none;align=left;spacingLeft=12;fontSize=18;fontColor=#000000;" value="TEXT" vertex="1">
-          <mxGeometry height="28" width="180" x="360" y="408" as="geometry" />
+          <mxGeometry height="28" width="180" x="360" y="352.0" as="geometry" />
         </mxCell>
         <mxCell id="games-column-14-0" parent="games" style="text;html=0;strokeColor=none;fillColor=none;align=left;spacingLeft=12;fontSize=18;fontColor=#000000;" value="" vertex="1">
-          <mxGeometry height="28" width="90" x="0" y="436" as="geometry" />
+          <mxGeometry height="28" width="90" x="0" y="380.0" as="geometry" />
         </mxCell>
         <mxCell id="games-column-14-1" parent="games" style="text;html=0;strokeColor=none;fillColor=none;align=left;spacingLeft=12;fontSize=18;fontColor=#000000;" value="description_fr" vertex="1">
-          <mxGeometry height="28" width="270" x="90" y="436" as="geometry" />
+          <mxGeometry height="28" width="270" x="90" y="380.0" as="geometry" />
         </mxCell>
         <mxCell id="games-column-14-2" parent="games" style="text;html=0;strokeColor=none;fillColor=none;align=left;spacingLeft=12;fontSize=18;fontColor=#000000;" value="TEXT" vertex="1">
-          <mxGeometry height="28" width="180" x="360" y="436" as="geometry" />
+          <mxGeometry height="28" width="180" x="360" y="380.0" as="geometry" />
         </mxCell>
         <mxCell id="games-column-15-0" parent="games" style="text;html=0;strokeColor=none;fillColor=none;align=left;spacingLeft=12;fontSize=18;fontColor=#000000;" value="" vertex="1">
-          <mxGeometry height="28" width="90" x="0" y="464" as="geometry" />
+          <mxGeometry height="28" width="90" x="0" y="408.0" as="geometry" />
         </mxCell>
         <mxCell id="games-column-15-1" parent="games" style="text;html=0;strokeColor=none;fillColor=none;align=left;spacingLeft=12;fontSize=18;fontColor=#000000;" value="contents_en" vertex="1">
-          <mxGeometry height="28" width="270" x="90" y="464" as="geometry" />
+          <mxGeometry height="28" width="270" x="90" y="408.0" as="geometry" />
         </mxCell>
         <mxCell id="games-column-15-2" parent="games" style="text;html=0;strokeColor=none;fillColor=none;align=left;spacingLeft=12;fontSize=18;fontColor=#000000;" value="TEXT" vertex="1">
-          <mxGeometry height="28" width="180" x="360" y="464" as="geometry" />
+          <mxGeometry height="28" width="180" x="360" y="408.0" as="geometry" />
         </mxCell>
         <mxCell id="games-column-16-0" parent="games" style="text;html=0;strokeColor=none;fillColor=none;align=left;spacingLeft=12;fontSize=18;fontColor=#000000;" value="" vertex="1">
-          <mxGeometry height="28" width="90" x="0" y="492" as="geometry" />
+          <mxGeometry height="28" width="90" x="0" y="436.0" as="geometry" />
         </mxCell>
         <mxCell id="games-column-16-1" parent="games" style="text;html=0;strokeColor=none;fillColor=none;align=left;spacingLeft=12;fontSize=18;fontColor=#000000;" value="contents_fr" vertex="1">
-          <mxGeometry height="28" width="270" x="90" y="492" as="geometry" />
+          <mxGeometry height="28" width="270" x="90" y="436.0" as="geometry" />
         </mxCell>
         <mxCell id="games-column-16-2" parent="games" style="text;html=0;strokeColor=none;fillColor=none;align=left;spacingLeft=12;fontSize=18;fontColor=#000000;" value="TEXT" vertex="1">
-          <mxGeometry height="28" width="180" x="360" y="492" as="geometry" />
+          <mxGeometry height="28" width="180" x="360" y="436.0" as="geometry" />
         </mxCell>
         <mxCell id="games-column-17-0" parent="games" style="text;html=0;strokeColor=none;fillColor=none;align=left;spacingLeft=12;fontSize=18;fontColor=#000000;" value="" vertex="1">
-          <mxGeometry height="28" width="90" x="0" y="520" as="geometry" />
+          <mxGeometry height="28" width="90" x="0" y="464.0" as="geometry" />
         </mxCell>
         <mxCell id="games-column-17-1" parent="games" style="text;html=0;strokeColor=none;fillColor=none;align=left;spacingLeft=12;fontSize=18;fontColor=#000000;" value="deleted" vertex="1">
-          <mxGeometry height="28" width="270" x="90" y="520" as="geometry" />
+          <mxGeometry height="28" width="270" x="90" y="464.0" as="geometry" />
         </mxCell>
         <mxCell id="games-column-17-2" parent="games" style="text;html=0;strokeColor=none;fillColor=none;align=left;spacingLeft=12;fontSize=18;fontColor=#000000;" value="INTEGER" vertex="1">
-          <mxGeometry height="28" width="180" x="360" y="520" as="geometry" />
+          <mxGeometry height="28" width="180" x="360" y="464.0" as="geometry" />
         </mxCell>
         <mxCell id="game_locations" parent="1" style="swimlane;html=0;startSize=44;horizontal=1;fillColor=none;swimlaneFillColor=none;strokeColor=#000000;fontColor=#000000;fontSize=23;fontStyle=1;align=left;spacingLeft=15;collapsible=0;rounded=0;" value="game_locations" vertex="1">
           <mxGeometry height="100" width="540" x="2000" y="1180" as="geometry" />

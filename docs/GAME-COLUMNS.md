@@ -1,8 +1,7 @@
 # Games as database columns
 
 Games now use separate fields in `games`: `id`, `name`, `price` (CAD cents),
-`stock`, `genre`, `players`, `age`, `duration`, `publisher`, `languages`, `color`,
-`symbol`, `image`, bilingual `description_en` / `description_fr` and
+`stock`, `genre`, `players`, `age`, `duration`, `publisher`, `languages`, `image`, bilingual `description_en` / `description_fr` and
 `contents_en` / `contents_fr`, plus the existing `deleted` flag.
 `game_locations` stores one row for each game/location membership. Its composite
 primary key prevents duplicate memberships; its game foreign key preserves
@@ -67,3 +66,7 @@ nodes and the existing API policy logs request IDs without form bodies/secrets.
 ## Readable category identifiers
 
 Custom categories now use readable identifiers such as `classic-card-games` instead of generated hashes. The explicit `bin/migrate-game-columns.php` utility also migrates old hashed category codes transactionally, preserving English/French labels and updating game references. It saves a private recovery snapshot before category changes. Existing category names are reused; slug collisions get numeric suffixes. This does not modify receipt/order data.
+
+## Decoration is generated
+
+Game colour and symbol are generated from the game ID for display only. They are not database columns or shared catalogue fields. Run `bin/remove-game-decoration.php` after updating an existing installation; it saves a private game backup, removes only those two columns and verifies the remaining values. New schemas already omit them.

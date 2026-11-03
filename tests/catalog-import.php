@@ -26,7 +26,7 @@ try {
     if($db->query('SELECT details FROM orders WHERE id=1')->fetchColumn()!=='retain this receipt')throw new RuntimeException('Receipt changed');
     if((int)$db->query("SELECT id FROM games WHERE LOWER(name)='uno'")->fetchColumn()!==41)throw new RuntimeException('UNO ID changed');
     foreach($source as $row) {
-        $expected=$row;unset($expected['id']);
+        $expected=$row;unset($expected['id'],$expected['color'],$expected['symbol']);
         if(isset($expected['image']) && str_starts_with($expected['image'],'/assets/uploads/games/')) {
             $image=__DIR__.'/../public'.$expected['image'];$type=getimagesize($image)[2];$ext=[IMAGETYPE_JPEG=>'jpg',IMAGETYPE_PNG=>'png',IMAGETYPE_WEBP=>'webp'][$type];
             $expected['image']='/assets/games/shared/'.hash_file('sha256',$image).'.'.$ext;
@@ -34,7 +34,7 @@ try {
         }
         $q=$db->prepare('SELECT * FROM games WHERE LOWER(TRIM(name))=?');$q->execute([mb_strtolower(trim($expected['name']))]);$rows=$q->fetchAll();
         if(count($rows)!==1)throw new RuntimeException('Missing or duplicated game');
-        $actual=App\Model\GameRepository::hydrate($db,$rows[0]);unset($actual['id']);
+        $actual=App\Model\GameRepository::hydrate($db,$rows[0]);unset($actual['id'],$actual['color'],$actual['symbol']);
         if($actual!=$expected)throw new RuntimeException('Catalogue fields or memberships differ');
     }
     echo 'PASS: '.count($source).' normalized games, memberships and images match; repeated import stable; local IDs and receipts preserved.'.PHP_EOL;

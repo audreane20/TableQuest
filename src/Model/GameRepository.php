@@ -7,8 +7,18 @@ use PDO;
 final class GameRepository
 {
     public const DEFAULTS = ['name'=>'','price'=>0,'stock'=>0,'genre'=>'family','players'=>'2–4','age'=>8,
-        'duration'=>'30','publisher'=>'','languages'=>'EN / FR','color'=>'sage','symbol'=>'✦','image'=>'',
+        'duration'=>'30','publisher'=>'','languages'=>'EN / FR','image'=>'',
         'description_en'=>'','description_fr'=>'','contents_en'=>'','contents_fr'=>''];
+    // Stable pseudo-random decoration is presentation data, never a stored game field.
+    public static function decorate(array $game): array
+    {
+        $hash = hash('sha256', 'TableQuest game decoration:'.($game['id'] ?? 0));
+        $colors = ['sage','plum','ochre','rust'];
+        $symbols = ['✦','⬡','☾','↗'];
+        $game['color'] = $colors[hexdec($hash[0]) % count($colors)];
+        $game['symbol'] = $symbols[hexdec($hash[1]) % count($symbols)];
+        return $game;
+    }
     public static function hydrate(PDO $db, array $row): array
     {
         foreach (['id','price','stock','age','deleted'] as $key) if (isset($row[$key])) $row[$key]=(int)$row[$key];
@@ -16,7 +26,7 @@ final class GameRepository
         $query->execute([$row['id']]);
         $row['locations']=array_map('intval',$query->fetchAll(PDO::FETCH_COLUMN));
         if (($row['image']??'')==='') unset($row['image']);
-        return $row;
+        return self::decorate($row);
     }
     public static function all(PDO $db, bool $includeDeleted=false): array
     {
@@ -27,7 +37,7 @@ final class GameRepository
             foreach (['id','price','stock','age','deleted'] as $key) $row[$key]=(int)$row[$key];
             $row['locations']=$memberships[$row['id']]??[];
             if ($row['image']==='') unset($row['image']);
-            $games[$row['id']]=$row;
+            $games[$row['id']]=self::decorate($row);
         }
         return $games;
     }

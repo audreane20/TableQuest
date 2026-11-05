@@ -86,6 +86,15 @@ Prepared values, allowed sort identifiers, common validation/errors and structur
 
 Current versioned coverage: JSON/XML/YAML request bodies and responses, with the image upload exception documented in REPRESENTATIONS.md. Check the same values and types across all three formats.
 
+To demonstrate input formats, keep the test game and send these Postman requests before removing it:
+
+1. Select **XML stock PATCH**. Set `Content-Type: application/xml` and `Accept: application/json`. The raw body is `<request type="object"><stock type="integer">7</stock></request>`. Expect 200 and stock 7.
+2. Select **YAML stock PATCH**. Set `Content-Type: application/yaml` and `Accept: application/json`. The raw body is `stock: 7`. Expect 200 and stock 7.
+3. Change the YAML value to `stock: "7"`. Expect 422 because stock must be an integer. Restore the valid request afterward.
+4. Read the game again to confirm persistence. Content-Type describes the body you send; Accept chooses the response format. They can be different.
+
+The representation suite also tests the complete create/read/PUT/PATCH/DELETE workflow in all three formats, including nested details, French text and location arrays. No main-database game is changed by those automated tests.
+
 Now remove only your disposable game using step 3. Confirm DELETE 204 and read-after-delete 404.
 
 ## 7. B2-06: composite service on the normal booking page
@@ -103,7 +112,7 @@ An out-of-forecast date is a separate case, not proof of a provider outage. The 
 ## 8. B2-07: evidence, review and submission
 
 1. Save screenshots showing the real admin page and Network request for create/edit/stock/remove, collection navigation, JSON/XML comparison and booking composite. Hide credentials, cookies and CSRF tokens before sharing.
-2. Record expected and actual status/output. The automated suites are separate supporting evidence: 453 regression checks, 48 Build 2 API checks, 23 admin-game API checks, 17 game-column migration checks, 9 readable-genre checks and 21 HTTP checks and 22 additional representation checks (593 total). They mainly use isolated SQLite data; they do not replace a live MySQL website walkthrough.
+2. Record expected and actual status/output. The automated suites are separate supporting evidence: 453 regression checks, 48 Build 2 API checks, 23 admin-game API checks, 17 game-column migration checks, 9 readable-genre checks and 21 HTTP checks and 43 additional representation checks (614 total). They mainly use isolated SQLite data; they do not replace a live MySQL website walkthrough.
 3. Show **docs/SCHEMA.md**, the checked-in draw.io diagrams, **docs/openapi.yaml**, the Postman collection and **docs/BUILD2-MANIFEST.md**. Identify completed, partial and deferred work.
 4. On GitHub select branch **build2-deliverable**. Open the latest reviewed commit and copy its full SHA for your release packet. A collaborator must pull that branch and update their local catalogue snapshot to see shared games/stock; separate localhost databases do not synchronize automatically.
 5. Record actual owners and human reviewers in the project board/manifest. Confirm teacher access. Do not claim an unperformed review.

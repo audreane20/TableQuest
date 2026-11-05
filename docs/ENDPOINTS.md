@@ -6,7 +6,7 @@ Base: `/api/v1`. See [OpenAPI](openapi.yaml), [setup/demo](BUILD2-WALKTHROUGH.md
 |---|---|---|
 | GET | /games | Original Build 1 array when no query; controlled collections use data/metadata/links |
 | GET | /games/{gameId} | 200 game or 404 |
-| POST | /games | Admin + CSRF, JSON body; 201 and Location |
+| POST | /games | Admin + CSRF, JSON/XML/YAML body; 201 and Location |
 | PUT | /games/{gameId} | Admin + CSRF; all editable public fields, preserve template fields |
 | PATCH | /games/{gameId} | Admin + CSRF; stock integer |
 | DELETE | /games/{gameId} | Admin + CSRF; soft delete, 204 |

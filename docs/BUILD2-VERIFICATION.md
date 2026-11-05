@@ -1,6 +1,6 @@
 # Build 2 verification record
 
-Checked November 3 2026 on the local build2-deliverable working tree. Committed base: 308098c. The working tree also contains earlier uncommitted work and the fixes from this review; the base SHA is not a submitted snapshot of those changes. The cached lab7-client-updated commit 3bfed14 is already an ancestor. No commit, merge, push or submission was performed.
+Checked November 5, 2026 on the local build2-deliverable working tree. Current committed base: 959bdd9. The expanded representation tests and this verification update are local changes after that base. No commit or push was performed during this review.
 
 ## Results
 
@@ -12,8 +12,8 @@ Checked November 3 2026 on the local build2-deliverable working tree. Committed 
 | tests/game-columns.php | 17 | Disposable game-column migration |
 | tests/genre-codes.php | 9 | Readable category codes |
 | tests/build2-http.php | 21 | Real HTTP routes login CSRF JSON XML YAML and controlled upstream failure |
-| tests/representations.php additional | 22 | Format equivalence parsing bounds hostile inputs and field-level validation |
-| Total without repeated Build 2 checks | 593 | Isolated fixtures |
+| tests/representations.php additional | 43 | Full CRUD in JSON/XML/YAML, nested values, parsing bounds and field validation |
+| Total without repeated Build 2 checks | 614 | Isolated fixtures |
 
 The admin and representation suites each include the 48 Build 2 checks. Count those 48 only once. Reports are in docs/responses/build2-current.json, build2-http.json and representations-current.json. The suites use in-memory SQLite or var/build1 fixtures. They do not validate live MySQL concurrency or current remote provider connectivity. Image tests use a synthetic upload and remove it afterwards.
 

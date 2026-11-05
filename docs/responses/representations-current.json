@@ -1,7 +1,7 @@
 {
-    "testedAt": "2026-11-03T18:24:01-05:00",
+    "testedAt": "2026-11-05T11:16:02-05:00",
     "database": "isolated SQLite in memory",
-    "passed": 22,
+    "passed": 43,
     "checks": [
         "YAML collection preserves JSON values and integer types",
         "application/json input persists stock",
@@ -24,6 +24,27 @@
         "YAML degraded composite preserves boolean and null values",
         "Empty filtered collection supports YAML",
         "YAML preserves false patio",
-        "XML preserves true patio"
+        "XML preserves true patio",
+        "application/json creates a game with typed values",
+        "application/json preserves nested details, accents and location arrays",
+        "application/json creation has matching database readback",
+        "application/json PUT updates game details",
+        "application/json PATCH changes only stock",
+        "application/json DELETE returns no content",
+        "application/json removed game is no longer returned",
+        "application/xml creates a game with typed values",
+        "application/xml preserves nested details, accents and location arrays",
+        "application/xml creation has matching database readback",
+        "application/xml PUT updates game details",
+        "application/xml PATCH changes only stock",
+        "application/xml DELETE returns no content",
+        "application/xml removed game is no longer returned",
+        "application/yaml creates a game with typed values",
+        "application/yaml preserves nested details, accents and location arrays",
+        "application/yaml creation has matching database readback",
+        "application/yaml PUT updates game details",
+        "application/yaml PATCH changes only stock",
+        "application/yaml DELETE returns no content",
+        "application/yaml removed game is no longer returned"
     ]
 }

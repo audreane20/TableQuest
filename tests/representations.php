@@ -68,6 +68,48 @@ check2(req2('PATCH', '/api/v1/locations/1', "patio: false\n",
 $xml = '<request type="object"><patio type="boolean">true</patio></request>';
 check2(req2('PATCH', '/api/v1/locations/1', $xml,
     ['Content-Type' => 'application/xml'])[1]['patio'] === true, 'XML preserves true patio');
+
+// Run the same complete game workflow in every supported request format.
+function formatTestXml(mixed $value, string $name = 'request'): string
+{
+    $type = is_array($value) ? (array_is_list($value) ? 'array' : 'object')
+        : (is_int($value) ? 'integer' : (is_bool($value) ? 'boolean' : 'string'));
+    $content = '';
+    if (is_array($value)) {
+        foreach ($value as $key => $child) {
+            $content .= formatTestXml($child, is_int($key) ? 'item' : $key);
+        }
+    } else {
+        $content = htmlspecialchars(is_bool($value) ? ($value ? 'true' : 'false') : (string)$value, ENT_XML1 | ENT_QUOTES, 'UTF-8');
+    }
+    return '<'.$name.' type="'.$type.'">'.$content.'</'.$name.'>';
+}
+foreach (['application/json','application/xml','application/yaml'] as $mediaType) {
+    $encode = static fn(array $value): string => match ($mediaType) {
+        'application/xml' => formatTestXml($value),
+        'application/yaml' => Symfony\Component\Yaml\Yaml::dump($value, 10, 2),
+        default => json_encode($value, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE),
+    };
+    $formatPayload = ['name'=>'Format café & cards','genre'=>'family','priceCents'=>2500,'stock'=>3,'details'=>$details];
+    $formatPayload['details']['description_fr'] = 'Cartes & café : été.';
+    $formatPayload['details']['locations'] = [1,2];
+    [$status,$created] = req2('POST','/api/v1/games',$encode($formatPayload),['Content-Type'=>$mediaType]);
+    check2($status===201 && $created['priceCents']===2500 && $created['stock']===3, "$mediaType creates a game with typed values");
+    $formatId=$created['id'];
+    $stored=App\Model\GameModel::find($db,$formatId);
+    check2($stored['description_fr']===$formatPayload['details']['description_fr'] && $stored['locations']===[1,2], "$mediaType preserves nested details, accents and location arrays");
+    check2(req2('GET','/api/v1/games/'.$formatId)[1]===$created, "$mediaType creation has matching database readback");
+    $formatPayload['name']='Edited format game';
+    $formatPayload['priceCents']=2700;
+    [$status,$edited]=req2('PUT','/api/v1/games/'.$formatId,$encode($formatPayload),['Content-Type'=>$mediaType]);
+    check2($status===200 && $edited['name']==='Edited format game' && $edited['priceCents']===2700, "$mediaType PUT updates game details");
+    [$status,$edited]=req2('PATCH','/api/v1/games/'.$formatId,$encode(['stock'=>8]),['Content-Type'=>$mediaType]);
+    check2($status===200 && $edited['stock']===8 && $edited['priceCents']===2700, "$mediaType PATCH changes only stock");
+    [$status,$deleted]=req2('DELETE','/api/v1/games/'.$formatId,null,['Accept'=>$mediaType]);
+    check2($status===204 && ($deleted===null || $deleted===''), "$mediaType DELETE returns no content");
+    check2(req2('GET','/api/v1/games/'.$formatId)[0]===404, "$mediaType removed game is no longer returned");
+}
+
 $report = ['testedAt' => date(DATE_ATOM), 'database' => 'isolated SQLite in memory',
     'passed' => count($checks) - $before, 'checks' => array_slice($checks, $before)];
 file_put_contents(__DIR__ . '/../docs/responses/representations-current.json',

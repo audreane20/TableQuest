@@ -40,8 +40,8 @@ Latest local automated checks:
 | tests/game-columns.php | 17 |
 | tests/genre-codes.php | 9 |
 | tests/build2-http.php | 21 |
-| tests/representations.php additional checks | 22 |
-| Total, counting Build 2 checks once | 593 |
+| tests/representations.php additional checks | 43 |
+| Total, counting Build 2 checks once | 614 |
 
 These suites mainly use isolated SQLite. The catalogue import is separately checked in a disposable MySQL database. Live migration verification compares all unrelated table hashes and every game field apart from the intended category identifier. This is focused verification, not a claim of production readiness.
 
@@ -68,3 +68,5 @@ Controllers call table models instead of issuing SQL. GameModel, GenreModel and 
 Representation and validation fixes were checked on November 3 2026. See BUILD2-VERIFICATION.md for commands and evidence and SECURITY-PLAN.md for access rules. A read-only PHP consumer is available in bin/php-consumer.php. The email setup instructions and editable templates have been preserved. The original Build 1 pages and Lab 7 client remain available.
 
 Local tracking: B2-01 through B2-05 have implementation and automated evidence; B2-06 has deterministic integration and controlled-failure evidence, with live provider demonstration still to record; B2-07 has implementation/documentation, with release review and submission still pending. These statuses do not claim the external project board was updated.
+
+Representation verification on November 5, 2026 covers the full game CRUD workflow in JSON, XML and YAML, including nested details, location arrays and accented text. Submission still requires the authors’ final review, chosen commit SHA and LEA receipt.

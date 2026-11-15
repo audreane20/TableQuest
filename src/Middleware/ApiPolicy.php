@@ -43,15 +43,15 @@ final class ApiPolicy
                 $status >= 500 ? 'Internal server error.' : 'Request failed.',
             );
         }
-        if ($format === 'xml' && $response->getStatusCode() !== 204) {
-            $data = json_decode((string) $response->getBody(), true, 512, JSON_THROW_ON_ERROR);
+        if ($format === 'xml' && !in_array($response->getStatusCode(), [204, 304], true) && $request->getMethod() !== 'OPTIONS') {
+            $data = json_decode((string) $response->getBody(), false, 512, JSON_THROW_ON_ERROR);
             $xml = '<?xml version="1.0" encoding="UTF-8"?>' . $this->node('response', $data);
             $stream = (new \Slim\Psr7\Factory\StreamFactory())->createStream($xml);
             $response = $response
                 ->withBody($stream)
                 ->withHeader('Content-Type', 'application/xml; charset=UTF-8');
         }
-        if ($format === 'yaml' && $response->getStatusCode() !== 204) {
+        if ($format === 'yaml' && !in_array($response->getStatusCode(), [204, 304], true) && $request->getMethod() !== 'OPTIONS') {
             // Decode the JSON object before dumping so empty objects stay distinct from arrays.
             $data = json_decode((string) $response->getBody(), false, 512, JSON_THROW_ON_ERROR);
             $yaml = \Symfony\Component\Yaml\Yaml::dump($data, 20, 2,
@@ -59,20 +59,24 @@ final class ApiPolicy
             $response = $response->withBody((new \Slim\Psr7\Factory\StreamFactory())->createStream($yaml))
                 ->withHeader('Content-Type', 'application/yaml; charset=UTF-8');
         }
+        // Negotiate the GET representation first, retaining its headers for HEAD.
+        if ($request->getMethod() === 'HEAD') {
+            $response = $response->withBody((new \Slim\Psr7\Factory\StreamFactory())->createStream(''));
+        }
         // No cookies, bodies, credentials or query values go into request logs.
         error_log(
             json_encode(
                 [
                     'request_id' => $id,
                     'method' => $request->getMethod(),
-                    'path' => $request->getUri()->getPath(),
+                    'path' => preg_replace('~(/api/v1)(?:/.*)?$~', '/api/v1/[redacted]', $request->getUri()->getPath()),
                     'status' => $response->getStatusCode(),
                     'duration_ms' => round((microtime(true) - $started) * 1000, 1),
                 ],
                 JSON_UNESCAPED_SLASHES,
             ),
         );
-        return $response->withHeader('X-Request-ID', $id)->withHeader('Vary', 'Accept');
+        return $response->withHeader('X-Request-ID', $id)->withHeader('Vary', 'Accept')->withHeader('Cache-Control', 'no-store');
     }
 
     private function error(int $status, string $message): Response
@@ -137,7 +141,7 @@ final class ApiPolicy
     // Explicit scalar types make JSON and XML semantically comparable (including null and []).
     private function node(string $name, mixed $value): string
     {
-        $type = is_array($value)
+        $type = is_object($value) ? 'object' : (is_array($value)
             ? (array_is_list($value)
                 ? 'array'
                 : 'object')
@@ -149,9 +153,9 @@ final class ApiPolicy
                         ? 'boolean'
                         : ($value === null
                             ? 'null'
-                            : 'string'))));
+                            : 'string')))));
         $body = '';
-        if (is_array($value)) {
+        if (is_array($value) || is_object($value)) {
             foreach ($value as $key => $child) {
                 $body .= $this->node(is_int($key) ? 'item' : (string) $key, $child);
             }

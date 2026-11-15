@@ -469,6 +469,24 @@ final class CatalogApiController
         );
     }
 
+    // Complete the planned public location membership read without changing existing GETs.
+    public function locationGames(Request $request, Response $response, array $args): Response
+    {
+        if ($request->getQueryParams() !== []) {
+            return $this->json($response, ['error' => 'Unknown query parameters.'], 400);
+        }
+        $id = (int) $args['id'];
+        if (!LocationModel::find($this->database, $id)) {
+            return $this->json($response, ['error' => 'Location not found.'], 404);
+        }
+        $items = [];
+        foreach (GameModel::all($this->database) as $game) {
+            if (in_array($id, $game['locations'], true)) {
+                $items[] = $this->publicItem($game, 'games');
+            }
+        }
+        return $this->json($response, $items);
+    }
     public function show(Request $request, Response $response, array $args): Response
     {
         $resource = $args['resource'];

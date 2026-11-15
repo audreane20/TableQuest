@@ -28,3 +28,9 @@ ApiPolicy returns safe errors and a random request ID. Logs contain request ID, 
 ## Build 3 tasks
 
 Complete a route-by-route ownership review, concurrent stock/update integrity checks, credentialed cross-origin policy only if deployment needs it, production HTTPS/session configuration review and remaining planned resource APIs. Keep the existing controls active during the course security work. These are specific remaining tasks rather than a claim that Build 2 is production-ready.
+
+## Build 3 member operations
+
+GET `/api/v1/session` supplies a customer or administrator's current identity, server-derived role and CSRF token. All new `/cart`, `/reservations` and `/orders` routes are scoped to that signed-in account; administrators do not receive cross-customer access through these member routes. Missing/blocked/revoked sessions are rejected by the public entry point. Writes also require X-CSRF-Token. Ownership/role fields are rejected in inputs. Cross-user item reads/updates/cancellations return 404; owned collections use SQL ownership predicates before counting/pagination. The existing HTML login, password hashing, logout, session rotation and session-version policy remain in use.
+
+Quote POST validates the signed-in cart and address and establishes a stock hold through the existing model. Confirm POST consumes only the same session's reviewed token. It is a course/demo checkout, not real payment processing. Replays of the token return the original confirmation without consuming stock again. Safe application logs redact path IDs and never log session or checkout bodies. The API applies no-store in the shared policy. See BUILD3-QA.md for executed adversarial/SQL/HTTP checks and the concurrency/deployment checks still pending.

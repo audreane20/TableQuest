@@ -210,6 +210,14 @@ $gameApi = new \App\Controller\GameApiController($database);
 // Lab 7 collection and editing endpoints.
 $catalogApi = new \App\Controller\CatalogApiController($database, $currentUser);
 
+$app->get('/api/v1/locations/{id:[0-9]+}/games', [$catalogApi, 'locationGames']);
+$members = new \App\Controller\MemberApiController($database, $currentUser);
+$app->get('/api/v1/session', [$members, 'handle']);
+$app->map(['GET', 'PUT'], '/api/v1/{resource:cart}', [$members, 'handle']);
+$app->map(['GET', 'POST'], '/api/v1/{resource:reservations|orders}', [$members, 'handle']);
+$app->map(['GET', 'PUT', 'DELETE'], '/api/v1/{resource:reservations}/{id:[0-9]+}', [$members, 'handle']);
+$app->post('/api/v1/{resource:orders}/{mode:quote}', [$members, 'handle']);
+$app->get('/api/v1/{resource:orders}/{id:TQ-[A-F0-9]+}', [$members, 'handle']);
 $app->get('/api/v1/client-session', [$catalogApi, 'session']);
 
 $app->get('/api/v1/{resource:games|locations}', [$catalogApi, 'index']);

@@ -1,0 +1,1352 @@
+{
+    "info": {
+        "name": "TableQuest Build 3",
+        "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+        "description": "Run login steps first. Set email/password locally, never export real credentials. Composite date must be tomorrow. Mutations affect only the demo ID saved by Create. New member requests require customer login. Save another account reservation/order ID locally to test 404 cross-user access. Collection is a request aid, not evidence that Postman was run. Checkout is a synthetic/demo purchase with no real payment."
+    },
+    "variable": [
+        {
+            "key": "baseUrl",
+            "value": "http://localhost/TableQuest-build3/public"
+        },
+        {
+            "key": "email",
+            "value": ""
+        },
+        {
+            "key": "password",
+            "value": ""
+        },
+        {
+            "key": "csrf",
+            "value": ""
+        },
+        {
+            "key": "formCsrf",
+            "value": ""
+        },
+        {
+            "key": "gameId",
+            "value": ""
+        },
+        {
+            "key": "nextPath",
+            "value": "/api/v1/games?page=1"
+        },
+        {
+            "key": "outingDate",
+            "value": "YYYY-MM-DD"
+        },
+        {
+            "key": "nextUrl",
+            "value": "http://localhost/TableQuest-build3/public/api/v1/games?page=1"
+        },
+        {
+            "key": "reservationId",
+            "value": ""
+        },
+        {
+            "key": "quoteToken",
+            "value": ""
+        },
+        {
+            "key": "orderConfirmation",
+            "value": ""
+        }
+    ],
+    "item": [
+        {
+            "name": "Login form (get CSRF)",
+            "request": {
+                "method": "GET",
+                "header": [
+                    {
+                        "key": "Accept",
+                        "value": "text/html"
+                    }
+                ],
+                "url": "{{baseUrl}}/login"
+            },
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                            "const match = pm.response.text().match(/name=\"csrf\"\\s+value=\"([^\"]+)\"/);",
+                            "if (match) pm.collectionVariables.set('formCsrf',match[1]);"
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Log in",
+            "request": {
+                "method": "POST",
+                "header": [],
+                "url": "{{baseUrl}}/login",
+                "body": {
+                    "mode": "urlencoded",
+                    "urlencoded": [
+                        {
+                            "key": "csrf",
+                            "value": "{{formCsrf}}"
+                        },
+                        {
+                            "key": "email",
+                            "value": "{{email}}"
+                        },
+                        {
+                            "key": "password",
+                            "value": "{{password}}"
+                        }
+                    ]
+                }
+            }
+        },
+        {
+            "name": "Administrator client session",
+            "request": {
+                "method": "GET",
+                "header": [
+                    {
+                        "key": "Accept",
+                        "value": "application/json"
+                    }
+                ],
+                "url": "{{baseUrl}}/api/v1/client-session"
+            },
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                            "pm.test('Admin session 200',()=>pm.response.to.have.status(200));",
+                            "if(pm.response.code===200) pm.collectionVariables.set('csrf',pm.response.json().csrf);"
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Original item",
+            "request": {
+                "method": "GET",
+                "header": [
+                    {
+                        "key": "Accept",
+                        "value": "application/json"
+                    }
+                ],
+                "url": "{{baseUrl}}/api/v1/games/1"
+            }
+        },
+        {
+            "name": "Original list",
+            "request": {
+                "method": "GET",
+                "header": [
+                    {
+                        "key": "Accept",
+                        "value": "application/json"
+                    }
+                ],
+                "url": "{{baseUrl}}/api/v1/games"
+            }
+        },
+        {
+            "name": "Missing item 404",
+            "request": {
+                "method": "GET",
+                "header": [
+                    {
+                        "key": "Accept",
+                        "value": "application/json"
+                    }
+                ],
+                "url": "{{baseUrl}}/api/v1/games/999999"
+            }
+        },
+        {
+            "name": "Filter sort paginate",
+            "request": {
+                "method": "GET",
+                "header": [
+                    {
+                        "key": "Accept",
+                        "value": "application/json"
+                    }
+                ],
+                "url": "{{baseUrl}}/api/v1/games?name=a&sort=name&direction=asc&limit=1&page=1"
+            },
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                            "const next = pm.response.json().links.next;",
+                            "const base = pm.variables.get('baseUrl').replace(/\\/$/,'');",
+                            "const origin = base.replace(/^(https?:\\/\\/[^/]+).*$/, '$1');",
+                            "pm.collectionVariables.set('nextUrl', typeof next === 'string' && next.startsWith('/') && !next.startsWith('//') ? origin + next : base + '/api/v1/games?page=1');"
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Follow next link",
+            "request": {
+                "method": "GET",
+                "header": [
+                    {
+                        "key": "Accept",
+                        "value": "application/json"
+                    }
+                ],
+                "url": "{{nextUrl}}"
+            }
+        },
+        {
+            "name": "Create demo game",
+            "request": {
+                "method": "POST",
+                "header": [
+                    {
+                        "key": "Accept",
+                        "value": "application/json"
+                    },
+                    {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                    },
+                    {
+                        "key": "X-CSRF-Token",
+                        "value": "{{csrf}}"
+                    }
+                ],
+                "url": "{{baseUrl}}/api/v1/games",
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\"name\": \"Build 2 demo game\", \"genre\": \"family\", \"priceCents\": 2500, \"stock\": 3}"
+                }
+            },
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                            "pm.test('Created',()=>pm.response.to.have.status(201));",
+                            "if(pm.response.code===201) pm.collectionVariables.set('gameId',pm.response.json().id);"
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Read created game",
+            "request": {
+                "method": "GET",
+                "header": [
+                    {
+                        "key": "Accept",
+                        "value": "application/json"
+                    }
+                ],
+                "url": "{{baseUrl}}/api/v1/games/{{gameId}}"
+            }
+        },
+        {
+            "name": "Edit demo game",
+            "request": {
+                "method": "PUT",
+                "header": [
+                    {
+                        "key": "Accept",
+                        "value": "application/json"
+                    },
+                    {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                    },
+                    {
+                        "key": "X-CSRF-Token",
+                        "value": "{{csrf}}"
+                    }
+                ],
+                "url": "{{baseUrl}}/api/v1/games/{{gameId}}",
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\"name\": \"Build 2 edited game\", \"genre\": \"family\", \"priceCents\": 2500, \"stock\": 3}"
+                }
+            }
+        },
+        {
+            "name": "Change stock",
+            "request": {
+                "method": "PATCH",
+                "header": [
+                    {
+                        "key": "Accept",
+                        "value": "application/json"
+                    },
+                    {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                    },
+                    {
+                        "key": "X-CSRF-Token",
+                        "value": "{{csrf}}"
+                    }
+                ],
+                "url": "{{baseUrl}}/api/v1/games/{{gameId}}",
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\"stock\": 4}"
+                }
+            }
+        },
+        {
+            "name": "Validation failure 422",
+            "request": {
+                "method": "PATCH",
+                "header": [
+                    {
+                        "key": "Accept",
+                        "value": "application/json"
+                    },
+                    {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                    },
+                    {
+                        "key": "X-CSRF-Token",
+                        "value": "{{csrf}}"
+                    }
+                ],
+                "url": "{{baseUrl}}/api/v1/games/{{gameId}}",
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\"stock\": \"5\"}"
+                }
+            }
+        },
+        {
+            "name": "XML representation",
+            "request": {
+                "method": "GET",
+                "header": [
+                    {
+                        "key": "Accept",
+                        "value": "application/xml"
+                    }
+                ],
+                "url": "{{baseUrl}}/api/v1/games/{{gameId}}"
+            }
+        },
+        {
+            "name": "Unsupported Accept 406",
+            "request": {
+                "method": "GET",
+                "header": [
+                    {
+                        "key": "Accept",
+                        "value": "text/csv"
+                    }
+                ],
+                "url": "{{baseUrl}}/api/v1/games"
+            }
+        },
+        {
+            "name": "Invalid limit 400",
+            "request": {
+                "method": "GET",
+                "header": [
+                    {
+                        "key": "Accept",
+                        "value": "application/json"
+                    }
+                ],
+                "url": "{{baseUrl}}/api/v1/games?limit=51"
+            }
+        },
+        {
+            "name": "Empty filter 200",
+            "request": {
+                "method": "GET",
+                "header": [
+                    {
+                        "key": "Accept",
+                        "value": "application/json"
+                    }
+                ],
+                "url": "{{baseUrl}}/api/v1/games?name=NO_MATCH"
+            }
+        },
+        {
+            "name": "Composite (set date to tomorrow)",
+            "request": {
+                "method": "GET",
+                "header": [
+                    {
+                        "key": "Accept",
+                        "value": "application/json"
+                    }
+                ],
+                "url": "{{baseUrl}}/api/v1/outing?location=1&date={{outingDate}}&time=18:00"
+            }
+        },
+        {
+            "name": "YAML game read",
+            "request": {
+                "method": "GET",
+                "url": "{{baseUrl}}/api/v1/games/{{gameId}}",
+                "header": [
+                    {
+                        "key": "Accept",
+                        "value": "application/yaml"
+                    }
+                ]
+            }
+        },
+        {
+            "name": "XML stock PATCH",
+            "request": {
+                "method": "PATCH",
+                "url": "{{baseUrl}}/api/v1/games/{{gameId}}",
+                "header": [
+                    {
+                        "key": "Accept",
+                        "value": "application/json"
+                    },
+                    {
+                        "key": "Content-Type",
+                        "value": "application/xml"
+                    },
+                    {
+                        "key": "X-CSRF-Token",
+                        "value": "{{csrf}}"
+                    }
+                ],
+                "body": {
+                    "mode": "raw",
+                    "raw": "<request type=\"object\"><stock type=\"integer\">7</stock></request>"
+                }
+            }
+        },
+        {
+            "name": "YAML stock PATCH",
+            "request": {
+                "method": "PATCH",
+                "url": "{{baseUrl}}/api/v1/games/{{gameId}}",
+                "header": [
+                    {
+                        "key": "Accept",
+                        "value": "application/json"
+                    },
+                    {
+                        "key": "Content-Type",
+                        "value": "application/yaml"
+                    },
+                    {
+                        "key": "X-CSRF-Token",
+                        "value": "{{csrf}}"
+                    }
+                ],
+                "body": {
+                    "mode": "raw",
+                    "raw": "stock: 8\n"
+                }
+            }
+        },
+        {
+            "name": "Delete demo game",
+            "request": {
+                "method": "DELETE",
+                "header": [
+                    {
+                        "key": "Accept",
+                        "value": "application/json"
+                    },
+                    {
+                        "key": "X-CSRF-Token",
+                        "value": "{{csrf}}"
+                    }
+                ],
+                "url": "{{baseUrl}}/api/v1/games/{{gameId}}"
+            }
+        },
+        {
+            "name": "Read deleted game 404",
+            "request": {
+                "method": "GET",
+                "header": [
+                    {
+                        "key": "Accept",
+                        "value": "application/json"
+                    }
+                ],
+                "url": "{{baseUrl}}/api/v1/games/{{gameId}}"
+            }
+        },
+        {
+            "name": "Build 3 member workflow (synthetic data only)",
+            "item": [
+                {
+                    "name": "Member session / CSRF",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-CSRF-Token",
+                                "value": "{{csrf}}"
+                            }
+                        ],
+                        "url": "{{baseUrl}}/api/v1/session"
+                    },
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test(\"Signed in\", () => pm.response.to.have.status(200));",
+                                    "if (pm.response.code === 200) pm.collectionVariables.set(\"csrf\", pm.response.json().csrf);"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "Own reservations with controls",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-CSRF-Token",
+                                "value": "{{csrf}}"
+                            }
+                        ],
+                        "url": "{{baseUrl}}/api/v1/reservations?page=1&limit=2&status=Confirmed"
+                    }
+                },
+                {
+                    "name": "Create own reservation",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-CSRF-Token",
+                                "value": "{{csrf}}"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": "{{baseUrl}}/api/v1/reservations",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"location_id\": 1,\n    \"seating\": \"indoor\",\n    \"date\": \"{{outingDate}}\",\n    \"time\": \"18:00\",\n    \"guests\": 2,\n    \"name\": \"Synthetic Customer\",\n    \"email\": \"customer@example.test\",\n    \"phone\": \"5145550100\",\n    \"requests\": \"Synthetic test only\"\n}"
+                        }
+                    },
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test(\"Created\", () => pm.response.to.have.status(201));",
+                                    "if (pm.response.code === 201) pm.collectionVariables.set(\"reservationId\", pm.response.json().id);"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "Read own reservation / other account must get 404",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-CSRF-Token",
+                                "value": "{{csrf}}"
+                            }
+                        ],
+                        "url": "{{baseUrl}}/api/v1/reservations/{{reservationId}}"
+                    }
+                },
+                {
+                    "name": "Replace own reservation",
+                    "request": {
+                        "method": "PUT",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-CSRF-Token",
+                                "value": "{{csrf}}"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": "{{baseUrl}}/api/v1/reservations/{{reservationId}}",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"location_id\": 1,\n    \"seating\": \"indoor\",\n    \"date\": \"{{outingDate}}\",\n    \"time\": \"18:00\",\n    \"guests\": 3,\n    \"name\": \"Synthetic Customer\",\n    \"email\": \"customer@example.test\",\n    \"phone\": \"5145550100\",\n    \"requests\": \"Synthetic test only\"\n}"
+                        }
+                    }
+                },
+                {
+                    "name": "Cancel own reservation",
+                    "request": {
+                        "method": "DELETE",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-CSRF-Token",
+                                "value": "{{csrf}}"
+                            }
+                        ],
+                        "url": "{{baseUrl}}/api/v1/reservations/{{reservationId}}"
+                    }
+                },
+                {
+                    "name": "Set own cart item",
+                    "request": {
+                        "method": "PUT",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-CSRF-Token",
+                                "value": "{{csrf}}"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": "{{baseUrl}}/api/v1/cart",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"game_id\":1,\"quantity\":1}"
+                        }
+                    }
+                },
+                {
+                    "name": "Read own cart",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-CSRF-Token",
+                                "value": "{{csrf}}"
+                            }
+                        ],
+                        "url": "{{baseUrl}}/api/v1/cart"
+                    }
+                },
+                {
+                    "name": "Review demo order quote",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-CSRF-Token",
+                                "value": "{{csrf}}"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": "{{baseUrl}}/api/v1/orders/quote",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"name\": \"Synthetic Customer\",\n    \"email\": \"customer@example.test\",\n    \"phone\": \"5145550100\",\n    \"address\": \"123 Test Street\",\n    \"city\": \"Montreal\",\n    \"province\": \"QC\",\n    \"postal\": \"H2X 1Y4\",\n    \"billing_same\": \"1\",\n    \"method\": \"pickup\"\n}"
+                        }
+                    },
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test(\"Quoted\", () => pm.response.to.have.status(200));",
+                                    "if (pm.response.code === 200) pm.collectionVariables.set(\"quoteToken\", pm.response.json().token);"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "Confirm demo order / repeat to test idempotency",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-CSRF-Token",
+                                "value": "{{csrf}}"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": "{{baseUrl}}/api/v1/orders",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"token\":\"{{quoteToken}}\"}"
+                        }
+                    },
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test(\"Created\", () => pm.response.to.have.status(201));",
+                                    "if (pm.response.code === 201) pm.collectionVariables.set(\"orderConfirmation\", pm.response.json().confirmation);"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "Read own order / other account must get 404",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-CSRF-Token",
+                                "value": "{{csrf}}"
+                            }
+                        ],
+                        "url": "{{baseUrl}}/api/v1/orders/{{orderConfirmation}}"
+                    }
+                },
+                {
+                    "name": "Own orders with controls",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-CSRF-Token",
+                                "value": "{{csrf}}"
+                            }
+                        ],
+                        "url": "{{baseUrl}}/api/v1/orders?page=1&limit=2"
+                    }
+                },
+                {
+                    "name": "Own reservation output application/json",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-CSRF-Token",
+                                "value": "{{csrf}}"
+                            }
+                        ],
+                        "url": "{{baseUrl}}/api/v1/reservations/{{reservationId}}"
+                    }
+                },
+                {
+                    "name": "Own reservation output application/xml",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/xml"
+                            },
+                            {
+                                "key": "X-CSRF-Token",
+                                "value": "{{csrf}}"
+                            }
+                        ],
+                        "url": "{{baseUrl}}/api/v1/reservations/{{reservationId}}"
+                    }
+                },
+                {
+                    "name": "Own reservation output application/yaml",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/yaml"
+                            },
+                            {
+                                "key": "X-CSRF-Token",
+                                "value": "{{csrf}}"
+                            }
+                        ],
+                        "url": "{{baseUrl}}/api/v1/reservations/{{reservationId}}"
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Reservation 3 by 3 matrix (synthetic database only)",
+            "item": [
+                {
+                    "name": "Create reservation application/json -> application/json",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-CSRF-Token",
+                                "value": "{{csrf}}"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": "{{baseUrl}}/api/v1/reservations",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"location_id\":1,\"seating\":\"indoor\",\"date\":\"{{outingDate}}\",\"time\":\"18:00\",\"guests\":2,\"name\":\"Synthetic Customer\",\"email\":\"customer@example.test\",\"phone\":\"5145550100\",\"requests\":\"Synthetic test only\"}"
+                        }
+                    },
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test(\"Created\", () => pm.response.to.have.status(201));",
+                                    "const id = pm.response.headers.get(\"Location\").split(\"/\").pop(); pm.collectionVariables.set(\"reservationId\", id);"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "Release synthetic reservation after matrix case",
+                    "request": {
+                        "method": "DELETE",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-CSRF-Token",
+                                "value": "{{csrf}}"
+                            }
+                        ],
+                        "url": "{{baseUrl}}/api/v1/reservations/{{reservationId}}"
+                    }
+                },
+                {
+                    "name": "Create reservation application/json -> application/xml",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/xml"
+                            },
+                            {
+                                "key": "X-CSRF-Token",
+                                "value": "{{csrf}}"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": "{{baseUrl}}/api/v1/reservations",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"location_id\":1,\"seating\":\"indoor\",\"date\":\"{{outingDate}}\",\"time\":\"18:00\",\"guests\":2,\"name\":\"Synthetic Customer\",\"email\":\"customer@example.test\",\"phone\":\"5145550100\",\"requests\":\"Synthetic test only\"}"
+                        }
+                    },
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test(\"Created\", () => pm.response.to.have.status(201));",
+                                    "const id = pm.response.headers.get(\"Location\").split(\"/\").pop(); pm.collectionVariables.set(\"reservationId\", id);"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "Release synthetic reservation after matrix case",
+                    "request": {
+                        "method": "DELETE",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-CSRF-Token",
+                                "value": "{{csrf}}"
+                            }
+                        ],
+                        "url": "{{baseUrl}}/api/v1/reservations/{{reservationId}}"
+                    }
+                },
+                {
+                    "name": "Create reservation application/json -> application/yaml",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/yaml"
+                            },
+                            {
+                                "key": "X-CSRF-Token",
+                                "value": "{{csrf}}"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": "{{baseUrl}}/api/v1/reservations",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"location_id\":1,\"seating\":\"indoor\",\"date\":\"{{outingDate}}\",\"time\":\"18:00\",\"guests\":2,\"name\":\"Synthetic Customer\",\"email\":\"customer@example.test\",\"phone\":\"5145550100\",\"requests\":\"Synthetic test only\"}"
+                        }
+                    },
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test(\"Created\", () => pm.response.to.have.status(201));",
+                                    "const id = pm.response.headers.get(\"Location\").split(\"/\").pop(); pm.collectionVariables.set(\"reservationId\", id);"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "Release synthetic reservation after matrix case",
+                    "request": {
+                        "method": "DELETE",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-CSRF-Token",
+                                "value": "{{csrf}}"
+                            }
+                        ],
+                        "url": "{{baseUrl}}/api/v1/reservations/{{reservationId}}"
+                    }
+                },
+                {
+                    "name": "Create reservation application/xml -> application/json",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-CSRF-Token",
+                                "value": "{{csrf}}"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/xml"
+                            }
+                        ],
+                        "url": "{{baseUrl}}/api/v1/reservations",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "<request type=\"object\"><location_id type=\"integer\">1</location_id><seating type=\"string\">indoor</seating><date type=\"string\">{{outingDate}}</date><time type=\"string\">18:00</time><guests type=\"integer\">2</guests><name type=\"string\">Synthetic Customer</name><email type=\"string\">customer@example.test</email><phone type=\"string\">5145550100</phone><requests type=\"string\">Synthetic test only</requests></request>"
+                        }
+                    },
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test(\"Created\", () => pm.response.to.have.status(201));",
+                                    "const id = pm.response.headers.get(\"Location\").split(\"/\").pop(); pm.collectionVariables.set(\"reservationId\", id);"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "Release synthetic reservation after matrix case",
+                    "request": {
+                        "method": "DELETE",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-CSRF-Token",
+                                "value": "{{csrf}}"
+                            }
+                        ],
+                        "url": "{{baseUrl}}/api/v1/reservations/{{reservationId}}"
+                    }
+                },
+                {
+                    "name": "Create reservation application/xml -> application/xml",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/xml"
+                            },
+                            {
+                                "key": "X-CSRF-Token",
+                                "value": "{{csrf}}"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/xml"
+                            }
+                        ],
+                        "url": "{{baseUrl}}/api/v1/reservations",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "<request type=\"object\"><location_id type=\"integer\">1</location_id><seating type=\"string\">indoor</seating><date type=\"string\">{{outingDate}}</date><time type=\"string\">18:00</time><guests type=\"integer\">2</guests><name type=\"string\">Synthetic Customer</name><email type=\"string\">customer@example.test</email><phone type=\"string\">5145550100</phone><requests type=\"string\">Synthetic test only</requests></request>"
+                        }
+                    },
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test(\"Created\", () => pm.response.to.have.status(201));",
+                                    "const id = pm.response.headers.get(\"Location\").split(\"/\").pop(); pm.collectionVariables.set(\"reservationId\", id);"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "Release synthetic reservation after matrix case",
+                    "request": {
+                        "method": "DELETE",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-CSRF-Token",
+                                "value": "{{csrf}}"
+                            }
+                        ],
+                        "url": "{{baseUrl}}/api/v1/reservations/{{reservationId}}"
+                    }
+                },
+                {
+                    "name": "Create reservation application/xml -> application/yaml",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/yaml"
+                            },
+                            {
+                                "key": "X-CSRF-Token",
+                                "value": "{{csrf}}"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/xml"
+                            }
+                        ],
+                        "url": "{{baseUrl}}/api/v1/reservations",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "<request type=\"object\"><location_id type=\"integer\">1</location_id><seating type=\"string\">indoor</seating><date type=\"string\">{{outingDate}}</date><time type=\"string\">18:00</time><guests type=\"integer\">2</guests><name type=\"string\">Synthetic Customer</name><email type=\"string\">customer@example.test</email><phone type=\"string\">5145550100</phone><requests type=\"string\">Synthetic test only</requests></request>"
+                        }
+                    },
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test(\"Created\", () => pm.response.to.have.status(201));",
+                                    "const id = pm.response.headers.get(\"Location\").split(\"/\").pop(); pm.collectionVariables.set(\"reservationId\", id);"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "Release synthetic reservation after matrix case",
+                    "request": {
+                        "method": "DELETE",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-CSRF-Token",
+                                "value": "{{csrf}}"
+                            }
+                        ],
+                        "url": "{{baseUrl}}/api/v1/reservations/{{reservationId}}"
+                    }
+                },
+                {
+                    "name": "Create reservation application/yaml -> application/json",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-CSRF-Token",
+                                "value": "{{csrf}}"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/yaml"
+                            }
+                        ],
+                        "url": "{{baseUrl}}/api/v1/reservations",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "location_id: 1\nseating: \"indoor\"\ndate: \"{{outingDate}}\"\ntime: \"18:00\"\nguests: 2\nname: \"Synthetic Customer\"\nemail: \"customer@example.test\"\nphone: \"5145550100\"\nrequests: \"Synthetic test only\"\n"
+                        }
+                    },
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test(\"Created\", () => pm.response.to.have.status(201));",
+                                    "const id = pm.response.headers.get(\"Location\").split(\"/\").pop(); pm.collectionVariables.set(\"reservationId\", id);"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "Release synthetic reservation after matrix case",
+                    "request": {
+                        "method": "DELETE",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-CSRF-Token",
+                                "value": "{{csrf}}"
+                            }
+                        ],
+                        "url": "{{baseUrl}}/api/v1/reservations/{{reservationId}}"
+                    }
+                },
+                {
+                    "name": "Create reservation application/yaml -> application/xml",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/xml"
+                            },
+                            {
+                                "key": "X-CSRF-Token",
+                                "value": "{{csrf}}"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/yaml"
+                            }
+                        ],
+                        "url": "{{baseUrl}}/api/v1/reservations",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "location_id: 1\nseating: \"indoor\"\ndate: \"{{outingDate}}\"\ntime: \"18:00\"\nguests: 2\nname: \"Synthetic Customer\"\nemail: \"customer@example.test\"\nphone: \"5145550100\"\nrequests: \"Synthetic test only\"\n"
+                        }
+                    },
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test(\"Created\", () => pm.response.to.have.status(201));",
+                                    "const id = pm.response.headers.get(\"Location\").split(\"/\").pop(); pm.collectionVariables.set(\"reservationId\", id);"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "Release synthetic reservation after matrix case",
+                    "request": {
+                        "method": "DELETE",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-CSRF-Token",
+                                "value": "{{csrf}}"
+                            }
+                        ],
+                        "url": "{{baseUrl}}/api/v1/reservations/{{reservationId}}"
+                    }
+                },
+                {
+                    "name": "Create reservation application/yaml -> application/yaml",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/yaml"
+                            },
+                            {
+                                "key": "X-CSRF-Token",
+                                "value": "{{csrf}}"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/yaml"
+                            }
+                        ],
+                        "url": "{{baseUrl}}/api/v1/reservations",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "location_id: 1\nseating: \"indoor\"\ndate: \"{{outingDate}}\"\ntime: \"18:00\"\nguests: 2\nname: \"Synthetic Customer\"\nemail: \"customer@example.test\"\nphone: \"5145550100\"\nrequests: \"Synthetic test only\"\n"
+                        }
+                    },
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test(\"Created\", () => pm.response.to.have.status(201));",
+                                    "const id = pm.response.headers.get(\"Location\").split(\"/\").pop(); pm.collectionVariables.set(\"reservationId\", id);"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "Release synthetic reservation after matrix case",
+                    "request": {
+                        "method": "DELETE",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-CSRF-Token",
+                                "value": "{{csrf}}"
+                            }
+                        ],
+                        "url": "{{baseUrl}}/api/v1/reservations/{{reservationId}}"
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Public location membership games",
+            "request": {
+                "method": "GET",
+                "header": [
+                    {
+                        "key": "Accept",
+                        "value": "application/json"
+                    },
+                    {
+                        "key": "X-CSRF-Token",
+                        "value": "{{csrf}}"
+                    }
+                ],
+                "url": "{{baseUrl}}/api/v1/locations/1/games"
+            }
+        }
+    ]
+}

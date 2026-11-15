@@ -1,0 +1,41 @@
+{
+    "checkedAt": "2026-11-14T21:20:22-05:00",
+    "checks": [
+        {
+            "report": "build3-sqlite.json",
+            "savedPassedCount": 271,
+            "sourceHashesMatch": false,
+            "sourceHashMismatches": [
+                "docs/openapi.yaml"
+            ],
+            "note": "OpenAPI Wampoon server configuration changed after this saved runtime run. Other fingerprinted files match; no test rerun or refreshed test hash is claimed."
+        },
+        {
+            "report": "build3-mysql.json",
+            "savedPassedCount": 284,
+            "sourceHashesMatch": false,
+            "sourceHashMismatches": [
+                "docs/openapi.yaml"
+            ],
+            "note": "OpenAPI Wampoon server configuration changed after this saved runtime run. Other fingerprinted files match; no test rerun or refreshed test hash is claimed."
+        },
+        {
+            "report": "build3-http.json",
+            "savedPassedCount": 85,
+            "sourceHashesMatch": false,
+            "sourceHashMismatches": [
+                "docs/openapi.yaml"
+            ],
+            "note": "OpenAPI Wampoon server configuration changed after this saved runtime run. Other fingerprinted files match; no test rerun or refreshed test hash is claimed."
+        },
+        {
+            "sharedModelsUnchanged": [
+                "src/Model/ReservationModel.php",
+                "src/Model/AdminModel.php",
+                "src/Model/OrderModel.php",
+                "src/Model/ProfileModel.php"
+            ],
+            "diffWhitespaceCheck": "passed"
+        }
+    ]
+}

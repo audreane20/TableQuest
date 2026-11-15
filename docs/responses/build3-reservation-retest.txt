@@ -1,0 +1,17 @@
+Started: 2026-11-14T19:56:08.3813612-05:00
+Uncommitted build3; synthetic databases only
+
+Command: php tests/build3.php
+Exit: 0
+Passed 219 Build 3 checks (SQLite).
+
+Command: php tests/build3.php --mysql
+Exit: 0
+Passed 232 Build 3 checks (MySQL/MariaDB).
+Synthetic schema retained for peer inspection: tq_build3_test_ceec31d5fbf8
+
+Command: php tests/build3-http.php
+Exit: 0
+populated: 6 games
+empty: 0 games
+Passed 42 Build 3 HTTP checks.

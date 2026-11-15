@@ -11,5 +11,14 @@
     "symfony/yaml": "^7.4"
   },
   "autoload": {"psr-4": {"App\\": "src/"}},
-  "scripts": {"test": "php tests/run.php"}
+  "scripts": {
+    "test": "php tests/run.php",
+    "test:build3": "php tests/build3.php",
+    "test:api": [
+      "php tests/representations.php",
+      "php tests/admin-games-api.php",
+      "php tests/build3.php",
+      "php tests/build3-http.php"
+    ]
+  }
 }

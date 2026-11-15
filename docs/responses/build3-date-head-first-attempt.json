@@ -1,0 +1,25 @@
+{
+    "sourceState":  "uncommitted build3",
+    "runs":  [
+                 {
+                     "stdout":  [
+                                    "Passed 453 checks: bookings, accounts, passwords, throttling, session rotation, ownership, cancellation, CSRF, stock, cart, wishlist, templates, filters, escaping and translations."
+                                ],
+                     "exitCode":  0,
+                     "command":  "php tests/run.php"
+                 },
+                 {
+                     "stdout":  [
+                                    "",
+                                    "Fatal error: Uncaught RuntimeException: safeLogSample contains the actual redacted path and verified response status in E:\\Wampoon\\htdocs\\TableQuest-build3\\tests\\build3.php:47",
+                                    "Stack trace:",
+                                    "#0 E:\\Wampoon\\htdocs\\TableQuest-build3\\tests\\build3.php(270): b3(false, \u0027safeLogSample c...\u0027)",
+                                    "#1 {main}",
+                                    "  thrown in E:\\Wampoon\\htdocs\\TableQuest-build3\\tests\\build3.php on line 47"
+                                ],
+                     "exitCode":  255,
+                     "command":  "php tests/build3.php"
+                 }
+             ],
+    "testedAt":  "2026-11-14T20:00:52.1332966-05:00"
+}

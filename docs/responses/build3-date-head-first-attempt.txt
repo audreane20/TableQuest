@@ -1,0 +1,15 @@
+Started: 2026-11-14T20:00:35.0785225-05:00
+Shared build3; uncommitted changes; synthetic databases
+
+Command: php tests/run.php
+Exit: 0
+Passed 453 checks: bookings, accounts, passwords, throttling, session rotation, ownership, cancellation, CSRF, stock, cart, wishlist, templates, filters, escaping and translations.
+
+Command: php tests/build3.php
+Exit: 255
+
+Fatal error: Uncaught RuntimeException: safeLogSample contains the actual redacted path and verified response status in E:\Wampoon\htdocs\TableQuest-build3\tests\build3.php:47
+Stack trace:
+#0 E:\Wampoon\htdocs\TableQuest-build3\tests\build3.php(270): b3(false, 'safeLogSample c...')
+#1 {main}
+  thrown in E:\Wampoon\htdocs\TableQuest-build3\tests\build3.php on line 47

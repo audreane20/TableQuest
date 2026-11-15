@@ -6,6 +6,8 @@
 
 **Website game administration:** Use `/admin?tab=games` for API-backed filtering, sorting, pagination, full game editing, photos and stock updates. [Schema upgrade and workflow](docs/SCHEMA.md).
 
+**Build 3:** [Manifest and honest status](docs/BUILD3-MANIFEST.md), [reproduction/deployment record](docs/BUILD3-RELEASE.md), [QA and shared-file handoff](docs/BUILD3-QA.md).
+
 **Build 2:** [Start here: setup, branch, seven requirements and exact demo](docs/BUILD2-WALKTHROUGH.md). [Manifest and remaining work](docs/BUILD2-MANIFEST.md).
 
 **Build 1:** [Guide and verified results](docs/BUILD1-GUIDE.md). 

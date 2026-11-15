@@ -1,0 +1,39 @@
+Started: 2026-11-14T19:48:42.3637176-05:00
+Branch: build3; uncommitted working tree
+
+Command: php tests/run.php
+Exit: 0
+Passed 453 checks: bookings, accounts, passwords, throttling, session rotation, ownership, cancellation, CSRF, stock, cart, wishlist, templates, filters, escaping and translations.
+
+Command: php tests/representations.php
+Exit: 0
+Passed 48 Build 2 checks.
+Passed 43 representation and validation checks.
+
+Command: php tests/admin-games-api.php
+Exit: 0
+Passed 48 Build 2 checks.
+Passed 23 admin game API checks.
+
+Command: php tests/game-columns.php
+Exit: 0
+Passed 17 game-column migration checks.
+
+Command: php tests/genre-codes.php
+Exit: 0
+Passed 9 readable-genre checks.
+
+Command: php tests/build3.php
+Exit: 0
+Passed 219 Build 3 checks (SQLite).
+
+Command: php tests/build3.php --mysql
+Exit: 0
+Passed 219 Build 3 checks (MySQL/MariaDB).
+Synthetic schema retained for peer inspection: tq_build3_test_c09ce50e8920
+
+Command: php tests/build3-http.php
+Exit: 0
+populated: 6 games
+empty: 0 games
+Passed 42 Build 3 HTTP checks.

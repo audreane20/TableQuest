@@ -9,6 +9,10 @@ use Slim\Psr7\Response;
 use Slim\Views\Twig;
 use Twig\TwigFunction;
 date_default_timezone_set('America/Toronto');
+// CLI tests must not depend on the machine-specific Wampoon session path.
+if (PHP_SAPI === 'cli' && session_status() === PHP_SESSION_NONE) {
+    session_save_path(sys_get_temp_dir());
+}
 $checks = 0;
 function check(bool $ok, string $message): void
 {

@@ -1,0 +1,68 @@
+{
+    "sourceState":  "uncommitted working tree",
+    "sourceCommit":  "1af0f6c6bfd6ea5db9eef2151eb5e0e2683ceeb8",
+    "runs":  [
+                 {
+                     "stdout":  [
+                                    "Passed 453 checks: bookings, accounts, passwords, throttling, session rotation, ownership, cancellation, CSRF, stock, cart, wishlist, templates, filters, escaping and translations."
+                                ],
+                     "exitCode":  0,
+                     "command":  "php tests/run.php"
+                 },
+                 {
+                     "stdout":  [
+                                    "Passed 48 Build 2 checks.",
+                                    "Passed 43 representation and validation checks."
+                                ],
+                     "exitCode":  0,
+                     "command":  "php tests/representations.php"
+                 },
+                 {
+                     "stdout":  [
+                                    "Passed 48 Build 2 checks.",
+                                    "Passed 23 admin game API checks."
+                                ],
+                     "exitCode":  0,
+                     "command":  "php tests/admin-games-api.php"
+                 },
+                 {
+                     "stdout":  [
+                                    "Passed 17 game-column migration checks."
+                                ],
+                     "exitCode":  0,
+                     "command":  "php tests/game-columns.php"
+                 },
+                 {
+                     "stdout":  [
+                                    "Passed 9 readable-genre checks."
+                                ],
+                     "exitCode":  0,
+                     "command":  "php tests/genre-codes.php"
+                 },
+                 {
+                     "stdout":  [
+                                    "Passed 219 Build 3 checks (SQLite)."
+                                ],
+                     "exitCode":  0,
+                     "command":  "php tests/build3.php"
+                 },
+                 {
+                     "stdout":  [
+                                    "Passed 219 Build 3 checks (MySQL/MariaDB).",
+                                    "Synthetic schema retained for peer inspection: tq_build3_test_c09ce50e8920"
+                                ],
+                     "exitCode":  0,
+                     "command":  "php tests/build3.php --mysql"
+                 },
+                 {
+                     "stdout":  [
+                                    "populated: 6 games",
+                                    "empty: 0 games",
+                                    "Passed 42 Build 3 HTTP checks."
+                                ],
+                     "exitCode":  0,
+                     "command":  "php tests/build3-http.php"
+                 }
+             ],
+    "testedAt":  "2026-11-14T19:49:15.7806256-05:00"
+}

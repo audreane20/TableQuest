@@ -1,0 +1,37 @@
+{
+    "sourceState":  "uncommitted build3",
+    "runs":  [
+                 {
+                     "stdout":  [
+                                    "Passed 453 checks: bookings, accounts, passwords, throttling, session rotation, ownership, cancellation, CSRF, stock, cart, wishlist, templates, filters, escaping and translations."
+                                ],
+                     "exitCode":  0,
+                     "command":  "php tests/run.php"
+                 },
+                 {
+                     "stdout":  [
+                                    "Passed 271 Build 3 checks (SQLite)."
+                                ],
+                     "exitCode":  0,
+                     "command":  "php tests/build3.php"
+                 },
+                 {
+                     "stdout":  [
+                                    "Passed 284 Build 3 checks (MySQL/MariaDB).",
+                                    "Synthetic schema retained for peer inspection: tq_build3_test_6a9096e6cb12"
+                                ],
+                     "exitCode":  0,
+                     "command":  "php tests/build3.php --mysql"
+                 },
+                 {
+                     "stdout":  [
+                                    "populated: 6 games",
+                                    "empty: 0 games",
+                                    "Passed 85 Build 3 HTTP checks."
+                                ],
+                     "exitCode":  0,
+                     "command":  "php tests/build3-http.php"
+                 }
+             ],
+    "testedAt":  "2026-11-14T20:02:07.3426393-05:00"
+}

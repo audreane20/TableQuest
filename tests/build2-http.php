@@ -81,6 +81,7 @@ function send2(string $method, string $path, ?string $body = null, array $header
         CURLOPT_RETURNTRANSFER => true,
         CURLOPT_HEADER => true,
         CURLOPT_CUSTOMREQUEST => $method,
+        CURLOPT_NOBODY => $method === 'HEAD',
         CURLOPT_COOKIEJAR => $cookie,
         CURLOPT_COOKIEFILE => $cookie,
         CURLOPT_TIMEOUT => 12,
@@ -225,6 +226,7 @@ try {
     httpCheck($status === 204 && $body === '', 'Real DELETE returns empty 204');
     [$status] = send2('GET', '/api/v1/games/' . $gid);
     httpCheck($status === 404, 'Deleted item no longer reads');
+    if (defined('TABLEQUEST_BUILD3_HTTP')) { require __DIR__ . '/build3-http-cases.php'; }
     $report = [
         'php' => PHP_VERSION,
         'database' => 'isolated SQLite fixtures',
@@ -233,11 +235,17 @@ try {
         'passed' => count($checks),
         'checks' => $checks,
     ];
+    if (defined('TABLEQUEST_BUILD3_HTTP')) {
+        $report['testedAt'] = date(DATE_ATOM);
+        $report['sourceCommit'] = trim((string) shell_exec('git rev-parse HEAD'));
+        $report['sourceState'] = 'working tree changes; not a committed candidate';
+        $report['sourceFilesSha256'] = build3SourceHashes();
+    }
     file_put_contents(
-        $root . '/docs/responses/build2-http.json',
+        $root . '/docs/responses/' . (defined('TABLEQUEST_BUILD3_HTTP') ? 'build3-http.json' : 'build2-http.json'),
         json_encode($report, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) . "\n",
     );
-    echo 'Passed ' . count($checks) . " Build 2 HTTP checks.\n";
+    echo 'Passed ' . count($checks) . (defined('TABLEQUEST_BUILD3_HTTP') ? " Build 3 HTTP checks.\n" : " Build 2 HTTP checks.\n");
 } finally {
     proc_terminate($process);
     proc_close($process);

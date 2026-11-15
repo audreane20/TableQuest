@@ -38,7 +38,7 @@ try {
     $db->exec(
         'CREATE TABLE genres(code VARCHAR(64) PRIMARY KEY,name_en VARCHAR(80) NOT NULL,name_fr VARCHAR(80) NOT NULL) ENGINE=InnoDB',
     );
-    $db->exec('CREATE TABLE orders(id INTEGER PRIMARY KEY,details TEXT NOT NULL) ENGINE=InnoDB');
+    $db->exec('CREATE TABLE orders(id INTEGER PRIMARY KEY,contact_comments TEXT NOT NULL) ENGINE=InnoDB');
     $db->exec("INSERT INTO orders VALUES(1,'retain this receipt')");
     App\Model\GameModel::save($db, 7, ['name' => 'Unrelated teammate game', 'stock' => 19], true);
     App\Model\GameModel::save($db, 41, ['name' => 'UNO', 'stock' => 999], true);
@@ -53,7 +53,7 @@ try {
         throw new RuntimeException('Unrelated local ID overwritten');
     }
     if (
-        $db->query('SELECT details FROM orders WHERE id=1')->fetchColumn() !== 'retain this receipt'
+        $db->query('SELECT contact_comments FROM orders WHERE id=1')->fetchColumn() !== 'retain this receipt'
     ) {
         throw new RuntimeException('Receipt changed');
     }

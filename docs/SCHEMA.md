@@ -147,6 +147,12 @@ The current USB database already uses the separate game columns. These steps are
 
 MySQL schema changes are not one rollbackable transaction. Keep writes paused if an upgrade is interrupted, retain the backup, and rerun the migration after resolving the error. Do not restore an old snapshot over newer orders.
 
+### Location and order payload migration
+
+Locations store the name, area, address, colour, patio availability and accessibility in individual columns. Orders store checkout contact, shipping, billing, and receipt fields as scalar snapshots on the order. Line items and notification history remain in their related tables. The application reconstructs the existing location and receipt structures when reading those columns.
+
+For an existing database, pause application writes and restore a private full backup to a separate database to verify recovery. Run `php bin/migrate-payload-columns.php --verified-backup <backup-file>` using the application’s configured PHP environment. The migration validates both payload shapes, checks the converted values and row IDs, and then removes `locations.data` and `orders.details`. If interrupted, keep writes paused and rerun after resolving the failure. Verify the application against the migrated database before reopening writes.
+
 The category migration replaces old generated genre codes with readable codes such as classic-card-games while preserving both language labels and game references. New schemas already use the current fields. Importing `db/catalog.sql` shares game details, stock and memberships after the schema is ready; see [catalogue sharing](CATALOG-SHARING.md).
 
 Migration checks: `tests/game-columns.php`, `tests/genre-codes.php` and `tests/catalog-import.php`. Website/API checks are described in [the Build 2 walkthrough](BUILD2-WALKTHROUGH.md).

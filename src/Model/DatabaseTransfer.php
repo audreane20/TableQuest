@@ -20,6 +20,7 @@ final class DatabaseTransfer
         'cart_items',
         'favorites',
         'reservation_slots',
+        'locations',
         'game_locations',
         'genres',
         'orders',
@@ -39,6 +40,7 @@ final class DatabaseTransfer
                     'Legacy game storage: back up and migrate the source game columns before transferring to this schema.',
                 );
             }
+            PayloadSchema::requireNormalized($source);
             // Genres are seeded during connection; all other tables must be empty.
             foreach (self::TABLES as $table) {
                 if (

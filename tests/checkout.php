@@ -259,10 +259,7 @@ $confirm = [
 $response = $checkout->submit($request->withParsedBody($confirm), new Response());
 check($response->getStatusCode() === 303, 'Order submit failed');
 check(
-    !str_contains(
-        $db->query('SELECT details FROM orders ORDER BY id DESC LIMIT 1')->fetchColumn(),
-        'card_',
-    ),
+    !preg_grep('/^card_/', array_keys($db->query('SELECT * FROM orders ORDER BY id DESC LIMIT 1')->fetch())),
     'Card saved in database',
 );
 $lastCode = basename($response->getHeaderLine('Location'));

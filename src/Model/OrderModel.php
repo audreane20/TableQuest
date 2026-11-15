@@ -288,13 +288,13 @@ final class OrderModel
             $confirmation = 'TQ-' . strtoupper(bin2hex(random_bytes(8)));
             $this->db
                 ->prepare(
-                    "INSERT INTO orders (user_id,confirmation,checkout_token,details,subtotal,discount,shipping,tax,total,gst,qst,status) VALUES (?,?,?,?,?,?,?,?,?,?,?,'Processing')",
+                    "INSERT INTO orders (user_id,confirmation,checkout_token,contact_name,contact_email,contact_phone,contact_address,contact_apartment,contact_city,contact_province,contact_postal,contact_comments,contact_method,contact_promo,contact_country,contact_place_id,contact_billing_same,contact_billing_address,contact_billing_city,contact_billing_province,contact_billing_postal,contact_billing_place_id,contact_billing_apartment,contact_language,subtotal,discount,shipping,tax,total,gst,qst,status) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,'Processing')",
                 )
                 ->execute([
                     $user,
                     $confirmation,
                     $token,
-                    json_encode($data, JSON_THROW_ON_ERROR),
+                    ...PayloadSchema::values($data, PayloadSchema::ORDER),
                     $quote['subtotal'],
                     $quote['discount'],
                     $quote['shipping'],
@@ -375,7 +375,7 @@ final class OrderModel
     {
         $orders = $this->db
             ->query(
-                'SELECT id,confirmation,status,created_at,details,tracking,updated_at FROM orders ORDER BY id DESC LIMIT 200',
+                'SELECT id,confirmation,status,created_at,contact_name,contact_email,contact_phone,contact_address,contact_apartment,contact_city,contact_province,contact_postal,contact_comments,contact_method,contact_promo,contact_country,contact_place_id,contact_billing_same,contact_billing_address,contact_billing_city,contact_billing_province,contact_billing_postal,contact_billing_place_id,contact_billing_apartment,contact_language,tracking,updated_at FROM orders ORDER BY id DESC LIMIT 200',
             )
             ->fetchAll(PDO::FETCH_ASSOC);
         if (!$orders) {
@@ -393,10 +393,19 @@ final class OrderModel
             $items[$item['order_id']][] = $item;
         }
         foreach ($orders as &$order) {
-            $order['details'] = json_decode($order['details'], true, 512, JSON_THROW_ON_ERROR);
+            $order = self::withDetails($order);
             $order['items'] = $items[$order['id']] ?? [];
         }
         return $orders;
+    }
+
+    private static function withDetails(array $order): array
+    {
+        $order['details'] = PayloadSchema::unpack($order, PayloadSchema::ORDER, 'contact_');
+        foreach (PayloadSchema::ORDER as $field => $type) {
+            unset($order['contact_' . $field]);
+        }
+        return $order;
     }
 
     public function adminOverview(): array
@@ -443,7 +452,7 @@ final class OrderModel
         if (!$order) {
             return null;
         }
-        $order['details'] = json_decode($order['details'], true, 512, JSON_THROW_ON_ERROR);
+        $order = self::withDetails($order);
         $query = $this->db->prepare(
             'SELECT game_id,name,unit_price,quantity FROM order_items WHERE order_id=? ORDER BY game_id',
         );

@@ -30,13 +30,6 @@ final class Database
         $pdo->exec(
             'CREATE TABLE IF NOT EXISTS game_locations (game_id INTEGER NOT NULL,location_id INTEGER NOT NULL,PRIMARY KEY(game_id,location_id),FOREIGN KEY(game_id) REFERENCES games(id) ON DELETE CASCADE)',
         );
-        $auto =
-            $pdo->getAttribute(PDO::ATTR_DRIVER_NAME) === 'mysql'
-                ? 'AUTO_INCREMENT'
-                : 'AUTOINCREMENT';
-        $pdo->exec(
-            "CREATE TABLE IF NOT EXISTS locations (id INTEGER PRIMARY KEY $auto, data TEXT NOT NULL, deleted INTEGER NOT NULL DEFAULT 0)",
-        );
         self::ensurePhoneColumns($pdo);
         $pdo->exec(
             'CREATE TABLE IF NOT EXISTS genres (code VARCHAR(64) PRIMARY KEY, name_en VARCHAR(80) NOT NULL, name_fr VARCHAR(80) NOT NULL)',
@@ -83,6 +76,7 @@ final class Database
         $columns = $pdo
             ->query($sqlite ? 'PRAGMA table_info(orders)' : 'SHOW COLUMNS FROM orders')
             ->fetchAll(PDO::FETCH_ASSOC);
+        PayloadSchema::requireNormalized($pdo);
         $names = array_column($columns, $sqlite ? 'name' : 'Field');
         foreach (
             [

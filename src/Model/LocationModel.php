@@ -9,7 +9,7 @@ final class LocationModel
 {
     private static function readRow(array $row): array
     {
-        $location = json_decode($row['data'], true, 512, JSON_THROW_ON_ERROR);
+        $location = PayloadSchema::unpack($row, PayloadSchema::LOCATION);
         $location['id'] = (int) $row['id'];
         return $location;
     }
@@ -17,7 +17,7 @@ final class LocationModel
     public static function all(PDO $db): array
     {
         $locations = [];
-        foreach ($db->query('SELECT id,data FROM locations WHERE deleted=0 ORDER BY id') as $row) {
+        foreach ($db->query('SELECT * FROM locations WHERE deleted=0 ORDER BY id') as $row) {
             $locations[(int) $row['id']] = self::readRow($row);
         }
         return $locations;
@@ -25,20 +25,23 @@ final class LocationModel
 
     public static function find(PDO $db, int $id): ?array
     {
-        $statement = $db->prepare('SELECT id,data FROM locations WHERE id=? AND deleted=0');
+        $statement = $db->prepare('SELECT * FROM locations WHERE id=? AND deleted=0');
         $statement->execute([$id]);
         $row = $statement->fetch(PDO::FETCH_ASSOC);
         return $row ? self::readRow($row) : null;
     }
 
-    public static function save(PDO $db, ?int $id, array $location): int
+    public static function save(PDO $db, ?int $id, array $location, bool $insertWithId = false): int
     {
-        $data = json_encode($location, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE);
-        if ($id === null) {
-            $db->prepare('INSERT INTO locations(data,deleted) VALUES(?,0)')->execute([$data]);
-            return (int) $db->lastInsertId();
+        $values = PayloadSchema::values($location, PayloadSchema::LOCATION);
+        $values = array_map(static fn($value) => is_bool($value) ? (int) $value : $value, $values);
+        if ($id === null || $insertWithId) {
+            $db->prepare('INSERT INTO locations(id,name,area,address,color,patio,`accessible`) VALUES(?,?,?,?,?,?,?)')
+                ->execute([$id, ...$values]);
+            return $id ?? (int) $db->lastInsertId();
         }
-        $db->prepare('UPDATE locations SET data=? WHERE id=? AND deleted=0')->execute([$data, $id]);
+        $db->prepare('UPDATE locations SET name=?,area=?,address=?,color=?,patio=?,`accessible`=? WHERE id=? AND deleted=0')
+            ->execute([...$values, $id]);
         return $id;
     }
 

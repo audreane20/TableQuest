@@ -15,6 +15,7 @@ if (booking) {
     preference.disabled = seating.value === 'outdoor';
     if (preference.disabled) preference.value = 'none';
     result.textContent = '';
+    result.classList.remove('is-error');
   }
   booking.addEventListener('change', refresh);
   refresh();
@@ -332,12 +333,17 @@ if (booking) {
     try {
       const response = await fetch(`${booking.dataset.api}?${query}`);
       const data = await response.json();
-      if (requestVersion === version)
+      if (requestVersion === version) {
+        result.classList.toggle('is-error', !response.ok || Number(data.available) === 0);
         result.textContent = response.ok
           ? `${booking.dataset.available}: ${data.available}`
           : booking.dataset.invalid;
+      }
     } catch {
-      if (requestVersion === version) result.textContent = booking.dataset.error;
+      if (requestVersion === version) {
+        result.classList.add('is-error');
+        result.textContent = booking.dataset.error;
+      }
     } finally {
       check.disabled = false;
     }

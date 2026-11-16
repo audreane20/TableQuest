@@ -8,11 +8,11 @@
     <title>{% block title %}{{ t('home') }}{% endblock %} · TableQuest</title>
     <link rel="icon" href="{{ url('/assets/tablequest-logo.png') }}" type="image/png">
     <link rel="stylesheet" href="{{ url('/assets/styles.css') }}">
-    <link rel="stylesheet" href="{{ url('/assets/theme.css') }}?v=booking-alignment-13">
+    <link rel="stylesheet" href="{{ url('/assets/theme.css') }}?v=booking-errors-15">
     <link rel="stylesheet" href="{{ url('/assets/auth.css') }}">
     {% if current_path starts with '/admin' %}
     <link rel="stylesheet" href="{{ url('/assets/admin.css') }}">{% endif %}
-    <script src="{{ url('/assets/app.js') }}?v=indoor-preference-14" defer></script>
+    <script src="{{ url('/assets/app.js') }}?v=booking-errors-15" defer></script>
   </head>
   <body>
     <a class="skip" href="#main">{{ lang == 'fr' ? 'Aller au contenu' : 'Skip to content' }}</a>
@@ -50,7 +50,7 @@
       </div>
     </header>
     <main id="main">
-      {% if flash %}<div class="flash container" role="status">{{ t(flash.key) }}
+      {% if flash %}<div class="flash container{{ flash.key == 'fully_booked' ? ' flash-error' : '' }}" role="{{ flash.key == 'fully_booked' ? 'alert' : 'status' }}">{{ t(flash.key) }}
         <strong>{{ flash.detail }}</strong></div>{% endif %}
       {% block content %}{% endblock %}
     </main>

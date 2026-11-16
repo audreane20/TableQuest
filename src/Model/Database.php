@@ -90,6 +90,9 @@ final class Database
                 'updated_at' => "VARCHAR(19) NOT NULL DEFAULT ''",
                 'gst' => 'INTEGER NOT NULL DEFAULT 0',
                 'qst' => 'INTEGER NOT NULL DEFAULT 0',
+                // Legacy databases may predate the checkout contact/address snapshot.
+                // Preserve existing receipts; their unavailable details remain empty.
+                'details' => "TEXT NOT NULL DEFAULT '{}'",
             ]
             as $name => $definition
         ) {

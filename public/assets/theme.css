@@ -300,6 +300,16 @@ footer {
   background: #eef0db;
   border-color: #d4c78e;
 }
+.flash.flash-error {
+  color: #b42318;
+  background: #fff1f0;
+  border-color: #e8aaa5;
+  font-weight: 600;
+}
+#availability-result.is-error {
+  color: #b42318;
+  font-weight: 600;
+}
 @media (max-width: 1100px) {
   .header {
     gap: 12px;

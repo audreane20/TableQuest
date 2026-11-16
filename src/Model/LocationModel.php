@@ -9,15 +9,36 @@ final class LocationModel
 {
     private static function readRow(array $row): array
     {
-        $location = json_decode($row['data'], true, 512, JSON_THROW_ON_ERROR);
+        // Older installations store location fields in individual columns.
+        // Read those directly instead of requiring a JSON data column.
+        $location = array_key_exists('data', $row)
+            ? json_decode($row['data'], true, 512, JSON_THROW_ON_ERROR)
+            : $row;
+        unset($location['deleted']);
+        foreach (['patio', 'accessible'] as $field) {
+            if (array_key_exists($field, $location)) {
+                $location[$field] = (bool) $location[$field];
+            }
+        }
         $location['id'] = (int) $row['id'];
         return $location;
+    }
+
+    private static function activeWhere(PDO $db): string
+    {
+        $sqlite = $db->getAttribute(PDO::ATTR_DRIVER_NAME) === 'sqlite';
+        $columns = $db->query($sqlite ? 'PRAGMA table_info(locations)' : 'SHOW COLUMNS FROM locations')
+            ->fetchAll(PDO::FETCH_ASSOC);
+        return in_array('deleted', array_column($columns, $sqlite ? 'name' : 'Field'), true)
+            ? 'deleted=0'
+            : '1=1';
     }
 
     public static function all(PDO $db): array
     {
         $locations = [];
-        foreach ($db->query('SELECT id,data FROM locations WHERE deleted=0 ORDER BY id') as $row) {
+        $statement = $db->query('SELECT * FROM locations WHERE ' . self::activeWhere($db) . ' ORDER BY id');
+        while ($row = $statement->fetch(PDO::FETCH_ASSOC)) {
             $locations[(int) $row['id']] = self::readRow($row);
         }
         return $locations;
@@ -25,7 +46,7 @@ final class LocationModel
 
     public static function find(PDO $db, int $id): ?array
     {
-        $statement = $db->prepare('SELECT id,data FROM locations WHERE id=? AND deleted=0');
+        $statement = $db->prepare('SELECT * FROM locations WHERE id=? AND ' . self::activeWhere($db));
         $statement->execute([$id]);
         $row = $statement->fetch(PDO::FETCH_ASSOC);
         return $row ? self::readRow($row) : null;

@@ -7,12 +7,16 @@ $oldSchema = preg_replace(
     '',
     file_get_contents(__DIR__ . '/../db/tablequest-phpmyadmin.sql'),
 );
+$oldSchema = preg_replace('/^ details TEXT NOT NULL,\r?\n/m', '', $oldSchema);
 $oldDatabase->exec(\App\Model\Database::sqliteSchema($oldSchema));
 $oldDatabase->exec(
     "INSERT INTO users (name,email,password_hash,owner_token) VALUES ('Legacy','legacy@example.com','hash','legacy-owner')",
 );
 $oldDatabase->exec(
     "INSERT INTO reservations (confirmation,owner_token,location_id,table_number,seating,booking_date,booking_time,guests,name,email,requests) VALUES ('TQ-LEGACY','legacy-owner',1,1,'indoor','2026-12-01','18:00',2,'Legacy','legacy@example.com','')",
+);
+$oldDatabase->exec(
+    "INSERT INTO orders(user_id,confirmation,checkout_token,subtotal,discount,shipping,tax,total) VALUES(1,'TQ-LEGACY-ORDER','legacy-checkout',1000,0,0,150,1150)",
 );
 $oldDatabase = null;
 $upgraded = \App\Model\Database::connect([
@@ -36,6 +40,23 @@ check(
         ->query('SELECT phone FROM reservations WHERE confirmation=\'TQ-LEGACY\'')
         ->fetchColumn() === '',
     'Reservation phone column not migrated',
+);
+check(
+    $upgraded->query("SELECT details FROM orders WHERE confirmation='TQ-LEGACY-ORDER'")->fetchColumn() === '{}',
+    'Legacy order details column not migrated',
+);
+check(
+    (int) $upgraded->query("SELECT total FROM orders WHERE confirmation='TQ-LEGACY-ORDER'")->fetchColumn() === 1150,
+    'Legacy receipt changed during details migration',
+);
+$upgraded->exec("UPDATE orders SET details='{\"name\":\"Existing contact\"}' WHERE confirmation='TQ-LEGACY-ORDER'");
+$upgraded = null;
+$upgraded = \App\Model\Database::connect([
+    'dsn' => 'sqlite:' . $migrationFile, 'db_user' => null, 'db_password' => null,
+]);
+check(
+    $upgraded->query("SELECT details FROM orders WHERE confirmation='TQ-LEGACY-ORDER'")->fetchColumn() === '{"name":"Existing contact"}',
+    'Repeated startup overwrote order details',
 );
 $upgraded = null;
 unlink($migrationFile);

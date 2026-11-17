@@ -13,12 +13,33 @@ Authors: Kiara Bartuccio and Audréane Deschênes. Assistant implementation assi
 | B3-03 / B2-03 | Collection controls | Owned SQL counts, bounded SQL pagination, date/status filters, preserved links, stable descending IDs; existing game/location controls retained | Offset drift remains possible. Location catalogue collection and location-games membership read materialize rows; no large-dataset performance claim |
 | B3-04 / B2-04, B2-07 | Identity/roles/CSRF/ownership | Existing password-hashed cookie login retained. New customer session/CSRF bootstrap; no role or owner from payload. Cross-user resources return 404; absent identity 401; role/CSRF denial 403. Real separate-cookie HTTP checks included | Production HTTPS/cookie/reverse-proxy configuration still needs deployed verification. Partner concurrency changes must preserve these checks |
 | B3-05 / B2-05 | JSON/XML/YAML and safe middleware | Automated tests exercise nine input/output pairs for reservation CRUD, cart and quote/confirm order flow. Actual response schemas checked against OpenAPI. XML empty objects fixed; empty OPTIONS no longer decoded as JSON; application JSON logs redact path identifiers and omit bodies/secrets; no-store on API responses | User confirms the performed manual JSON/XML/YAML output checks returned their expected statuses; YAML was explicitly reported as 200 OK. No manual nine-pair matrix is claimed. Multipart game image upload remains the documented exception. Unversioned form routes retain their formats. Web-server/proxy logs require separate deployment review |
-| B3-06 | Integrity/recovery | Synthetic MariaDB plus SQLite tests inspect SQL rows, capacity rejection, failed move rollback, order idempotency and stock, injected database failure rollback and retry; two-process MariaDB ownership-change test observes an actual InnoDB lock wait | Other concurrent schedules, true deadlock recovery and partner integrity changes remain **unverified** |
-| B3-07 / B2-06 | Composition and practical consumers | Existing booking/admin/client flows preserved. Existing deterministic weather and controlled-failure HTTP tests rerun | Partner owns weather coordinates, composition and client workflows. Live provider success, timeout, malformed payload, quota behavior and arbitrary-location coverage need explicit partner evidence; a forced failure is a test double |
+| B3-06 | Integrity/recovery | Latest MariaDB suite: 325 checks, including observed two-process last-table and last-stock waits, one-winner SQL verification, losing-cart preservation and idempotent checkout retry. Booking transient/exhausted retry injection and guarded rollback added; application suite: 460 checks; HTTP regression: 85 | Administrator stock edits versus checkout, simultaneous hold acquisition, dedicated checkout retry-limit tests and broader real deadlock schedules remain unverified. See the current QA appendices for historical failures and polling correction |
+| B3-07 / B2-06 | Composition and practical consumers | Stored coordinates, location IDs beyond 1-3, API validation/save/readback and column upgrades implemented. ID-4 browser success and missing-coordinate fallback observed. Local provider transport suite: 65 checks covering success, malformed/missing/invalid data, 429, 503, oversized responses and actual timeout; booking/cancellation remain usable | Provider transport cases use a real local HTTP fixture, not live provider outages or actual quota exhaustion. Peer review and deployed client/provider behavior remain pending |
 | B3-08 | Contract/requests/evidence | Synchronized root/docs OpenAPI; separate Build 3 Postman collection; machine-readable SQLite, MariaDB and HTTP results; user-reported manual Postman checks recorded in BUILD3-QA.md for November 14, 2026 (America/Toronto) | User checked the actual Postman statuses and confirmed that all listed performed manual checks matched expectations; YAML was explicitly reported as 200 OK. Other numeric statuses were not individually transcribed. No manual nine-pair matrix, Newman run or independent peer approval is claimed; the reported screenshot has not been inspected by the assistant |
 | B3-09 | Release/deployment packet | [Reproduction and deployment procedure](BUILD3-RELEASE.md); [QA/handoff record](BUILD3-QA.md) | Reviewed final commit SHA, clean checkout reproduction, actual deployment URL/configuration, teacher access and submission receipt remain outstanding |
 
 ## Coordination boundaries
+
+### Current implementation update - November 16, 2026
+
+The current working tree extends the earlier member-API snapshot: shared
+ReservationModel.php and OrderModel.php now include rollback/retry corrections;
+Weather.php has a transport seam used by local HTTP tests; location controllers,
+LocationModel.php and Database.php support stored coordinates and both existing
+location storage layouts. Review these files together with the generated
+contracts and tests when handing off to the partner. No commit, push, merge or
+deployment is claimed.
+
+Latest evidence: [325-check MariaDB report](responses/build3-mysql.json),
+[85-check HTTP report](responses/build3-http.json), and
+[65-check local provider report](responses/weather-provider.json).
+The 460-check application result and manual observations are recorded in
+[the QA record](BUILD3-QA.md). Counts overlap; they are not a unique-check total.
+The SQLite suite was subsequently rerun by the user: 271 checks passed on
+November 16, 2026. The representation suite also passed 43 checks. Compare
+source hashes before attributing any saved result to later source edits.
+
+### Earlier implementation snapshot (historical boundaries)
 
 New files `MemberApiController.php` and `MemberApiModel.php` isolate member API work. Shared edits are limited to route registration in `public/index.php`, `ApiPolicy.php`, `CatalogApiController.php`, contract copies, Composer test commands and a test-harness hook. Existing `ReservationModel`, `AdminModel`, `OrderModel`, `ProfileModel`, `Weather`, booking scripts, checkout scripts, client and templates were not edited.
 
@@ -28,6 +49,6 @@ No existing shared model changed. The new member writer's row-before-slot lock o
 
 ## Build 2 remainders carried forward honestly
 
-Broader ownership QA now has focused automated evidence. Planned reservations/orders/location-membership routes now have implemented contracts. Live provider coverage, arbitrary-location weather, simultaneous concurrency, broader performance/security audit, manual peer review and release/submission steps remain tracked rather than silently marked done. Menus, user administration and other README product ideas are not represented as newly implemented versioned APIs merely because they appear in product scope.
+Broader ownership QA now has focused automated evidence. Planned reservations/orders/location-membership routes now have implemented contracts. Stored-coordinate weather, controlled HTTP provider failures and specific simultaneous scarcity schedules now have the evidence described above. Broader performance/security review, other concurrent schedules, independent peer review and release/submission remain pending. Menus, user administration and other README product ideas are not represented as newly implemented versioned APIs merely because they appear in product scope.
 
 The November 27 QA report should contain subsequent defects, corrections and retests against the chosen snapshot. Plan the demonstration for December 2–4 and final report/user guide for December 10, 2026. These are supplied milestones, not completed submissions or scheduled automations.

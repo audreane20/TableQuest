@@ -111,12 +111,71 @@ check(
 );
 // Simulate a competing insert after availability was read.
 $db->exec(
-    "CREATE TRIGGER test_race BEFORE INSERT ON reservation_slots WHEN NEW.table_number=1 AND NEW.booking_time='12:00' BEGIN SELECT RAISE(ABORT, 'competing booking'); END",
+    "CREATE TRIGGER test_race
+     BEFORE INSERT ON reservation_slots
+     WHEN NEW.table_number=1 AND NEW.booking_time='12:00'
+     BEGIN
+         INSERT INTO reservation_slots (
+             location_id, table_number, seating,
+             booking_date, booking_time, reservation_id
+         ) VALUES (
+             NEW.location_id, NEW.table_number, NEW.seating,
+             NEW.booking_date, NEW.booking_time, NEW.reservation_id
+         );
+     END",
 );
 $model->book(array_replace($data, ['time' => '12:00']), 'race-owner');
 check((int) $model->history('race-owner')[0]['table_number'] === 2, 'Conflict retry failed');
 check(count($model->history('race-owner')) === 1, 'Conflict left orphan');
 $db->exec('DROP TRIGGER test_race');
+$beforeReservations = $db->query(
+    'SELECT * FROM reservations ORDER BY id'
+)->fetchAll(PDO::FETCH_ASSOC);
+
+$beforeSlots = $db->query(
+    'SELECT * FROM reservation_slots ORDER BY reservation_id'
+)->fetchAll(PDO::FETCH_ASSOC);
+
+$db->exec(
+    "CREATE TRIGGER test_booking_failure
+     BEFORE INSERT ON reservation_slots
+     BEGIN
+         SELECT RAISE(ABORT, 'synthetic database failure');
+     END"
+);
+
+try {
+    $model->book(
+        array_replace($data, ['time' => '14:00']),
+        'failure-owner'
+    );
+
+    throw new RuntimeException('Expected database failure');
+} catch (\PDOException $e) {
+    check(
+        str_contains($e->getMessage(), 'synthetic database failure'),
+        'Original database error was not preserved'
+    );
+} finally {
+    $db->exec('DROP TRIGGER test_booking_failure');
+}
+
+check(
+    !$db->inTransaction(),
+    'Failed booking left a transaction open'
+);
+
+check(
+    $db->query('SELECT * FROM reservations ORDER BY id')
+        ->fetchAll(PDO::FETCH_ASSOC) === $beforeReservations,
+    'Failed booking changed reservations'
+);
+
+check(
+    $db->query('SELECT * FROM reservation_slots ORDER BY reservation_id')
+        ->fetchAll(PDO::FETCH_ASSOC) === $beforeSlots,
+    'Failed booking changed table slots'
+);
 $_SESSION = ['csrf' => 'test-csrf', 'owner' => 'web-test', 'cart' => [], 'wishlist' => []];
 $view = Twig::create(__DIR__ . '/../templates', ['cache' => false]);
 $twig = $view->getEnvironment();

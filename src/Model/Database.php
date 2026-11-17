@@ -38,6 +38,29 @@ final class Database
             "CREATE TABLE IF NOT EXISTS locations (id INTEGER PRIMARY KEY $auto, data TEXT NOT NULL, deleted INTEGER NOT NULL DEFAULT 0)",
         );
         self::ensurePhoneColumns($pdo);
+        $locationColumns = $pdo->query(
+            $pdo->getAttribute(PDO::ATTR_DRIVER_NAME) === 'sqlite'
+                ? 'PRAGMA table_info(locations)'
+                : 'SHOW COLUMNS FROM locations'
+        )->fetchAll(PDO::FETCH_ASSOC);
+
+        $locationColumnNames = array_column(
+            $locationColumns,
+            $pdo->getAttribute(PDO::ATTR_DRIVER_NAME) === 'sqlite'
+                ? 'name'
+                : 'Field'
+        );
+
+        // JSON-based installations store coordinates inside their data field.
+        if (!in_array('data', $locationColumnNames, true)) {
+            foreach (['latitude', 'longitude'] as $column) {
+                if (!in_array($column, $locationColumnNames, true)) {
+                    $pdo->exec(
+                        "ALTER TABLE locations ADD COLUMN `$column` DECIMAL(10,7) NULL"
+                    );
+                }
+            }
+        }
         $pdo->exec(
             'CREATE TABLE IF NOT EXISTS genres (code VARCHAR(64) PRIMARY KEY, name_en VARCHAR(80) NOT NULL, name_fr VARCHAR(80) NOT NULL)',
         );

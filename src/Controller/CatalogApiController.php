@@ -213,7 +213,7 @@ final class CatalogApiController
                 : ['patio'])
             : ($resource === 'games'
                 ? ['name', 'genre', 'priceCents', 'stock', 'details']
-                : ['name', 'area', 'address', 'patio']);
+                : ['name', 'area', 'address', 'patio', 'latitude', 'longitude']);
         if (array_diff(array_keys($input), $fields)) {
             $errors['body'] = 'Unknown fields are not accepted.';
         }
@@ -333,10 +333,33 @@ final class CatalogApiController
         }
 
         if ($resource === 'locations') {
-            if (!array_key_exists('patio', $input) || !is_bool($input['patio'])) {
-                $errors['patio'] = 'Patio must be true or false.';
+    if (!array_key_exists('patio', $input) || !is_bool($input['patio'])) {
+        $errors['patio'] = 'Patio must be true or false.';
+    }
+
+    if (!$patch) {
+        $latitude = $input['latitude'] ?? null;
+        $longitude = $input['longitude'] ?? null;
+
+        if (($latitude === null) !== ($longitude === null)) {
+            $errors['coordinates'] =
+                'Provide both latitude and longitude, or leave both null.';
+        }
+
+        foreach (['latitude' => 90, 'longitude' => 180] as $field => $limit) {
+            $value = $input[$field] ?? null;
+
+            if ($value !== null && (
+                (!is_int($value) && !is_float($value)) ||
+                !is_finite((float) $value) ||
+                abs((float) $value) > $limit
+            )) {
+                $errors[$field] =
+                    "$field must be a number between -$limit and $limit.";
             }
         }
+    }
+}
 
         if ($errors !== []) {
             return $this->json(
@@ -430,6 +453,11 @@ final class CatalogApiController
             $stored['stock'] = $input['stock'];
         } else {
             $stored['patio'] = $input['patio'];
+
+            if (!$patch) {
+                $stored['latitude'] = $input['latitude'] ?? null;
+                $stored['longitude'] = $input['longitude'] ?? null;
+            }
         }
 
         if ($resource === 'games') {
@@ -607,6 +635,12 @@ final class CatalogApiController
             'area' => $data['area'],
             'address' => $data['address'],
             'patio' => (bool) $data['patio'],
+            'latitude' => isset($data['latitude'])
+            ? (float) $data['latitude']
+            : null,
+        'longitude' => isset($data['longitude'])
+            ? (float) $data['longitude']
+            : null,
         ];
     }
 

@@ -54,12 +54,57 @@ final class LocationModel
 
     public static function save(PDO $db, ?int $id, array $location): int
     {
-        $data = json_encode($location, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE);
+        $sqlite = $db->getAttribute(PDO::ATTR_DRIVER_NAME) === 'sqlite';
+        $columns = $db->query(
+            $sqlite ? 'PRAGMA table_info(locations)' : 'SHOW COLUMNS FROM locations'
+        )->fetchAll(PDO::FETCH_ASSOC);
+
+        $names = array_column($columns, $sqlite ? 'name' : 'Field');
+
+        // Support installations that still store locations as JSON.
+        if (in_array('data', $names, true)) {
+            $values = [
+                'data' => json_encode(
+                    $location,
+                    JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE
+                ),
+            ];
+        } else {
+            $values = [
+                'name' => $location['name'],
+                'area' => $location['area'],
+                'address' => $location['address'],
+                'color' => $location['color'] ?? 'sage',
+                'patio' => (int) $location['patio'],
+                'accessible' => (int) ($location['accessible'] ?? true),
+                'latitude' => $location['latitude'] ?? null,
+                'longitude' => $location['longitude'] ?? null,
+            ];
+        }
+
+        $fields = array_keys($values);
+        $parameters = array_values($values);
+
         if ($id === null) {
-            $db->prepare('INSERT INTO locations(data,deleted) VALUES(?,0)')->execute([$data]);
+            $quoted = array_map(fn($field) => "`$field`", $fields);
+            $placeholders = implode(',', array_fill(0, count($fields), '?'));
+
+            $db->prepare(
+                'INSERT INTO locations (' . implode(',', $quoted) .
+                ",deleted) VALUES ($placeholders,0)"
+            )->execute($parameters);
+
             return (int) $db->lastInsertId();
         }
-        $db->prepare('UPDATE locations SET data=? WHERE id=? AND deleted=0')->execute([$data, $id]);
+
+        $assignments = array_map(fn($field) => "`$field`=?", $fields);
+        $parameters[] = $id;
+
+        $db->prepare(
+            'UPDATE locations SET ' . implode(',', $assignments) .
+            ' WHERE id=? AND deleted=0'
+        )->execute($parameters);
+
         return $id;
     }
 

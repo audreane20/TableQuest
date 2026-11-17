@@ -11,16 +11,32 @@ After the authors review and commit the source, record `git rev-parse HEAD` and 
 For this Wampoon installation use:
 
 ```powershell
-$php = 'E:/Wampoon/apps/php/php.exe'
-$phpFlags = @('-d', 'extension_dir=E:/Wampoon/apps/php/ext', '-d', 'browscap=')
-& $php @phpFlags C:/ProgramData/ComposerSetup/bin/composer.phar install --no-interaction --prefer-dist
+$php = 'E:/eCommerce/Wampoon/apps/php/php.exe'
+$phpFlags = @('-d', 'extension_dir=E:/eCommerce/Wampoon/apps/php/ext', '-d', 'browscap=')
+& 'E:/eCommerce/Wampoon/composer.bat' install --no-interaction --prefer-dist
 ```
 
 On a configured PATH, `composer install` is sufficient. No dependency versions were changed for Build 3.
 
+Run commands from `E:\eCommerce\Wampoon\htdocs\TableQuest`. The current local
+website is `http://localhost/TableQuest/public/`; the versioned API is
+`http://localhost/TableQuest/public/api/v1`. Generated OpenAPI/Postman defaults
+use this installation path; configure a different origin/path on another machine.
+
 ## Configuration and schema
 
-Copy `config.example.php` to ignored `config.local.php` for a fresh installation only. Configure `dsn`, `db_user`, `db_password`, `app_url`, timezone and optional mail/provider settings locally. Do not display or export the file. Disable mail for synthetic testing. No new schema migration is required by these API additions. Existing installations still require the documented [game-column migration](SCHEMA.md); never import a fresh schema over an existing application database.
+Copy `config.example.php` to ignored `config.local.php` for a fresh installation only. Configure `dsn`, `db_user`, `db_password`, `app_url`, timezone and optional mail/provider settings locally. Do not display or export the file. Disable mail for synthetic testing. Existing installations still require the documented [game-column migration](SCHEMA.md); never import a fresh schema over an existing application database.
+
+The location-coordinate update adds nullable latitude/longitude columns at
+startup for existing column-based location tables, preserving their rows.
+JSON-based installations keep coordinates inside their data document.
+LocationModel supports both layouts for reads/writes. Enter real coordinates
+through administrator location POST/PUT; do not copy the temporary ID-4 fixture
+into a real catalogue. The original three city-coordinate fallbacks remain.
+Existing orders missing their details column gain an empty JSON-object default
+at startup; this does not reconstruct unavailable historical contact details.
+Back up existing databases before schema upgrades; MySQL DDL is not an ordinary
+rollbackable application mutation. Clean-checkout reproduction is still pending.
 
 For a fresh synthetic demo, use the isolated fixtures:
 

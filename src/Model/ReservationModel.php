@@ -11,12 +11,14 @@ final class ReservationModel
 {
     public const TIMES = ['12:00', '14:00', '16:00', '18:00', '20:00'];
     public const SEATING_PREFERENCES = ['none', 'quiet', 'window', 'near_games'];
+
     public function __construct(private PDO $db) {}
 
     public function validate(array $data): void
     {
         $location = Catalog::locations()[(int) ($data['location_id'] ?? 0)] ?? null;
         $date = \DateTimeImmutable::createFromFormat('!Y-m-d', (string) ($data['date'] ?? ''));
+
         if (
             !$location ||
             !$date ||
@@ -40,6 +42,7 @@ final class ReservationModel
         ) {
             throw new InvalidArgumentException('invalid_booking');
         }
+
         if (
             new \DateTimeImmutable($data['date'] . ' ' . $data['time']) <= new \DateTimeImmutable()
         ) {
@@ -51,7 +54,9 @@ final class ReservationModel
     {
         // Each booking occupies two hours; Friday and Saturday close at 23:00.
         $closingHour = in_array((int) $date->format('w'), [5, 6], true) ? 23 : 22;
-        return in_array($time, self::TIMES, true) && (int) substr($time, 0, 2) + 2 <= $closingHour;
+
+        return in_array($time, self::TIMES, true) &&
+            (int) substr($time, 0, 2) + 2 <= $closingHour;
     }
 
     public function available(
@@ -68,15 +73,20 @@ final class ReservationModel
         ) {
             return [];
         }
+
         $query = $this->db->prepare(
             'SELECT table_number FROM reservation_slots WHERE location_id=? AND seating=? AND booking_date=? AND booking_time=?' .
                 ($excludeReservation ? ' AND reservation_id<>?' : ''),
         );
+
         $values = [$location, $seating, $date, $time];
+
         if ($excludeReservation) {
             $values[] = $excludeReservation;
         }
+
         $query->execute($values);
+
         return array_values(
             array_diff(
                 range(1, $seating === 'outdoor' ? 2 : 5),
@@ -84,10 +94,36 @@ final class ReservationModel
             ),
         );
     }
-
     public function book(array $data, string $owner): string
     {
+        for ($attempt = 1; $attempt <= 3; $attempt++) {
+            try {
+                return $this->bookOnce($data, $owner);
+            } catch (PDOException $e) {
+                $retryable =
+                    $this->db->getAttribute(PDO::ATTR_DRIVER_NAME) === 'mysql' &&
+                    in_array((int) ($e->errorInfo[1] ?? 0), [1213, 1205], true);
+
+                if (
+                    !$retryable ||
+                    $attempt === 3 ||
+                    $this->db->inTransaction()
+                ) {
+                    throw $e;
+                }
+
+                // Retry the whole booking only after its transaction rolled back.
+                usleep(20000 * $attempt);
+            }
+        }
+
+        throw new \LogicException('Booking retry loop ended unexpectedly.');
+    }
+
+    private function bookOnce(array $data, string $owner): string
+    {
         $this->validate($data);
+
         foreach (
             $this->available(
                 (int) $data['location_id'],
@@ -98,20 +134,28 @@ final class ReservationModel
             as $table
         ) {
             $this->db->beginTransaction();
+            $claimingSlot = false;
+
             try {
                 $code = 'TQ-' . strtoupper(bin2hex(random_bytes(5)));
+
                 $query = $this->db->prepare(
                     'INSERT INTO reservations (confirmation,owner_token,location_id,table_number,seating,booking_date,booking_time,guests,name,email,phone,requests) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)',
                 );
+
                 $requests = trim($data['requests'] ?? '');
                 $preference =
-                    $data['seating'] === 'indoor' ? $data['seating_preference'] ?? 'none' : 'none';
+                    $data['seating'] === 'indoor'
+                        ? ($data['seating_preference'] ?? 'none')
+                        : 'none';
+
                 if ($preference !== 'none') {
                     $requests =
                         'Seating preference: ' .
                         str_replace('_', ' ', $preference) .
                         ($requests !== '' ? "\n" . $requests : '');
                 }
+
                 $query->execute([
                     $code,
                     $owner,
@@ -126,10 +170,15 @@ final class ReservationModel
                     trim($data['phone'] ?? ''),
                     $requests,
                 ]);
+
                 $id = $this->db->lastInsertId();
+
                 $query = $this->db->prepare(
                     'INSERT INTO reservation_slots (location_id,table_number,seating,booking_date,booking_time,reservation_id) VALUES (?,?,?,?,?,?)',
                 );
+
+                $claimingSlot = true;
+
                 $query->execute([
                     $data['location_id'],
                     $table,
@@ -138,15 +187,45 @@ final class ReservationModel
                     $data['time'],
                     $id,
                 ]);
+
+                $claimingSlot = false;
+
                 $this->db->commit();
+
                 return $code;
-            } catch (PDOException $e) {
-                $this->db->rollBack();
-                if (!in_array((string) $e->getCode(), ['23000', '23505'], true)) {
+            } catch (\Throwable $e) {
+                try {
+                    if ($this->db->inTransaction()) {
+                        $this->db->rollBack();
+                    }
+                } catch (\Throwable) {
+                    // Preserve the original failure if cleanup also fails.
+                }
+
+                $duplicateSlot = false;
+
+                if ($claimingSlot && $e instanceof PDOException) {
+                    $driver = $this->db->getAttribute(PDO::ATTR_DRIVER_NAME);
+
+                    $duplicateSlot = $driver === 'mysql'
+                        ? (int) ($e->errorInfo[1] ?? 0) === 1062
+                        : (
+                            $driver === 'sqlite' &&
+                            str_contains(
+                                (string) ($e->errorInfo[2] ?? ''),
+                                'UNIQUE constraint failed: reservation_slots.location_id, reservation_slots.table_number, reservation_slots.seating, reservation_slots.booking_date, reservation_slots.booking_time'
+                            )
+                        );
+                }
+
+                if (!$duplicateSlot) {
                     throw $e;
                 }
+
+                // Another booking claimed this slot. Try the next table.
             }
         }
+
         throw new InvalidArgumentException('fully_booked');
     }
 
@@ -155,25 +234,41 @@ final class ReservationModel
         $query = $this->db->prepare(
             'SELECT * FROM reservations WHERE owner_token=? ORDER BY booking_date DESC, booking_time DESC',
         );
+
         $query->execute([$owner]);
+
         return $query->fetchAll();
     }
 
     public function cancel(int $id, string $owner): void
     {
         $this->db->beginTransaction();
+
         try {
             $query = $this->db->prepare(
                 "UPDATE reservations SET status='Cancelled' WHERE id=? AND owner_token=? AND status='Confirmed'",
             );
+
             $query->execute([$id, $owner]);
+
             if ($query->rowCount()) {
-                $query = $this->db->prepare('DELETE FROM reservation_slots WHERE reservation_id=?');
+                $query = $this->db->prepare(
+                    'DELETE FROM reservation_slots WHERE reservation_id=?',
+                );
+
                 $query->execute([$id]);
             }
+
             $this->db->commit();
         } catch (\Throwable $e) {
-            $this->db->rollBack();
+            try {
+                if ($this->db->inTransaction()) {
+                    $this->db->rollBack();
+                }
+            } catch (\Throwable) {
+                // Preserve the original failure if cleanup also fails.
+            }
+
             throw $e;
         }
     }

@@ -21,11 +21,11 @@ final class OutingController
         $locations = Catalog::locations();
         if (
             !is_string($location) ||
-            !preg_match('/^[1-3]$/D', $location) ||
+            !preg_match('/^[1-9][0-9]*$/D', $location) ||
             !isset($locations[(int) $location]) ||
             array_diff(array_keys($query), ['location', 'date', 'time'])
         ) {
-            $data = ['error' => 'Choose an existing location (1–3), date and reservation time.'];
+            $data = ['error' => 'Choose an existing location, date and reservation time.'];
             $response = $response->withStatus(422);
         } else {
             try {

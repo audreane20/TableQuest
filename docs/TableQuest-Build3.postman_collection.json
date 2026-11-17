@@ -7,7 +7,7 @@
     "variable": [
         {
             "key": "baseUrl",
-            "value": "http://localhost/TableQuest-build3/public"
+            "value": "http://localhost/TableQuest/public"
         },
         {
             "key": "email",
@@ -39,7 +39,7 @@
         },
         {
             "key": "nextUrl",
-            "value": "http://localhost/TableQuest-build3/public/api/v1/games?page=1"
+            "value": "http://localhost/TableQuest/public/api/v1/games?page=1"
         },
         {
             "key": "reservationId",

@@ -20,6 +20,11 @@ function build3SourceHashes(): array
         'tests/build3-evidence.php',
         'tests/build3-ownership-concurrency.php',
         'tests/build3-ownership-worker.php',
+        'tests/build3-booking-concurrency.php',
+        'tests/build3-booking-worker.php',
+        'tests/build3-checkout-concurrency.php',
+        'tests/build3-checkout-worker.php',
+        'src/Model/OrderModel.php',
     ];
     $hashes = [];
     foreach ($files as $file) {

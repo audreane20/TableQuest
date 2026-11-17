@@ -22,6 +22,13 @@ function concurrentOwnership3(PDO $db, PDO $observer, array $connection, int $id
         return array_shift($events);
     };
     try {
+        // Prepare statistics in the isolated test database before taking locks.
+        $statistics = $db->query(
+            'ANALYZE TABLE reservations, reservation_slots, locations'
+        );
+        $statistics->fetchAll(PDO::FETCH_ASSOC);
+        $statistics->closeCursor();
+
         $db->beginTransaction();
         $q = $db->prepare('UPDATE reservations SET owner_token=? WHERE id=? AND owner_token=?');
         $q->execute([$newOwner, $id, $oldOwner]);
@@ -46,14 +53,49 @@ function concurrentOwnership3(PDO $db, PDO $observer, array $connection, int $id
         // Observe an actual InnoDB lock wait, rather than inferring overlap from a delay.
         $wait = $observer->prepare('SELECT COUNT(*) FROM information_schema.INNODB_LOCK_WAITS w JOIN information_schema.INNODB_TRX t ON w.requesting_trx_id=t.trx_id WHERE t.trx_mysql_thread_id=?');
         $waiting = false;
-        do {
-            $wait->execute([$ready['connection']]);
-            $waiting = (int) $wait->fetchColumn() > 0;
-            $wait->closeCursor();
-            if ($waiting) { break; }
-            usleep(50000);
-        } while (microtime(true) < $deadline);
-        b3($waiting, 'InnoDB confirms PUT is blocked by the concurrent ownership-change transaction');
+            do {
+                $wait->execute([$ready['connection']]);
+                $waiting = (int) $wait->fetchColumn() > 0;
+                $wait->closeCursor();
+                if ($waiting) { break; }
+                // Allow the cached InnoDB monitoring snapshot to refresh.
+                usleep(250000);
+            } while (microtime(true) < $deadline);
+                if (!$waiting) {
+            $workerEvent = $readEvent();
+            $workerStatus = proc_get_status($process);
+
+            $stateQuery = $observer->prepare(
+                'SELECT STATE
+                FROM information_schema.PROCESSLIST
+                WHERE ID=?'
+            );
+            $stateQuery->execute([$ready['connection']]);
+            $connectionState = $stateQuery->fetchColumn();
+            $stateQuery->closeCursor();
+
+            $transactionQuery = $observer->prepare(
+                'SELECT trx_state
+                FROM information_schema.INNODB_TRX
+                WHERE trx_mysql_thread_id=?'
+            );
+            $transactionQuery->execute([$ready['connection']]);
+            $transactionState = $transactionQuery->fetchColumn();
+            $transactionQuery->closeCursor();
+
+            throw new RuntimeException(
+                'Lock wait not observed. Worker result: ' .
+                ($workerEvent['result'] ?? 'none') .
+                '; running: ' . ($workerStatus['running'] ? 'yes' : 'no') .
+                '; connection state: ' . ($connectionState ?: 'none') .
+                '; transaction state: ' . ($transactionState ?: 'none')
+            );
+        }
+
+        b3(
+            $waiting,
+            'InnoDB confirms PUT is blocked by the concurrent ownership-change transaction'
+        );
         $db->commit();
         $result = null;
         $deadline = microtime(true) + 6;

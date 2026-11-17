@@ -15,7 +15,7 @@ class Weather
         $time = $query['time'] ?? null;
         if (
             !is_string($location) ||
-            !preg_match('/^[1-3]$/D', $location) ||
+            !preg_match('/^[1-9][0-9]*$/D', $location) ||
             !is_string($date) ||
             !is_string($time) ||
             !in_array($time, ReservationModel::TIMES, true)
@@ -55,7 +55,36 @@ class Weather
         if ($day->modify('-2 days') > $today->modify('+15 days')) {
             return $base + ['status' => 'outside_forecast', 'days' => $days];
         }
-        $coordinates = $location === '3' ? [46.8139, -71.208] : [45.5019, -73.5674];
+        $selectedLocation = $locations[(int) $location];
+
+        // Keep the existing coordinates for the three original locations.
+        $defaults = [
+            1 => [45.5019, -73.5674],
+            2 => [45.5019, -73.5674],
+            3 => [46.8139, -71.208],
+        ];
+
+        $latitude = $selectedLocation['latitude'] ?? null;
+        $longitude = $selectedLocation['longitude'] ?? null;
+
+        if ($latitude === null && $longitude === null) {
+            $coordinates = $defaults[(int) $location] ?? null;
+        } elseif (
+            is_numeric($latitude) &&
+            is_numeric($longitude) &&
+            is_finite((float) $latitude) &&
+            is_finite((float) $longitude) &&
+            abs((float) $latitude) <= 90 &&
+            abs((float) $longitude) <= 180
+        ) {
+            $coordinates = [(float) $latitude, (float) $longitude];
+        } else {
+            $coordinates = null;
+        }
+
+        if ($coordinates === null) {
+            throw new \RuntimeException('weather_unavailable');
+        }
         $data = $this->request($coordinates, $date);
         $hourly = $data['hourly'] ?? [];
         foreach ($days as &$entry) {
@@ -174,6 +203,18 @@ class Weather
                     'Y-m-d',
                 ),
             ]);
+                $raw = $this->fetch($url);
+        $data = json_decode($raw, true);
+
+        if (!is_array($data)) {
+            throw new \RuntimeException('weather_unavailable');
+        }
+
+        return $data;
+    }
+
+    protected function fetch(string $url): string
+    {
         $handle = curl_init($url);
         curl_setopt_array($handle, [
             CURLOPT_RETURNTRANSFER => true,
@@ -195,10 +236,6 @@ class Weather
         if ($completed === false || $status !== 200) {
             throw new \RuntimeException('weather_unavailable');
         }
-        $data = json_decode($raw, true);
-        if (!is_array($data)) {
-            throw new \RuntimeException('weather_unavailable');
-        }
-        return $data;
+        return $raw;
     }
 }

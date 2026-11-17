@@ -1,0 +1,131 @@
+{
+    "testedAt": "2026-11-16T22:31:09-05:00",
+    "php": "8.5.1",
+    "database": "isolated SQLite in memory",
+    "mode": "Real cURL to local synthetic provider; composite controller dispatch; no Open-Meteo calls",
+    "limits": "No live provider success, real quota exhaustion or deployed browser behavior claimed",
+    "passed": 65,
+    "checks": [
+        "Fixture uses a stored location beyond IDs 1-3",
+        "Controlled local HTTP provider is ready",
+        "success uses the real HTTP transport once",
+        "success retains a usable composite response",
+        "success preserves the local location",
+        "Valid provider response produces a non-degraded forecast",
+        "Real HTTP provider values map to the selected two-hour reservation",
+        "Weather request uses the stored coordinates for the new location",
+        "malformed uses the real HTTP transport once",
+        "malformed retains a usable composite response",
+        "malformed preserves the local location",
+        "malformed degrades without inventing forecast values",
+        "malformed supplies a safe generic warning",
+        "malformed leaves table availability usable",
+        "malformed does not prevent booking",
+        "malformed cancellation releases its test table",
+        "missing uses the real HTTP transport once",
+        "missing retains a usable composite response",
+        "missing preserves the local location",
+        "missing degrades without inventing forecast values",
+        "missing supplies a safe generic warning",
+        "missing leaves table availability usable",
+        "missing does not prevent booking",
+        "missing cancellation releases its test table",
+        "invalid-shape uses the real HTTP transport once",
+        "invalid-shape retains a usable composite response",
+        "invalid-shape preserves the local location",
+        "invalid-shape degrades without inventing forecast values",
+        "invalid-shape supplies a safe generic warning",
+        "invalid-shape leaves table availability usable",
+        "invalid-shape does not prevent booking",
+        "invalid-shape cancellation releases its test table",
+        "quota uses the real HTTP transport once",
+        "quota retains a usable composite response",
+        "quota preserves the local location",
+        "quota degrades without inventing forecast values",
+        "quota supplies a safe generic warning",
+        "quota leaves table availability usable",
+        "quota does not prevent booking",
+        "quota cancellation releases its test table",
+        "error uses the real HTTP transport once",
+        "error retains a usable composite response",
+        "error preserves the local location",
+        "error degrades without inventing forecast values",
+        "error supplies a safe generic warning",
+        "error leaves table availability usable",
+        "error does not prevent booking",
+        "error cancellation releases its test table",
+        "oversized uses the real HTTP transport once",
+        "oversized retains a usable composite response",
+        "oversized preserves the local location",
+        "oversized degrades without inventing forecast values",
+        "oversized supplies a safe generic warning",
+        "oversized leaves table availability usable",
+        "oversized does not prevent booking",
+        "oversized cancellation releases its test table",
+        "timeout uses the real HTTP transport once",
+        "timeout retains a usable composite response",
+        "timeout preserves the local location",
+        "timeout degrades without inventing forecast values",
+        "timeout supplies a safe generic warning",
+        "timeout leaves table availability usable",
+        "timeout does not prevent booking",
+        "timeout cancellation releases its test table",
+        "Slow HTTP provider is cut off near the configured eight-second timeout"
+    ],
+    "cases": [
+        {
+            "case": "success",
+            "httpStatus": 200,
+            "degraded": false,
+            "elapsedSeconds": 0.01
+        },
+        {
+            "case": "malformed",
+            "httpStatus": 200,
+            "degraded": true,
+            "elapsedSeconds": 0.001
+        },
+        {
+            "case": "missing",
+            "httpStatus": 200,
+            "degraded": true,
+            "elapsedSeconds": 0.002
+        },
+        {
+            "case": "invalid-shape",
+            "httpStatus": 200,
+            "degraded": true,
+            "elapsedSeconds": 0.001
+        },
+        {
+            "case": "quota",
+            "httpStatus": 200,
+            "degraded": true,
+            "elapsedSeconds": 0.001
+        },
+        {
+            "case": "error",
+            "httpStatus": 200,
+            "degraded": true,
+            "elapsedSeconds": 0.008
+        },
+        {
+            "case": "oversized",
+            "httpStatus": 200,
+            "degraded": true,
+            "elapsedSeconds": 0.004
+        },
+        {
+            "case": "timeout",
+            "httpStatus": 200,
+            "degraded": true,
+            "elapsedSeconds": 8.014
+        }
+    ],
+    "sourceFilesSha256": {
+        "src/Service/Weather.php": "2be0d30d2e85e392d813ea7f8ac60882964510ad31172e764a92bf1fa1ac872a",
+        "src/Controller/OutingController.php": "42ecd8c6170e5c8ee2c6966204a018a1d3325ae9374514ba29cb6c059b39700e",
+        "tests/weather-provider.php": "247e51c9283628fb81ea1f2c27d002fd0f6e18778918d1a1ad24287d32339756",
+        "tests/fixtures/weather-provider-router.php": "32fa82b49df6fd164423d323fd87159dcbd80d954d13f2d7d360a441b339234a"
+    }
+}

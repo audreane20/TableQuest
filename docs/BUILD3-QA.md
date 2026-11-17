@@ -112,3 +112,150 @@ Partner composition/client review: complete arbitrary-location coordinates and e
 For each peer case record: exact commit; environment and database; account role; request with credentials redacted; expected status/body and SQL state; actual result; pass/fail; defect ID; owner; correction SHA and retest result. Required cases include original GET/pages, missing/invalid credentials, wrong role, cross-user access, CSRF, filters/sorting/pagination, nine format combinations, rejected mutation/state/logs, simultaneous integrity, and composite/provider/client workflows.
 
 Peer findings are currently **not supplied**. Record further corrections and retests in the November 27, 2026 QA report. Prepare the December 2–4 demonstration and December 10 final report/user guide only after the integrated candidate and deployment checks are complete. Teacher access and LEA submission receipt require the authors' confirmation.
+
+
+
+
+
+## Location-coordinate update — November 16, 2026
+
+Implemented database-backed coordinates, support for location IDs beyond
+1–3, coordinate validation, API saving/readback, and startup column upgrades.
+
+Manual checks:
+- Location ID 4 displayed a forecast.
+- Missing coordinates displayed weather unavailable; availability still worked.
+- Valid API update returned 200 and saved both coordinates.
+- Invalid latitude returned 422; stored coordinates remained unchanged.
+- Location read returned coordinates as numbers in XML.
+
+Regression results:
+- Application: 456 passed.
+- Build 3 SQLite: 271 passed.
+- Build 3 MariaDB: 284 passed.
+- HTTP: 85 passed.
+
+These existing suites do not establish complete automated coverage of the
+new coordinate behavior or simultaneous last-stock/same-slot races.
+
+
+
+
+## Booking recovery update
+
+Booking retries MariaDB errors 1213 and 1205 up to three attempts.
+Only duplicate slot claims trigger trying another table.
+Other failures propagate after guarded rollback.
+
+Verification:
+- Application suite: 460 passed.
+- MariaDB suite: 302 passed.
+- Injected transient failures recover on attempt two.
+- Injected persistent failures stop after three attempts without partial rows.
+
+The ownership concurrency test intermittently failed while the worker
+reported Statistics. After adding test-table ANALYZE before taking locks,
+the latest run passed. Long-term stability remains unverified.
+
+Injected retry errors are not evidence of a real two-transaction deadlock.
+
+## Concurrent booking and checkout verification - November 16, 2026
+
+This section supersedes the earlier pending status for the specific scarcity
+schedules below. It does not mark all concurrency or release work complete.
+
+The user executed the MariaDB suite locally and supplied its successful
+325-check output. The subsequent HTTP regression passed 85 checks, also
+confirmed by the user's command-output screenshot. These concern the current
+working tree, not a frozen release or deployed site. The application suite
+passed 460 checks after the checkout recovery change.
+
+Two-process MariaDB tests observed both workers waiting on the parent
+transaction before releasing the database lock, then verified:
+
+- Last table: one booking succeeds; the other reports fully booked.
+- Last item: one order succeeds; the other reports out of stock.
+- No losing partial reservation or order remains.
+- Stock ends at zero; the losing customer's cart is preserved and the winner's
+  cart is cleared.
+- Repeating the winning checkout returns the same confirmation without
+  decrementing stock again.
+
+The booking test temporarily claims the exact last slot in an uncommitted
+transaction, then rolls that claim back to release the workers. The checkout
+test locks the last-stock game row until both independent customers have
+reviewed quotes and are observed waiting. It exercises OrderModel::place
+without prior checkout holds; simultaneous hold acquisition remains a separate
+untested schedule. All fixtures use the isolated synthetic MariaDB schema.
+
+The first checkout attempt exposed MariaDB error 1020 in the losing worker
+instead of a domain stock conflict. Checkout now retries MariaDB errors 1020,
+1205 and 1213 up to three attempts after rollback, retaining the original
+idempotency token and reviewed fingerprint and rechecking stock on each attempt.
+The subsequent 325-check run passed. Dedicated injected checkout retry-limit
+tests are not claimed by this result.
+
+Earlier lock-observation failures showed running workers while monitoring
+reported no transactions. Both concurrency helpers polled every 50 ms;
+InnoDB's transaction/locking snapshot requires more than 100 ms idle between
+reads to refresh. Polling now uses 250 ms, retaining the actual lock-wait
+assertions. Booking then passed 311 checks; after checkout recovery, the full
+MariaDB suite passed 325. Earlier failures remain historical evidence rather
+than passing results; ANALYZE alone was not established as the full correction.
+
+Source: https://docs.oracle.com/cd/E17952_01/mysql-5.7-en/innodb-information-schema-internal-data.html
+
+Tests: tests/build3-booking-concurrency.php, tests/build3-booking-worker.php,
+tests/build3-checkout-concurrency.php and tests/build3-checkout-worker.php.
+The evidence hash list now includes these helpers and OrderModel.php.
+
+These results cover the tested schedules, not a load test or every possible
+concurrent operation. Administrator stock edits versus checkout, simultaneous
+hold acquisition, broader deadlock schedules, provider-failure coverage,
+independent peer review and deployment/release validation remain outstanding.
+
+## Weather-provider transport verification - November 16, 2026
+
+The user ran `tests/weather-provider.php` and supplied a screenshot showing
+65 passing checks. The saved report is [weather-provider.json](responses/weather-provider.json),
+including case timings and SHA-256 hashes of the tested weather service,
+composite controller, fixture and runner. The runner uses an isolated SQLite
+database and starts its own loopback HTTP provider; it does not load the local
+application database configuration or call Open-Meteo.
+
+The production cURL transport, response-size limit, status handling, JSON
+decoding and forecast mapping are exercised against controlled HTTP responses:
+
+- Valid forecast, including stored coordinates for a new location beyond IDs 1-3.
+- Malformed JSON, absent forecast values and invalid response structure.
+- HTTP 429 quota response and HTTP 503 provider outage.
+- A response exceeding the one-megabyte limit.
+- A nine-second fixture delay, cut off near the configured eight-second timeout.
+
+Each failure keeps the local location in a degraded composite response, returns
+no invented weather, and preserves usable availability, booking and cancellation.
+This is real HTTP against a synthetic upstream, with direct dispatch of the
+composite controller. It is not a claim of live Open-Meteo quota exhaustion,
+real provider outages or deployed browser testing. The earlier ID-4 browser
+forecast remains separate user-observed live-path evidence.
+
+These results supersede the earlier pending status for controlled provider
+failure coverage. Broader administrator/checkout and hold-acquisition schedules,
+dedicated checkout retry-limit tests, peer review, clean-checkout reproduction
+and release/deployment validation remain outstanding.
+
+## Representation/SQLite retest and release-path correction
+
+User-supplied command-output screenshots confirm the representation suite
+passed 43 checks, followed by 271 Build 3 SQLite checks on November 16, 2026.
+The SQLite report was regenerated against the updated shared models and test
+helpers. The 422/404 request log entries are expected rejection cases, not
+failed assertions. These results are not added to other overlapping suite counts.
+
+Release review found obsolete E:/Wampoon runtime paths, a missing
+C:/ProgramData Composer launcher, and TableQuest-build3 URL defaults. The release
+instructions now use the observed E:/eCommerce/Wampoon installation and existing
+composer.bat launcher; the contract generator now targets /TableQuest/public.
+Regenerating the contracts changes the OpenAPI fingerprints recorded by earlier
+runs without changing runtime behavior. Earlier reports remain historical
+evidence; no replacement runtime-suite run is implied by this URL correction.

@@ -11,7 +11,7 @@
             "description": "Same-origin server root; include installation subdirectory when applicable"
         },
         {
-            "url": "/TableQuest-build3/public/api/v1",
+            "url": "/TableQuest/public/api/v1",
             "description": "Local Wampoon Build 3 installation"
         }
     ],
@@ -1398,11 +1398,7 @@
                         "required": true,
                         "schema": {
                             "type": "integer",
-                            "enum": [
-                                1,
-                                2,
-                                3
-                            ]
+                            "minimum": 1
                         },
                         "description": ""
                     },
@@ -3064,6 +3060,20 @@
                     },
                     "patio": {
                         "type": "boolean"
+                    },
+                    "latitude": {
+                        "type": "number",
+                        "nullable": true,
+                        "minimum": -90,
+                        "maximum": 90,
+                        "description": "Provide both coordinates together, or leave both null."
+                    },
+                    "longitude": {
+                        "type": "number",
+                        "nullable": true,
+                        "minimum": -180,
+                        "maximum": 180,
+                        "description": "Provide both coordinates together, or leave both null."
                     }
                 },
                 "required": [
@@ -3094,6 +3104,20 @@
                     },
                     "patio": {
                         "type": "boolean"
+                    },
+                    "latitude": {
+                        "type": "number",
+                        "nullable": true,
+                        "minimum": -90,
+                        "maximum": 90,
+                        "description": "Provide both coordinates together, or leave both null."
+                    },
+                    "longitude": {
+                        "type": "number",
+                        "nullable": true,
+                        "minimum": -180,
+                        "maximum": 180,
+                        "description": "Provide both coordinates together, or leave both null."
                     }
                 },
                 "required": [

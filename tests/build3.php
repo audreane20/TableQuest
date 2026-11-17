@@ -3,6 +3,8 @@ declare(strict_types=1);
 require __DIR__ . '/../vendor/autoload.php';
 require_once __DIR__ . '/build3-evidence.php';
 require_once __DIR__ . '/build3-ownership-concurrency.php';
+require_once __DIR__ . '/build3-booking-concurrency.php';
+require_once __DIR__ . '/build3-checkout-concurrency.php';
 use App\Model\{Database, Catalog, UserModel};
 use App\Controller\MemberApiController;
 use Slim\Factory\AppFactory;
@@ -344,6 +346,155 @@ try {
     $concurrentOwnership = $mysql
         ? concurrentOwnership3($db, $setup, ['dsn' => $dsn . ';dbname=' . $testDatabase, 'user' => $config['db_user'], 'password' => $config['db_password']], $move, $bob['owner_token'], $alice['owner_token'], $raceInput)
         : ['mode' => 'not run on in-memory SQLite'];
+        if ($mysql) {
+    $retryModel = new App\Model\ReservationModel($db);
+    $retryBooking = array_replace($booking, [
+        'date' => date('Y-m-d', strtotime('+40 days')),
+        'time' => '12:00',
+        'seating' => 'indoor',
+    ]);
+
+    foreach ([1213, 1205] as $errorNumber) {
+        $db->exec('SET @tq_booking_attempts = 0');
+
+        $db->exec(
+            "CREATE TRIGGER build3_booking_retry
+             BEFORE INSERT ON reservation_slots
+             FOR EACH ROW
+             BEGIN
+                 SET @tq_booking_attempts =
+                     @tq_booking_attempts + 1;
+
+                 IF @tq_booking_attempts = 1 THEN
+                     SIGNAL SQLSTATE '40001'
+                     SET MYSQL_ERRNO = $errorNumber,
+                         MESSAGE_TEXT = 'Synthetic retryable failure';
+                 END IF;
+             END"
+        );
+
+        $owner = 'synthetic-retry-' . $errorNumber;
+
+        try {
+            $retryModel->book($retryBooking, $owner);
+
+            b3(
+                (int) $db->query(
+                    'SELECT @tq_booking_attempts'
+                )->fetchColumn() === 2,
+                "$errorNumber succeeds on the second attempt"
+            );
+
+            $history = $retryModel->history($owner);
+
+            b3(
+                count($history) === 1,
+                "$errorNumber creates exactly one reservation"
+            );
+
+            $slotCount = $db->prepare(
+                'SELECT COUNT(*) FROM reservation_slots
+                 WHERE reservation_id=?'
+            );
+            $slotCount->execute([$history[0]['id']]);
+
+            b3(
+                (int) $slotCount->fetchColumn() === 1,
+                "$errorNumber creates exactly one table slot"
+            );
+
+            b3(
+                !$db->inTransaction(),
+                "$errorNumber leaves no transaction open"
+            );
+        } finally {
+            $db->exec('DROP TRIGGER build3_booking_retry');
+        }
+
+        $retryModel->cancel((int) $history[0]['id'], $owner);
+
+        $beforeRows = $db->query(
+            'SELECT * FROM reservations ORDER BY id'
+        )->fetchAll(PDO::FETCH_ASSOC);
+
+        $beforeSlots = $db->query(
+            'SELECT * FROM reservation_slots ORDER BY reservation_id'
+        )->fetchAll(PDO::FETCH_ASSOC);
+
+        $db->exec('SET @tq_booking_attempts = 0');
+
+        $db->exec(
+            "CREATE TRIGGER build3_booking_retry
+            BEFORE INSERT ON reservation_slots
+            FOR EACH ROW
+            BEGIN
+                SET @tq_booking_attempts = @tq_booking_attempts + 1;
+
+                SIGNAL SQLSTATE '40001'
+                SET MYSQL_ERRNO = $errorNumber,
+                    MESSAGE_TEXT = 'Synthetic persistent failure';
+            END"
+        );
+
+        try {
+            $retryModel->book($retryBooking, 'persistent-' . $errorNumber);
+            throw new RuntimeException('Expected retry exhaustion');
+        } catch (\PDOException $e) {
+            b3(
+                (int) ($e->errorInfo[1] ?? 0) === $errorNumber,
+                "$errorNumber preserves the final database error"
+            );
+        } finally {
+            $db->exec('DROP TRIGGER build3_booking_retry');
+        }
+
+        b3(
+            (int) $db->query(
+                'SELECT @tq_booking_attempts'
+            )->fetchColumn() === 3,
+            "$errorNumber stops after exactly three attempts"
+        );
+
+        b3(
+            !$db->inTransaction(),
+            "$errorNumber exhaustion leaves no transaction open"
+        );
+
+        b3(
+            $db->query('SELECT * FROM reservations ORDER BY id')
+                ->fetchAll(PDO::FETCH_ASSOC) === $beforeRows,
+            "$errorNumber exhaustion leaves reservations unchanged"
+        );
+
+        b3(
+            $db->query('SELECT * FROM reservation_slots ORDER BY reservation_id')
+                ->fetchAll(PDO::FETCH_ASSOC) === $beforeSlots,
+            "$errorNumber exhaustion leaves slots unchanged"
+        );
+    }
+}
+
+if ($mysql) {
+    concurrentBooking3(
+        $db,
+        $setup,
+        [
+            'dsn' => $dsn . ';dbname=' . $testDatabase,
+            'user' => $config['db_user'],
+            'password' => $config['db_password'],
+        ],
+        $booking
+    );
+}
+
+    if ($mysql) {
+        concurrentCheckout3($db, $setup, [
+            'dsn' => $dsn . ';dbname=' . $testDatabase,
+            'user' => $config['db_user'],
+            'password' => $config['db_password'],
+        ], $address);
+    }
+
     // Inject a database failure after stock mutation in a disposable fixture only.
     call3($app, 'PUT', '/api/v1/cart', ['game_id' => 1, 'quantity' => 1]);
     $quote = call3($app, 'POST', '/api/v1/orders/quote', $address)[1];

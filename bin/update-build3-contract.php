@@ -9,9 +9,31 @@ $api['info']['description'] = explode(' Build 3 adds', $api['info']['description
 $api['info']['description'] .= ' Build 3 adds session-owned reservation operations, paginated reservation/order history, cart controls and quote/confirm checkout. Existing HTML login establishes the session; no bearer authentication. All customer APIs remain restricted to the signed-in account, including administrators. Course/demo checkout does not charge a real payment instrument. HEAD on GET routes retains authorization, status and negotiated headers with no body. Member reservation dates must be exact calendar dates in YYYY-MM-DD form; malformed query dates return 400 and invalid body dates return 422. See BUILD3-MANIFEST.md for unverified release work.';
 $api['servers'] = [
     ['url' => '/api/v1', 'description' => 'Same-origin server root; include installation subdirectory when applicable'],
-    ['url' => '/TableQuest-build3/public/api/v1', 'description' => 'Local Wampoon Build 3 installation'],
+    ['url' => '/TableQuest/public/api/v1', 'description' => 'Local Wampoon Build 3 installation'],
 ];
 $schemas = &$api['components']['schemas'];
+foreach (['Location', 'LocationInput'] as $schemaName) {
+    foreach (['latitude' => 90, 'longitude' => 180] as $field => $limit) {
+        $schemas[$schemaName]['properties'][$field] = [
+            'type' => 'number',
+            'nullable' => true,
+            'minimum' => -$limit,
+            'maximum' => $limit,
+            'description' =>
+                'Provide both coordinates together, or leave both null.',
+        ];
+    }
+}
+
+foreach ($api['paths']['/outing']['get']['parameters'] as &$parameter) {
+    if ($parameter['name'] === 'location') {
+        $parameter['schema'] = [
+            'type' => 'integer',
+            'minimum' => 1,
+        ];
+    }
+}
+unset($parameter);
 $ref = static fn(string $name): array => ['$ref' => '#/components/schemas/' . $name];
 $obj = static fn(array $properties, array $required = []): array => ['type' => 'object', 'additionalProperties' => false, 'properties' => $properties, 'required' => $required ?: array_keys($properties)];
 $str = ['type' => 'string']; $int = ['type' => 'integer'];
@@ -85,8 +107,8 @@ $text = json_encode($api, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNES
 foreach (['docs/openapi.yaml', 'openapi.yaml'] as $path) { file_put_contents($root . '/' . $path, $text); }
 $collection = json_decode(file_get_contents($root . '/docs/TableQuest-Build2.postman_collection.json'), true, 512, JSON_THROW_ON_ERROR);
 $localVariables = [
-    'baseUrl' => 'http://localhost/TableQuest-build3/public',
-    'nextUrl' => 'http://localhost/TableQuest-build3/public/api/v1/games?page=1',
+    'baseUrl' => 'http://localhost/TableQuest/public',
+    'nextUrl' => 'http://localhost/TableQuest/public/api/v1/games?page=1',
 ];
 $collection['variable'] = array_map(static function (array $variable) use ($localVariables): array {
     if (array_key_exists($variable['key'], $localVariables)) {

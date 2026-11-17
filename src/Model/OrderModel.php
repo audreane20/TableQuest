@@ -248,6 +248,31 @@ final class OrderModel
         string $fingerprint,
         bool $requireHold = false,
     ): string {
+        for ($attempt = 1; $attempt <= 3; $attempt++) {
+            try {
+                return $this->placeOnce($user, $input, $token, $fingerprint, $requireHold);
+            } catch (\PDOException $e) {
+                $retryable =
+                    $this->db->getAttribute(PDO::ATTR_DRIVER_NAME) === 'mysql' &&
+                    in_array((int) ($e->errorInfo[1] ?? 0), [1020, 1205, 1213], true);
+                if (!$retryable || $attempt === 3 || $this->db->inTransaction()) {
+                    throw $e;
+                }
+                // Restart only a rolled-back operation, preserving the reviewed
+                // fingerprint and idempotency token. Recheck stock on every attempt.
+                usleep(20000 * $attempt);
+            }
+        }
+        throw new \LogicException('Checkout retry loop ended unexpectedly.');
+    }
+
+    private function placeOnce(
+        int $user,
+        array $input,
+        string $token,
+        string $fingerprint,
+        bool $requireHold,
+    ): string {
         $data = $this->validate($input);
         if (!preg_match('/^[a-f0-9]{64}$/D', $token)) {
             throw new InvalidArgumentException('security_error');
@@ -351,10 +376,15 @@ final class OrderModel
             }
             return $confirmation;
         } catch (\Throwable $e) {
-            if ($sqlite) {
-                $this->db->exec('ROLLBACK');
-            } else {
-                $this->db->rollBack();
+            try {
+                if ($sqlite) {
+                    // BEGIN IMMEDIATE is issued explicitly above.
+                    $this->db->exec('ROLLBACK');
+                } elseif ($this->db->inTransaction()) {
+                    $this->db->rollBack();
+                }
+            } catch (\Throwable) {
+                // Preserve the original failure, including automatic DB rollbacks.
             }
             throw $e;
         }

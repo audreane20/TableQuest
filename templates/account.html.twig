@@ -45,7 +45,7 @@
           href="{{ url('/book') }}">{{ t('book') }} ↗</a></div>
     </div>
   </div>
-  <p><a class="button" href="{{ url('/orders') }}">{{ t('orders') }} →</a></p>
+  <div class="account-links"><a class="button" href="{{ url('/orders') }}">{{ t('orders') }} →</a></div>
   <div class="profile-grid">
     <section class="panel">
       <h2>{{ t('upcoming_reservations') }}</h2>{% for reservation in upcoming %}<div

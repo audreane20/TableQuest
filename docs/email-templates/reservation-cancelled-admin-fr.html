@@ -1,0 +1,32 @@
+<!doctype html>
+<!-- Brevo subject: L’équipe TableQuest a annulé votre réservation -->
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>L’équipe TableQuest a annulé votre réservation</title>
+</head>
+<body style="margin:0;background:#fcfaf3;color:#103e34;font-family:Arial,Helvetica,sans-serif;">
+<div style="display:none;max-height:0;overflow:hidden;opacity:0;">Nous avons annulé votre réservation</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#fcfaf3;"><tr><td align="center" style="padding:24px 12px;">
+<table role="presentation" width="600" cellpadding="0" cellspacing="0" style="width:100%;max-width:600px;background:#fffef9;border:1px solid #e0ddcf;">
+<tr><td style="padding:28px;background:#103e34;color:#f2c86c;font-family:Georgia,serif;font-size:30px;letter-spacing:1px;">TableQuest</td></tr>
+<tr><td style="padding:28px;line-height:1.6;">
+<h1 style="font-family:Georgia,serif;font-size:28px;line-height:1.2;margin:0 0 20px;">Nous avons annulé votre réservation</h1>
+<p>Bonjour {{ params.first_name }},</p>
+<p>Notre équipe a annulé votre réservation. Voici les détails de la réservation annulée. Communiquez avec nous si vous avez des questions.</p>
+<h2 style="font-size:18px;">Détails de la réservation</h2>
+<table width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;background:#fcfaf3;font-size:14px;">
+<tr><th scope="row" align="left" style="padding:8px;border-bottom:1px solid #e0ddcf;">Code de confirmation</th><td style="padding:8px;border-bottom:1px solid #e0ddcf;">{{ params.reservation_code }}</td></tr>
+<tr><th scope="row" align="left" style="padding:8px;border-bottom:1px solid #e0ddcf;">Succursale</th><td style="padding:8px;border-bottom:1px solid #e0ddcf;">{{ params.location }}</td></tr>
+<tr><th scope="row" align="left" style="padding:8px;border-bottom:1px solid #e0ddcf;">Date prévue</th><td style="padding:8px;border-bottom:1px solid #e0ddcf;">{{ params.date }}</td></tr>
+<tr><th scope="row" align="left" style="padding:8px;border-bottom:1px solid #e0ddcf;">Heure</th><td style="padding:8px;border-bottom:1px solid #e0ddcf;">{{ params.time }}</td></tr>
+<tr><th scope="row" align="left" style="padding:8px;border-bottom:1px solid #e0ddcf;">Nombre de personnes</th><td style="padding:8px;border-bottom:1px solid #e0ddcf;">{{ params.guests }}</td></tr>
+</table>
+<table role="presentation" cellpadding="0" cellspacing="0" style="margin:24px 0;"><tr><td style="background:#cf9225;border-radius:4px;"><a href="{{ params.reservations_url }}" style="display:inline-block;padding:14px 22px;color:#103e34;text-decoration:none;font-weight:bold;">Mes réservations</a></td></tr></table>
+<p style="font-size:12px;overflow-wrap:anywhere;">Si le bouton ne fonctionne pas, copiez ce lien dans votre navigateur :<br>{{ params.reservations_url }}</p>
+</td></tr>
+<tr><td style="padding:20px 28px;background:#f3f0e5;font-size:12px;color:#5e7168;">TableQuest · À table, prêts, jouez !</td></tr>
+</table></td></tr></table>
+</body>
+</html>

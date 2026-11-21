@@ -1,6 +1,6 @@
 # Build 3 reproduction and deployment record
 
-Status: working-tree candidate on shared `build3`, based on `1af0f6c6bfd6ea5db9eef2151eb5e0e2683ceeb8`. Final reviewed SHA and deployment URL: **pending**. Do not label this base SHA as containing the new APIs. Do not move an existing submitted tag.
+This document includes historical Build 3 verification. The combined build still needs a clean-checkout test pass and deployment verification against its own commit.
 
 ## Runtime and installation
 
@@ -27,16 +27,13 @@ use this installation path; configure a different origin/path on another machine
 
 Copy `config.example.php` to ignored `config.local.php` for a fresh installation only. Configure `dsn`, `db_user`, `db_password`, `app_url`, timezone and optional mail/provider settings locally. Do not display or export the file. Disable mail for synthetic testing. Existing installations still require the documented [game-column migration](SCHEMA.md); never import a fresh schema over an existing application database.
 
-The location-coordinate update adds nullable latitude/longitude columns at
-startup for existing column-based location tables, preserving their rows.
-JSON-based installations keep coordinates inside their data document.
-LocationModel supports both layouts for reads/writes. Enter real coordinates
-through administrator location POST/PUT; do not copy the temporary ID-4 fixture
-into a real catalogue. The original three city-coordinate fallbacks remain.
-Existing orders missing their details column gain an empty JSON-object default
-at startup; this does not reconstruct unavailable historical contact details.
-Back up existing databases before schema upgrades; MySQL DDL is not an ordinary
-rollbackable application mutation. Clean-checkout reproduction is still pending.
+The combined build uses relational location and order fields. Existing
+databases with JSON location or order payloads require the
+[payload migration](SCHEMA.md#location-and-order-payload-migration) before
+startup. It retains stored coordinates and historical receipt fields. Locations
+that have individual fields without coordinates gain nullable latitude and
+longitude columns. Enter real coordinates through administrator location
+POST/PUT. The original three city-coordinate fallbacks remain.
 
 For a fresh synthetic demo, use the isolated fixtures:
 
@@ -58,6 +55,7 @@ For a relational reproduction run the explicit synthetic test command below. It 
 & $php @phpFlags tests/admin-games-api.php
 & $php @phpFlags tests/game-columns.php
 & $php @phpFlags tests/genre-codes.php
+& $php @phpFlags tests/payload-columns.php
 & $php @phpFlags tests/build3.php
 & $php @phpFlags tests/build3.php --mysql
 & $php @phpFlags tests/build3-http.php

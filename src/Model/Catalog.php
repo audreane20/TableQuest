@@ -77,12 +77,8 @@ final class Catalog
         self::$db = $saved;
         $db->beginTransaction();
         try {
-            $insert = $db->prepare('INSERT INTO locations (id,data,deleted) VALUES (?,?,0)');
             foreach ($locations as $id => $location) {
-                $insert->execute([
-                    $id,
-                    json_encode($location, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE),
-                ]);
+                LocationModel::save($db, $id, $location, true);
             }
             $db->commit();
         } catch (\Throwable $error) {

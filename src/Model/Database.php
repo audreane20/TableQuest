@@ -30,14 +30,12 @@ final class Database
         $pdo->exec(
             'CREATE TABLE IF NOT EXISTS game_locations (game_id INTEGER NOT NULL,location_id INTEGER NOT NULL,PRIMARY KEY(game_id,location_id),FOREIGN KEY(game_id) REFERENCES games(id) ON DELETE CASCADE)',
         );
-        $auto =
-            $pdo->getAttribute(PDO::ATTR_DRIVER_NAME) === 'mysql'
-                ? 'AUTO_INCREMENT'
-                : 'AUTOINCREMENT';
-        $pdo->exec(
-            "CREATE TABLE IF NOT EXISTS locations (id INTEGER PRIMARY KEY $auto, data TEXT NOT NULL, deleted INTEGER NOT NULL DEFAULT 0)",
-        );
         self::ensurePhoneColumns($pdo);
+        if ($pdo->getAttribute(PDO::ATTR_DRIVER_NAME) === 'mysql') {
+            $schema = file_get_contents(__DIR__ . '/../../db/tablequest-phpmyadmin.sql');
+            $pdo->exec(explode('-- CHECKOUT TABLES', $schema, 2)[1]);
+        }
+        PayloadSchema::requireNormalized($pdo);
         $locationColumns = $pdo->query(
             $pdo->getAttribute(PDO::ATTR_DRIVER_NAME) === 'sqlite'
                 ? 'PRAGMA table_info(locations)'
@@ -51,14 +49,9 @@ final class Database
                 : 'Field'
         );
 
-        // JSON-based installations store coordinates inside their data field.
-        if (!in_array('data', $locationColumnNames, true)) {
-            foreach (['latitude', 'longitude'] as $column) {
-                if (!in_array($column, $locationColumnNames, true)) {
-                    $pdo->exec(
-                        "ALTER TABLE locations ADD COLUMN `$column` DECIMAL(10,7) NULL"
-                    );
-                }
+        foreach (['latitude', 'longitude'] as $column) {
+            if (!in_array($column, $locationColumnNames, true)) {
+                $pdo->exec("ALTER TABLE locations ADD COLUMN `$column` DECIMAL(10,7) NULL");
             }
         }
         $pdo->exec(
@@ -98,10 +91,6 @@ final class Database
         ) {
             $pdo->exec('ALTER TABLE users ADD COLUMN blocked INTEGER NOT NULL DEFAULT 0');
         }
-        if ($pdo->getAttribute(PDO::ATTR_DRIVER_NAME) === 'mysql') {
-            $schema = file_get_contents(__DIR__ . '/../../db/tablequest-phpmyadmin.sql');
-            $pdo->exec(explode('-- CHECKOUT TABLES', $schema, 2)[1]);
-        }
         $sqlite = $pdo->getAttribute(PDO::ATTR_DRIVER_NAME) === 'sqlite';
         $columns = $pdo
             ->query($sqlite ? 'PRAGMA table_info(orders)' : 'SHOW COLUMNS FROM orders')
@@ -113,9 +102,10 @@ final class Database
                 'updated_at' => "VARCHAR(19) NOT NULL DEFAULT ''",
                 'gst' => 'INTEGER NOT NULL DEFAULT 0',
                 'qst' => 'INTEGER NOT NULL DEFAULT 0',
-                // Legacy databases may predate the checkout contact/address snapshot.
-                // Preserve existing receipts; their unavailable details remain empty.
-                'details' => "TEXT NOT NULL DEFAULT '{}'",
+                ...array_combine(
+                    array_map(static fn($field) => 'contact_' . $field, array_keys(PayloadSchema::ORDER)),
+                    array_values(PayloadSchema::ORDER),
+                ),
             ]
             as $name => $definition
         ) {

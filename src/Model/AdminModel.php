@@ -241,7 +241,6 @@ final class AdminModel
     {
         $where = [];
         $values = [];
-        $mysql = $this->db->getAttribute(PDO::ATTR_DRIVER_NAME) === 'mysql';
         foreach (preg_split('/\s+/u', trim($search), -1, PREG_SPLIT_NO_EMPTY) as $term) {
             $pattern =
                 '%' . str_replace(['!', '%', '_'], ['!!', '!%', '!_'], mb_strtolower($term)) . '%';
@@ -276,11 +275,7 @@ final class AdminModel
                 ]
                 as $field
             ) {
-                $expression = "JSON_EXTRACT(o.details,'$." . $field . "')";
-                if ($mysql) {
-                    $expression = 'JSON_UNQUOTE(' . $expression . ')';
-                }
-                $orderConditions[] = "LOWER($expression) LIKE ? ESCAPE '!'";
+                $orderConditions[] = "LOWER(o.contact_$field) LIKE ? ESCAPE '!'";
                 $values[] = $pattern;
             }
             $conditions[] =

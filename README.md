@@ -60,7 +60,7 @@ See [PROJECT-MAP.md](docs/PROJECT-MAP.md) for the folder layout, the main reques
 - CSS
 - JavaScript
 
-## Local setup — Build 1
+## Local setup — Builds 1, 2, and 3
 
 ### Requirements
 
@@ -77,14 +77,16 @@ Open a PowerShell terminal in the TableQuest folder containing `composer.json`.
 Run:
 
 ```powershell
-& "E:\eCommerce\Wampoon\composer.bat" install
+& "E:\Wampoon\composer.bat" install
 ```
 
 If Composer and PHP are configured on PATH, use `composer install`.
 
 ### Import the database
 
-1. Open `E:\eCommerce\Wampoon\WampoonControl.exe`.
+For a fresh MySQL install, import the schema below. To carry forward an existing database, follow the [game and payload migration instructions](docs/SCHEMA.md) using a verified backup.
+
+1. Open `E:\Wampoon\WampoonControl.exe`.
 2. Start MySQL and the services required to open phpMyAdmin.
 3. Open phpMyAdmin.
 4. Select **Import**.
@@ -128,7 +130,7 @@ The supplied synthetic games are:
 Populate an empty configured database with the explicit seed command below. It preserves any nonempty games table:
 
 ```powershell
-& "E:\eCommerce\Wampoon\apps\php\php.exe" -d "extension_dir=E:/eCommerce/Wampoon/apps/php/ext" -d "browscap=" bin/seed-games.php
+& "E:\Wampoon\apps\php\php.exe" -d "extension_dir=E:/Wampoon/apps/php/ext" -d "browscap=" bin/seed-games.php
 ```
 
 Normal HTTP startup must not automatically reseed an empty database.
@@ -144,13 +146,13 @@ SELECT id, name, price, stock, genre, deleted FROM games ORDER BY id;
 Create the session directory once:
 
 ```powershell
-New-Item -ItemType Directory -Force -Path "E:\eCommerce\Wampoon\apps\temp\sessions"
+New-Item -ItemType Directory -Force -Path "E:\Wampoon\apps\temp\sessions"
 ```
 
 From the TableQuest repository root, start PHP:
 
 ```powershell
-& "E:\eCommerce\Wampoon\apps\php\php.exe" -d "extension_dir=E:/eCommerce/Wampoon/apps/php/ext" -d "browscap=" -d "session.save_path=E:/eCommerce/Wampoon/apps/temp/sessions" -S localhost:8085 -t public public/router.php
+& "E:\Wampoon\apps\php\php.exe" -d "extension_dir=E:/Wampoon/apps/php/ext" -d "browscap=" -d "session.save_path=E:/Wampoon/apps/temp/sessions" -S localhost:8085 -t public public/router.php
 ```
 
 Keep the terminal running. Press **Ctrl+C** to stop the server.

@@ -19,6 +19,7 @@ foreach (['populated', 'empty'] as $name) {
         ) {
             App\Model\GameSchema::migrate($legacy);
         }
+        App\Model\PayloadSchema::migrate($legacy);
         $legacy = null;
     }
     $db = App\Model\Database::connect([

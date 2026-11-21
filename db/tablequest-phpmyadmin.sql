@@ -110,6 +110,19 @@ CREATE TABLE IF NOT EXISTS game_locations (
 ) ENGINE=InnoDB;
 
 -- CHECKOUT TABLES
+CREATE TABLE IF NOT EXISTS locations (
+ id INTEGER PRIMARY KEY AUTO_INCREMENT,
+ name TEXT,
+ area TEXT,
+ address TEXT,
+ color TEXT,
+ patio INTEGER,
+ `accessible` INTEGER,
+ latitude DECIMAL(10,7),
+ longitude DECIMAL(10,7),
+ deleted INTEGER NOT NULL DEFAULT 0
+) ENGINE=InnoDB;
+
 CREATE TABLE IF NOT EXISTS orders (
  id INTEGER PRIMARY KEY AUTO_INCREMENT,
  user_id INTEGER NOT NULL,
@@ -118,7 +131,27 @@ CREATE TABLE IF NOT EXISTS orders (
  status VARCHAR(20) NOT NULL DEFAULT 'Processing',
  tracking VARCHAR(100) NOT NULL DEFAULT '',
  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
- details TEXT NOT NULL,
+ contact_name TEXT,
+ contact_email TEXT,
+ contact_phone TEXT,
+ contact_address TEXT,
+ contact_apartment TEXT,
+ contact_city TEXT,
+ contact_province TEXT,
+ contact_postal TEXT,
+ contact_comments TEXT,
+ contact_method TEXT,
+ contact_promo TEXT,
+ contact_country TEXT,
+ contact_place_id LONGTEXT,
+ contact_billing_same TEXT,
+ contact_billing_address TEXT,
+ contact_billing_city TEXT,
+ contact_billing_province TEXT,
+ contact_billing_postal TEXT,
+ contact_billing_place_id TEXT,
+ contact_billing_apartment TEXT,
+ contact_language TEXT,
  subtotal INTEGER NOT NULL,
  discount INTEGER NOT NULL,
  shipping INTEGER NOT NULL,

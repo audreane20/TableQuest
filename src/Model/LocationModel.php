@@ -20,6 +20,11 @@ final class LocationModel
                 $location[$field] = (bool) $location[$field];
             }
         }
+        foreach (['latitude', 'longitude'] as $field) {
+            if (isset($location[$field])) {
+                $location[$field] = (float) $location[$field];
+            }
+        }
         $location['id'] = (int) $row['id'];
         return $location;
     }
@@ -52,7 +57,7 @@ final class LocationModel
         return $row ? self::readRow($row) : null;
     }
 
-    public static function save(PDO $db, ?int $id, array $location): int
+    public static function save(PDO $db, ?int $id, array $location, bool $insertWithId = false): int
     {
         $sqlite = $db->getAttribute(PDO::ATTR_DRIVER_NAME) === 'sqlite';
         $columns = $db->query(
@@ -85,7 +90,11 @@ final class LocationModel
         $fields = array_keys($values);
         $parameters = array_values($values);
 
-        if ($id === null) {
+        if ($id === null || $insertWithId) {
+            if ($insertWithId) {
+                $fields[] = 'id';
+                $parameters[] = $id;
+            }
             $quoted = array_map(fn($field) => "`$field`", $fields);
             $placeholders = implode(',', array_fill(0, count($fields), '?'));
 
@@ -94,7 +103,7 @@ final class LocationModel
                 ",deleted) VALUES ($placeholders,0)"
             )->execute($parameters);
 
-            return (int) $db->lastInsertId();
+            return $id ?? (int) $db->lastInsertId();
         }
 
         $assignments = array_map(fn($field) => "`$field`=?", $fields);

@@ -1,5 +1,5 @@
 {
-    "testedAt": "2026-11-16T22:31:09-05:00",
+    "testedAt": "2026-11-23T01:51:51-05:00",
     "php": "8.5.1",
     "database": "isolated SQLite in memory",
     "mode": "Real cURL to local synthetic provider; composite controller dispatch; no Open-Meteo calls",
@@ -77,13 +77,13 @@
             "case": "success",
             "httpStatus": 200,
             "degraded": false,
-            "elapsedSeconds": 0.01
+            "elapsedSeconds": 0.015
         },
         {
             "case": "malformed",
             "httpStatus": 200,
             "degraded": true,
-            "elapsedSeconds": 0.001
+            "elapsedSeconds": 0.003
         },
         {
             "case": "missing",
@@ -95,19 +95,19 @@
             "case": "invalid-shape",
             "httpStatus": 200,
             "degraded": true,
-            "elapsedSeconds": 0.001
+            "elapsedSeconds": 0.002
         },
         {
             "case": "quota",
             "httpStatus": 200,
             "degraded": true,
-            "elapsedSeconds": 0.001
+            "elapsedSeconds": 0.002
         },
         {
             "case": "error",
             "httpStatus": 200,
             "degraded": true,
-            "elapsedSeconds": 0.008
+            "elapsedSeconds": 0.002
         },
         {
             "case": "oversized",
@@ -119,7 +119,7 @@
             "case": "timeout",
             "httpStatus": 200,
             "degraded": true,
-            "elapsedSeconds": 8.014
+            "elapsedSeconds": 8.018
         }
     ],
     "sourceFilesSha256": {

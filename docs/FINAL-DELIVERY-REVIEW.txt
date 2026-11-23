@@ -1,0 +1,192 @@
+TableQuest final delivery review
+Reviewed November 23, 2026, America/Toronto
+
+Overall assessment
+The integrated application has substantial working implementation and all of the
+existing suites run for this review passed. Final delivery still needs release,
+review, deployment and evidence consolidation. One HTTP defect was reproduced.
+Passing these tests does not establish every workflow or production readiness.
+No application source or Word documents were changed during this review.
+
+Scope and basis
+- Local branch: integrate-builds-1-3.
+- HEAD: 7d62b9437728710528f9a5de3b15fe254bbd6a66.
+- Compared course project guide sections on QA, builds, teamwork and final delivery.
+- Inspected final report, user guide, QA report, repository documentation,
+  route registration, authentication, representation middleware and model code.
+- Checked GitHub integration PR 67 metadata, reviews and comments.
+- Ran existing checks using isolated SQLite data and a generated MariaDB schema.
+- Browser spot checks: API client, synthetic login/account, booking form and shop.
+- Word review was a content/link review; pagination and visual layout were not
+  rendered or certified. Full browser booking/checkout submissions were not run.
+
+Fresh verification
+- Application: 462 checks passed.
+- Representations: 43 checks passed.
+- Admin games API: 23 checks passed; its runner also executes the 48-check
+  Build 2 suite. These counts overlap other suites and should not be summed.
+- Game-column migration: 17 checks passed.
+- Readable genre codes: 9 checks passed.
+- Payload-column migration: SQLite verification passed.
+- Build 3 SQLite: 271 checks passed.
+- Build 3 full-entry-point HTTP: 85 checks passed.
+- Local HTTP weather-provider fixture: 65 checks passed.
+- Build 3 MariaDB: 325 checks passed, including observed two-process
+  last-table, last-stock and ownership concurrency checks.
+- PHP lint: 83 project PHP files checked, zero syntax failures.
+- Composer metadata validation passed with a missing-license warning.
+- Installed dependency platform requirements passed on PHP 8.5.1.
+- Root and docs OpenAPI copies are identical.
+
+The initial network-dependent tests could not communicate under the restricted
+execution environment. They passed when rerun with local network access. Those
+initial failures are not evidence of application defects. No failed application
+assertion remained in the completed suite runs.
+
+Priority 1: finish these before calling the delivery complete
+
+1. Record a reviewed release and resolve the draft integration status.
+   https://github.com/audreane20/TableQuest/pull/67 is open, draft, and unmerged.
+   The connector returned no reviews and no discussion comments for that PR.
+   Review the integrated changes and record an actual human reviewer. Merge or
+   identify the accepted submission branch according to the team's workflow.
+   Do not claim the PR is reviewed merely because it exists. Recent local commit
+   messages also lack named reviewers; check compliance with the course rule.
+
+2. Demonstrate clean reproduction of the submitted release.
+   Current checks used this checkout and its installed dependencies. A separate
+   clean clone/archive, locked Composer install, fresh database, synthetic accounts,
+   start instructions and complete first workflow still need an execution record.
+   Record the SHA, runtime versions, commands and actual results. Ideally a teammate
+   performs the reproduction. A successful migration test is not this same check.
+
+3. Complete deployment or document the teacher-approved demo environment.
+   BUILD3-RELEASE.md still says deployment validation was not performed. No verified
+   deployment destination was established here. Record URL/environment, release SHA,
+   public document root, private configuration, database setup, HTTPS/session
+   behavior, smoke checks and rollback procedure. Confirm the accepted target with
+   the teacher; a purchased domain or paid hosting is not imposed by this guide.
+
+4. Make QA evidence reachable and complete the blocked manual case.
+   The Word QA report references screenshots by timestamp/name but embeds no images
+   and does not link individual capture files. Only a small older response-image
+   set is in docs/responses. Supply an accessible evidence folder/index with the
+   named captures, sanitized requests/responses, expected/actual results and SQL
+   checks. QA-32's manual weather failure was blocked by a missing location fixture.
+   Rerun it with a documented synthetic fixture and record the retest.
+   This review independently confirmed degraded=true and weather=null in the
+   browser client under the forced-weather-failure test server, and all 65 local
+   transport checks passed. Keep this new evidence separate from Kiara's blocked
+   original case rather than rewriting that original observation as a pass.
+
+Priority 2: correct the implementation and align the documents
+
+5. Confirmed HTTP defect: 405 response lacks Allow.
+   Reproduction on the isolated full application:
+     POST /api/v1/session -> 405 application/json, no Allow header.
+   public/index.php's custom error handler creates a new response without copying
+   HttpMethodNotAllowedException's allowed methods. ApiPolicy can also replace
+   error responses, so preserve the header through that layer too. Add a focused
+   HTTP regression asserting the supported methods in Allow. This does not explain
+   a failed existing suite; the current HTTP suite does not catch this case.
+
+6. Consolidate historical Build 3 documentation.
+   BUILD3-MANIFEST.md and BUILD3-QA.md still open with the old build3 branch,
+   1af0f6c base and uncommitted-snapshot descriptions. Later appendices supersede
+   some earlier pending statements. ENDPOINTS.md is still headed Build 2 and does
+   not list the current member API. Publish one current status section that points
+   to historical records and states the integrated release, scope and new evidence.
+   Keep historical results labeled; do not silently present them as new runs.
+
+7. Final report: update evidence references, scope and release information.
+   It quotes older automated counts (453/271/284/85). New runs here passed
+   462/271/325/85; distinguish new runs from the original manual session.
+   The tested commit 10fb7b5 is valid historical evidence: the four commits/files
+   added afterward are Word documents only, not runtime changes. It is not itself
+   a code-version mismatch. Identify the final delivery SHA separately.
+   Add a clear implemented/partial/deferred requirements table against the agreed
+   proposal/plan. README ideas such as reviews, blog and promotions should not be
+   mistaken for completed assessed scope. No original proposal/plan or standalone
+   QA plan was found in this checkout; compare copies held in LEA separately.
+   Expand AI disclosure if assistance also covered implementation/tests: the report
+   currently describes drafting/organization help, while the manifest describes
+   assistant implementation assistance. Disclose actual use without inventing it.
+   Change the course reference to include final delivery, not only the QA section.
+
+8. User guide: verify setup instructions on a clean installation.
+   Its E:\Wampoon paths describe the earlier combined-build installation; this
+   machine uses E:\eCommerce\Wampoon. Make the installation root configurable
+   and keep folder names, baseUrl and app_url consistent. The branch clone follows
+   a moving branch; add checkout of the chosen release SHA/tag.
+   Provide a reproducible synthetic account/admin setup, including verification
+   behavior when mail is disabled. Add a sample full request AND response for the
+   first workflow; current steps mainly describe expected results and collection
+   request names. Include provider timeout/forecast-window limits, safe reset steps
+   and troubleshooting for first boot. The current guide already covers much of
+   the installation, migration, Postman and customer workflow material.
+
+9. QA report: fill the documented evidence gaps without inventing results.
+   QA-08/09 lack captured response Content-Type headers; QA-16 lacks PUT status;
+   QA-23 lacks the replay response status; QA-31 lacks the HTTP status; QA-35's
+   screenshot omitted the reservation ID. Retain scoped observations and attach
+   a retest where full contract evidence is needed. Add defect issue links,
+   correction SHAs and exact runtime/tool versions for the final test session.
+   Trace cases back to requirements and the original QA plan. A peer evaluation
+   document is not independent technical review or proof of clean installation.
+
+Additional robustness and documentation notes
+- GET /api/v1/games?limit=1&limit=2 returns 200: duplicate parameters are collapsed
+  before controller validation. Choose and document a policy; reject duplicates
+  if strict collection validation is part of the agreed contract. This is an
+  observed behavior, not a proven security exploit or mandatory new scope.
+- Admin edits versus checkout, simultaneous hold acquisition, exhausted checkout
+  retry injection and broader deadlock/load schedules remain beyond the tested
+  concurrency claims. Preserve these limitations; do not claim all races covered.
+- docs/SCHEMA.md's diagram still describes an orders.details field, while the
+  current implementation stores contact_* columns. Update diagrams to match the
+  normalized schema and identify application-enforced relationships explicitly.
+- Database::connect performs CREATE/ALTER/seed work during normal connection.
+  The deployment note's least-privilege database account needs a concrete plan:
+  move upgrades to a maintenance step or document the actual startup permissions.
+- /client still labels itself Build 2; update the label if it is part of the final
+  presentation. It successfully displayed catalogue data and graceful fallback.
+- Composer lacks a license declaration. Resolve according to the team's actual
+  licensing choice; this is a low-priority metadata warning.
+- No source changes were made to resolve findings in this review.
+
+Suggested order of work
+1. Fix and test 405/Allow.
+2. Reconcile current docs and evidence against the agreed requirement list.
+3. Have a teammate reproduce and review the chosen candidate.
+4. Validate the deployment/approved demonstration environment.
+5. Freeze the release, update report/guide links and confirm teacher access.
+6. Rehearse the demo: database-backed read, mutation/readback, permission denial,
+   formats/pagination, composition/failure, tests and correlated safe logs.
+
+Course dates and limits
+- QA report: November 27, 2026.
+- Demonstrations: December 2-4, assigned class slot.
+- Peer evaluations: December 9.
+- Final report and user guide: December 10.
+- Confirm exact LEA times, channels, submissions and any announced changes.
+- Guide structures/checklists marked recommended are not extra grading rules.
+- LEA submissions, teacher access, production deployment, all GitHub board items,
+  live mail delivery, live Places behavior and full visual/accessibility/mobile
+  coverage were not verified. No exhaustive security certification is implied.
+
+Evidence and cleanup
+Existing runners refreshed six tracked reports in docs/responses:
+build2-current.json, build3-http.json, build3-mysql.json, build3-sqlite.json,
+representations-current.json, weather-provider.json.
+The main application count is from captured command output; it is not a new
+standalone structured application report. Existing fixture data under ignored
+var/build1 was reset by the HTTP runner. Production application data was not used
+for these test mutations. The generated MariaDB schema
+tq_build3_test_77b0b4d63a3f remains for inspection; it was not deleted.
+Temporary browser test servers were stopped.
+
+Course sources
+https://511va.pages.dev/project/#builds
+https://511va.pages.dev/project/#quality
+https://511va.pages.dev/project/#teamwork
+https://511va.pages.dev/project/#final

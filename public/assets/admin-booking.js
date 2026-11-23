@@ -66,15 +66,48 @@
       const times = await get('times', params);
       if (version !== timeVersion) return;
       for (const slot of times) time.add(new Option(slot, slot));
-      if (times.includes(selected)) time.value = selected;
+      time.value = times.includes(selected) ? selected : '';
       time.disabled = !times.length;
       message.textContent = times.length ? '' : form.dataset.empty;
+      time.dispatchEvent(new Event('change', { bubbles: true }));
+      return times;
     } catch {
       if (version === timeVersion) message.textContent = form.dataset.error;
     }
   }
   for (const key of ['date', 'location_id', 'seating', 'guests'])
     field(key).addEventListener('change', loadTimes);
+  const availability = form.querySelector('#availability-result');
+  const check = form.querySelector('#check-availability');
+  check.addEventListener('click', async () => {
+    if (!field('date').reportValidity() || !field('guests').reportValidity()) return;
+    check.disabled = true;
+    availability.textContent = form.dataset.loading;
+    const params = {};
+    for (const key of ['date', 'location_id', 'seating', 'guests', 'time']) params[key] = field(key).value;
+    if (form.dataset.recordId !== 'new') params.id = form.dataset.recordId;
+    try {
+      const data = await get('times', params);
+      if (Object.entries(params).some(([key, value]) => key !== 'id' && field(key).value !== value)) return;
+      const french = document.documentElement.lang === 'fr';
+      if (params.time) {
+        availability.textContent = french
+          ? `${data.available} places de table disponibles à ${params.time}`
+          : `${data.available} table slots available at ${params.time}`;
+        availability.classList.toggle('is-error', data.available === 0);
+      } else {
+        availability.textContent = data.length
+          ? (french ? 'Heures disponibles : ' : 'Available times: ') + data.join(', ')
+          : form.dataset.empty;
+        availability.classList.toggle('is-error', !data.length);
+      }
+    } catch {
+      availability.textContent = form.dataset.error;
+      availability.classList.add('is-error');
+    } finally {
+      check.disabled = false;
+    }
+  });
   form.addEventListener('submit', (event) => {
     if (field('time').disabled || !field('time').value) {
       event.preventDefault();

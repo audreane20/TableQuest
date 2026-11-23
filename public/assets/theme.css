@@ -605,17 +605,22 @@ footer {
   color: var(--muted);
   font-variant-numeric: tabular-nums;
 }
+.booking-details {
+  display: grid;
+  gap: 6px;
+}
 .booking-notes {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 20px clamp(32px, 6vw, 100px);
   width: 100%;
   max-width: 1000px;
+  margin-top: 0;
   margin-inline: auto;
 }
 .booking-notes p {
   margin: 0;
-  line-height: 1.8;
+  line-height: 1.5;
 }
 .booking-fields select:disabled {
   background: #eeeee7;

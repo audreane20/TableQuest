@@ -189,6 +189,7 @@ return [
     'name' => 'Your name',
     'email' => 'Email address',
     'requests' => 'Special requests',
+    'reservation_notes_optional' => 'Reservation notes (optional)',
     'requests_hint' => 'Allergies, accessibility needs, or something we should know (optional).',
     'reserve' => 'Reserve my table',
     'booking_note' =>

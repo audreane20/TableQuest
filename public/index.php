@@ -138,7 +138,8 @@ if ($currentUser) {
     }
 }
 $twig->addGlobal('current_user', $currentUser);
-$controller = new PageController($view, new ReservationModel($database), $base, $profile);
+$reservationNotifier = new \App\Service\ReservationNotifier($database, new AccountMailer($config), $config);
+$controller = new PageController($view, new ReservationModel($database), $base, $profile, $reservationNotifier);
 $emailController = new EmailController(
     $controller,
     $users,
@@ -152,6 +153,7 @@ $admin = new \App\Controller\AdminController(
     $users,
     new \App\Model\AdminModel($database),
     $base,
+    $reservationNotifier,
 );
 $app->get('/admin', [$admin, 'dashboard']);
 $app->get('/admin/booking-options/{option:customers|times}', [$admin, 'bookingOptions']);
@@ -211,7 +213,7 @@ $gameApi = new \App\Controller\GameApiController($database);
 $catalogApi = new \App\Controller\CatalogApiController($database, $currentUser);
 
 $app->get('/api/v1/locations/{id:[0-9]+}/games', [$catalogApi, 'locationGames']);
-$members = new \App\Controller\MemberApiController($database, $currentUser);
+$members = new \App\Controller\MemberApiController($database, $currentUser, $reservationNotifier);
 $app->get('/api/v1/session', [$members, 'handle']);
 $app->map(['GET', 'PUT'], '/api/v1/{resource:cart}', [$members, 'handle']);
 $app->map(['GET', 'POST'], '/api/v1/{resource:reservations|orders}', [$members, 'handle']);

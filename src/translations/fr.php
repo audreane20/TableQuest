@@ -193,6 +193,7 @@ return [
     'name' => 'Votre nom',
     'email' => 'Adresse courriel',
     'requests' => 'Demandes spéciales',
+    'reservation_notes_optional' => 'Notes de réservation (facultatif)',
     'requests_hint' => 'Allergies, besoins d’accessibilité ou autres précisions (facultatif).',
     'reserve' => 'Réserver ma table',
     'booking_note' =>

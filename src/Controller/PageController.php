@@ -17,6 +17,7 @@ final class PageController
         private ReservationModel $reservations,
         private string $base,
         private ProfileModel $profile,
+        private ?\App\Service\ReservationNotifier $reservationNotifier = null,
     ) {}
 
     public function requireLogin(Response $response, string $destination): ?Response
@@ -307,6 +308,7 @@ final class PageController
         } elseif ($action === 'book') {
             try {
                 $code = $this->reservations->book($data, $_SESSION['owner']);
+                $this->reservationNotifier?->changed(null, $code, $_SESSION['lang'] ?? 'en');
                 $_SESSION['flash'] = ['key' => 'booking_success', 'detail' => $code];
                 $redirect = '/reservations';
             } catch (\InvalidArgumentException $e) {
@@ -315,7 +317,9 @@ final class PageController
                 $redirect = '/book';
             }
         } elseif ($action === 'cancel') {
+            $before = $this->reservationNotifier?->snapshot((int) ($data['id'] ?? 0));
             $this->reservations->cancel((int) ($data['id'] ?? 0), $_SESSION['owner']);
+            $this->reservationNotifier?->changed($before, (int) ($data['id'] ?? 0), $_SESSION['lang'] ?? 'en');
             $_SESSION['flash'] = ['key' => 'cancelled'];
             $redirect = '/reservations';
         } else {

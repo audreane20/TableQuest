@@ -22,6 +22,9 @@
 <tr><th scope="row" align="left" style="padding:8px;border-bottom:1px solid #e0ddcf;">Date prévue</th><td style="padding:8px;border-bottom:1px solid #e0ddcf;">{{ params.date }}</td></tr>
 <tr><th scope="row" align="left" style="padding:8px;border-bottom:1px solid #e0ddcf;">Heure</th><td style="padding:8px;border-bottom:1px solid #e0ddcf;">{{ params.time }}</td></tr>
 <tr><th scope="row" align="left" style="padding:8px;border-bottom:1px solid #e0ddcf;">Nombre de personnes</th><td style="padding:8px;border-bottom:1px solid #e0ddcf;">{{ params.guests }}</td></tr>
+<tr><th scope="row" align="left" style="padding:8px;border-bottom:1px solid #e0ddcf;">Placement</th><td style="padding:8px;border-bottom:1px solid #e0ddcf;">{% if params.seating %}{{ params.seating }}{% else %}Non précisé{% endif %}</td></tr>
+<tr><th scope="row" align="left" style="padding:8px;border-bottom:1px solid #e0ddcf;">Préférence de table</th><td style="padding:8px;border-bottom:1px solid #e0ddcf;">{% if params.seating_preference %}{{ params.seating_preference }}{% else %}Aucune préférence{% endif %}</td></tr>
+<tr><th scope="row" align="left" style="padding:8px;border-bottom:1px solid #e0ddcf;">Notes de réservation</th><td style="padding:8px;border-bottom:1px solid #e0ddcf;white-space:pre-wrap;">{% if params.reservation_notes %}{{ params.reservation_notes }}{% else %}Aucune note{% endif %}</td></tr>
 </table>
 <table role="presentation" cellpadding="0" cellspacing="0" style="margin:24px 0;"><tr><td style="background:#cf9225;border-radius:4px;"><a href="{{ params.reservations_url }}" style="display:inline-block;padding:14px 22px;color:#103e34;text-decoration:none;font-weight:bold;">Mes réservations</a></td></tr></table>
 <p style="font-size:12px;overflow-wrap:anywhere;">Si le bouton ne fonctionne pas, copiez ce lien dans votre navigateur :<br>{{ params.reservations_url }}</p>

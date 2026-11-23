@@ -321,6 +321,7 @@ if (booking) {
   booking.addEventListener('change', updateWeather);
   updateWeather();
   check.addEventListener('click', async () => {
+    if (booking.hasAttribute('data-admin-booking')) return;
     if (!booking.elements.date.reportValidity()) return;
     const requestVersion = version;
     check.disabled = true;

@@ -16,6 +16,7 @@ final class AdminController
         private UserModel $users,
         private AdminModel $admin,
         private string $base,
+        private ?\App\Service\ReservationNotifier $reservationNotifier = null,
     ) {}
 
     private function authorize(Response $response): ?Response
@@ -121,7 +122,16 @@ final class AdminController
             if ($id && !$this->admin->reservation($id)) {
                 return $response->withStatus(404);
             }
-            $result = $this->admin->reservationTimes($data, $id);
+            if (($data['time'] ?? '') !== '') {
+                try {
+                    $result = ['available' => $this->admin->reservationAvailability($data, $id)];
+                } catch (\InvalidArgumentException) {
+                    $result = ['error' => 'invalid_booking'];
+                    $response = $response->withStatus(422);
+                }
+            } else {
+                $result = $this->admin->reservationTimes($data, $id);
+            }
         }
         $response->getBody()->write(json_encode($result, JSON_THROW_ON_ERROR));
         return $response
@@ -155,6 +165,10 @@ final class AdminController
                 $record['date'] = $record['booking_date'];
                 $record['time'] = $record['booking_time'];
                 $record['user_id'] = $this->admin->ownerId($record['owner_token']);
+                if (preg_match('/^Seating preference: (quiet|window|near games)(?:\n|$)/', $record['requests'], $match)) {
+                    $record['seating_preference'] = str_replace(' ', '_', $match[1]);
+                    $record['requests'] = substr($record['requests'], strlen($match[0]));
+                }
             }
         }
         return $this->pages->render($response, 'admin-edit', [
@@ -238,7 +252,9 @@ final class AdminController
                     $_SESSION['session_version'] = (int) $updated['session_version'];
                 }
             } else {
-                $this->admin->saveReservation($id, $data);
+                $before = $id ? $this->reservationNotifier?->snapshot($id) : null;
+                $savedId = $this->admin->saveReservation($id, $data);
+                $this->reservationNotifier?->changed($before, $savedId, $_SESSION['lang'] ?? 'en', true);
             }
             $_SESSION['flash'] = ['key' => 'admin_saved'];
             return $response
@@ -287,12 +303,14 @@ final class AdminController
                 'message' => 'admin_confirm',
             ]);
         }
+        $before = $this->reservationNotifier?->snapshot($id);
         if (!$this->admin->cancel($id)) {
             return $this->pages->render($response->withStatus(404), 'error', [
                 'message' => 'not_found',
             ]);
         }
         $_SESSION['flash'] = ['key' => 'admin_cancelled'];
+        $this->reservationNotifier?->changed($before, $id, $_SESSION['lang'] ?? 'en', true);
         return $response->withHeader('Location', $this->base . '/admin')->withStatus(303);
     }
 }

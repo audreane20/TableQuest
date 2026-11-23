@@ -11,7 +11,14 @@
       data-available="{{ t('availability') }}" data-invalid="{{ t('invalid_booking') }}"
       data-error="{{ t('error') }}"><input type="hidden" name="csrf" value="{{ csrf }}">
       <div class="form-grid">
-        <div class="full booking-fields"><label>{{ t('guests') }}<select name="guests"
+        <div class="full booking-fields">
+          <div class="full booking-notes muted fineprint">
+            <p>{{ t('booking_note')|nl2br }}</p>
+            <p>
+              {{ lang == 'fr' ? 'Heures :' : 'Hours:' }}<br>{{ t('hours_weekdays') }}<br>{{ t('hours_weekend') }}<br>{{ t('hours_sunday') }}
+            </p>
+          </div>
+          <label>{{ t('guests') }}<select name="guests"
               required>{% for count in 1..6 %}<option value="{{ count }}"
                 {{ (old.guests|default(2)) == count ? 'selected' }}>{{ count }}</option>
               {% endfor %}</select></label>
@@ -37,16 +44,14 @@
                 value="{{ preference }}" {{ old.seating_preference == preference ? 'selected' }}>
                 {{ t('seat_' ~ preference) }}</option>{% endfor %}
             </select></label>
+          <div class="full booking-details">
+            <label>{{ t('reservation_notes_optional') }}<textarea name="requests"
+                maxlength="2000" rows="4" placeholder="{{ t('requests_hint') }}">{{ old.requests }}</textarea></label>
+            <div class="availability-row"><button type="button" class="button outline small"
+                id="check-availability">{{ t('check_availability') }}</button><span
+                id="availability-result" role="status"></span></div>
+          </div>
         </div>
-        <div class="full booking-notes muted fineprint">
-          <p>{{ t('seating_preference_note') }}<br>{{ t('booking_note')|nl2br }}</p>
-          <p>
-            {{ lang == 'fr' ? 'Heures :' : 'Hours:' }}<br>{{ t('hours_weekdays') }}<br>{{ t('hours_weekend') }}<br>{{ t('hours_sunday') }}
-          </p>
-        </div>
-        <div class="full availability-row"><button type="button" class="button outline small"
-            id="check-availability">{{ t('check_availability') }}</button><span
-            id="availability-result" role="status"></span></div>
         <section class="full weather" aria-labelledby="weather-title"
           data-api="{{ url('/api/v1/outing') }}" data-language="{{ lang }}"
           data-choose="{{ t('weather_choose') }}" data-loading="{{ t('weather_loading') }}"
@@ -72,8 +77,6 @@
             maxlength="30" value="{{ old.phone|default(current_user.phone) }}"
             aria-describedby="phone-hint"><small class="muted"
             id="phone-hint">{{ t('phone_optional') }}</small></label>
-        <label class="full">{{ t('requests') }}<textarea name="requests" maxlength="2000" rows="4"
-            placeholder="{{ t('requests_hint') }}">{{ old.requests }}</textarea></label>
       </div><button class="button">{{ t('reserve') }} ↗</button>
     </form>
   </div>

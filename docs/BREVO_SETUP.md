@@ -8,6 +8,30 @@ The application supports `mail.transport = brevo`. It uses the sender and subjec
 | Password reset | 3 | 4 |
 | Admin order received | 5 | 6 |
 | Email verification | 7 | 8 |
+| Reservation confirmation, customer | 9 | 10 |
+| Reservation confirmation, admin | 19 | 20 |
+| Reservation edited, customer | 15 | 16 |
+| Reservation edited, admin | 11 | 12 |
+| Reservation cancelled, customer | 17 | 18 |
+| Reservation cancelled, admin | 13 | 14 |
+
+Reservations created from `/admin/reservations/new` send template 19/20 to the
+attending client's saved reservation email. The admin-booking template identifies
+how the booking was made; it does not select an administrator as the recipient.
+Customer/API creations send template 9/10 to that same reservation email.
+Every reservation notification goes only to the reservation's client email.
+Admin-screen actions use admin templates: creation 19/20, edits 11/12 and
+cancellations 13/14. Customer booking/account actions use client templates:
+creation 9/10, edits 15/16 and cancellations 17/18. Member API actions select
+the template using the authenticated caller's server-side administrator role.
+No reservation messages are copied to administrator inboxes. All links point
+to customer reservation history, including messages using admin templates.
+Reservation emails run after successful website/API bookings, admin edits, member
+API edits and customer/admin cancellations. Unchanged edits and repeated
+cancellations do not send again. Language follows the action's current English/French session. Template
+parameters match the reservation HTML files under `docs/email-templates`.
+Delivery failures are logged without personal data and do not undo a booking.
+These notifications are immediate best-effort delivery, without a retry queue.
 
 ## Get your key
 

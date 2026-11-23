@@ -6,6 +6,8 @@
   <h1>{{ t(record_id == 'new' ? 'admin_create' : 'admin_edit') }} · {{ t('admin_' ~ kind) }}</h1>
   {% if admin_error %}<p class="flash" role="alert">{{ t(admin_error) }}</p>{% endif %}
   <form {% if kind == 'reservations' %}data-admin-booking
+    id="booking-form" data-api="{{ url('/api/availability') }}"
+    data-available="{{ t('availability') }}" data-invalid="{{ t('invalid_booking') }}"
     data-options-url="{{ url('/admin/booking-options') }}" data-record-id="{{ record_id }}"
     data-empty="{{ t('admin_no_times') }}" data-loading="{{ t('admin_loading') }}"
     data-error="{{ t('admin_options_error') }}" data-no-customers="{{ t('admin_no_customers') }}"
@@ -75,19 +77,28 @@
         <option value="">{{ t('admin_choose_date') }}</option>
       </select><span data-time-message role="status"></span></label>
     <label>{{ t('admin_location') }}<select name="location_id">{% for l in locations %}<option
-          value="{{ l.id }}" {{ record.location_id == l.id ? 'selected' }}>{{ l.name }}</option>
+          value="{{ l.id }}" data-patio="{{ l.patio ? '1' : '0' }}" {{ record.location_id == l.id ? 'selected' }}>{{ l.name }}</option>
         {% endfor %}</select></label>
     <label>{{ t('admin_seating') }}<select name="seating">{% for s in ['indoor','outdoor'] %}<option
           value="{{ s }}" {{ record.seating == s ? 'selected' }}>{{ t('admin_' ~ s) }}</option>
         {% endfor %}</select></label>
     <label>{{ t('admin_guests') }}<input name="guests" type="number" min="1" max="6"
         value="{{ record.guests|default(2) }}" required></label>
+    <label>{{ t('seating_preference') }}<select name="seating_preference">
+        <option value="none">{{ t('seat_none') }}</option>
+        {% for preference in ['quiet','window','near_games'] %}<option value="{{ preference }}"
+          {{ record.seating_preference == preference ? 'selected' }}>{{ t('seat_' ~ preference) }}</option>{% endfor %}
+      </select></label>
+    <label class="admin-wide">{{ t('reservation_notes_optional') }}<textarea name="requests" maxlength="2000"
+        rows="4">{{ record.requests }}</textarea></label>
+    <div class="admin-wide availability-row"><button type="button" class="button outline small"
+        id="check-availability">{{ t('check_availability') }}</button>
+      <span id="availability-result" role="status" aria-live="polite"></span></div>
+    {% include 'reservation-weather.html.twig' %}
     {% if record_id != 'new' %}<label>{{ t('admin_status') }}<select
         name="status">{% for s in ['Confirmed','Cancelled'] %}<option value="{{ s }}"
           {{ record.status == s ? 'selected' }}>{{ t('admin_' ~ s) }}</option>
         {% endfor %}</select></label>{% endif %}
-    <label>{{ t('admin_requests') }}<textarea name="requests" maxlength="2000"
-        rows="4">{{ record.requests }}</textarea></label>
     {% endif %}
     {% if kind == 'games' %}<p class="admin-wide" data-game-editor-message role="status"
       aria-live="polite"></p>{% endif %}<div class="admin-wide"><button class="button" name="action"

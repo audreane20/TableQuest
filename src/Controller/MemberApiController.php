@@ -11,7 +11,7 @@ use Psr\Http\Message\ResponseInterface as Response;
 final class MemberApiController
 {
     private MemberApiModel $records;
-    public function __construct(private PDO $db, private ?array $user)
+    public function __construct(private PDO $db, private ?array $user, private ?\App\Service\ReservationNotifier $reservationNotifier = null)
     {
         $this->records = new MemberApiModel($db);
     }
@@ -70,7 +70,9 @@ final class MemberApiController
                 return $this->json($response, $row);
             }
             if ($method === 'DELETE') {
+                $before = $this->reservationNotifier?->snapshot((int) $args['id']);
                 $bookings->cancel((int) $args['id'], $this->user['owner_token']);
+                $this->reservationNotifier?->changed($before, (int) $args['id'], $_SESSION['lang'] ?? 'en', !empty($this->user['is_admin']));
                 return $response->withStatus(204);
             }
             $input = $this->body($request);
@@ -88,11 +90,14 @@ final class MemberApiController
             }
             if ($method === 'POST') {
                 $code = $bookings->book($input, $this->user['owner_token']);
+                $this->reservationNotifier?->changed(null, $code, $_SESSION['lang'] ?? 'en', !empty($this->user['is_admin']));
                 $row = $this->records->createdReservation($code, $this->user['owner_token']);
                 $location = rtrim($request->getUri()->getPath(), '/') . '/' . $row['id'];
                 return $this->json($response->withHeader('Location', $location), $row, 201);
             }
+            $before = $this->reservationNotifier?->snapshot((int) $args['id']);
             $this->records->replaceReservation((int) $args['id'], $this->user['owner_token'], $input);
+            $this->reservationNotifier?->changed($before, (int) $args['id'], $_SESSION['lang'] ?? 'en', !empty($this->user['is_admin']));
             return $this->json($response, $this->records->reservation((int) $args['id'], $this->user['owner_token']));
         } catch (\LengthException) {
             return $this->json($response, ['error' => 'Request body exceeds 64 KiB.'], 413);

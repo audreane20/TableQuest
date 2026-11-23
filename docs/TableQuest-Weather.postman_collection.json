@@ -1,0 +1,444 @@
+{
+  "info": {
+    "name": "TableQuest Weather API — ready to run",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Read-only weather/composition checks. Import the companion environment and select it, then Run collection. Dates are generated automatically in America/Toronto. No login, keys or database mutations. Request 02 requires the real provider to be available; request 01 separately validates graceful fallback. Controlled 429/timeout/malformed provider cases belong to tests/weather-provider.php; this collection does not manufacture live upstream outages."
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost/TableQuest/public"
+    },
+    {
+      "key": "locationId",
+      "value": "1"
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "(() => {",
+          "const now = new Date(); const year = now.getUTCFullYear();",
+          "const march = new Date(Date.UTC(year,2,1)); const november = new Date(Date.UTC(year,10,1));",
+          "const dstStart = Date.UTC(year,2,1 + ((7-march.getUTCDay())%7) + 7,7); const dstEnd = Date.UTC(year,10,1 + ((7-november.getUTCDay())%7),6);",
+          "const offset = now.getTime() >= dstStart && now.getTime() < dstEnd ? -4 : -5;",
+          "const local = new Date(now.getTime()+offset*3600000);",
+          "const date = delta => new Date(Date.UTC(local.getUTCFullYear(),local.getUTCMonth(),local.getUTCDate()+delta,12)).toISOString().slice(0,10);",
+          "pm.variables.set('tomorrow',date(1)); pm.variables.set('yesterday',date(-1)); pm.variables.set('outsideForecast',date(30)); pm.variables.set('tooFar',date(91));",
+          "})();"
+        ]
+      }
+    }
+  ],
+  "item": [
+    {
+      "name": "01 JSON forecast or safe provider fallback",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/outing?location={{locationId}}&date={{tomorrow}}&time=18:00",
+        "description": "Calls the real provider. Accepts a correctly described outage as valid fallback; this does not prove live provider success."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "(() => {",
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('JSON media type', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));",
+              "const data = pm.response.json();",
+              "pm.test('Correct location and source', () => { pm.expect(data.location.id).to.eql(Number(pm.variables.get('locationId'))); pm.expect(data.sources.weather).to.eql('Open-Meteo'); });",
+              "pm.test('Forecast or honest fallback', () => { pm.expect(data.degraded).to.be.a('boolean'); if (data.degraded) { pm.expect(data.weather).to.eql(null); pm.expect(data.warning).to.be.a('string').and.not.empty; } else { pm.expect(data.weather.date).to.eql(pm.variables.get('tomorrow')); pm.expect(data.weather.days).to.be.an('array'); pm.expect(['available','unavailable','outside_forecast']).to.include(data.weather.status); if (data.weather.status === 'available') { pm.expect(data.weather.temperatureC).to.be.a('number'); pm.expect(data.weather.precipitationProbability).to.be.within(0,100); } } });",
+              "})();"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 Live provider success (strict)",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/outing?location={{locationId}}&date={{tomorrow}}&time=18:00",
+        "description": "Intentionally fails if the provider is down or has no forecast. Inspect request 01 to distinguish safe fallback from success."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "(() => {",
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "const data = pm.response.json();",
+              "pm.test('Real forecast available', () => { pm.expect(data.degraded).to.eql(false); pm.expect(data.weather.status).to.eql('available'); pm.expect(data.weather.date).to.eql(pm.variables.get('tomorrow')); pm.expect(data.weather.temperatureC).to.be.a('number'); });",
+              "})();"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 XML representation",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/xml"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/outing?location={{locationId}}&date={{tomorrow}}&time=18:00",
+        "description": ""
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "(() => {",
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('XML media type', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/xml'));",
+              "pm.test('Typed XML response', () => { const body=xml2Json(pm.response.text()); pm.expect(body.response).to.be.an('object'); pm.expect(body.response).to.have.property('location'); pm.expect(body.response).to.have.property('degraded'); });",
+              "})();"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 YAML representation",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/yaml"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/outing?location={{locationId}}&date={{tomorrow}}&time=18:00",
+        "description": ""
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "(() => {",
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('YAML media type', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/yaml'));",
+              "pm.test('YAML composite fields', () => { pm.expect(pm.response.text()).to.match(/^location:/m); pm.expect(pm.response.text()).to.match(/^degraded: (true|false)/m); });",
+              "})();"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "05 HEAD has no response body",
+      "request": {
+        "method": "HEAD",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/outing?location={{locationId}}&date={{tomorrow}}&time=18:00",
+        "description": ""
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "(() => {",
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('Empty body', () => pm.expect(pm.response.text()).to.eql(''));",
+              "})();"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "06 Valid booking date outside forecast window",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/outing?location={{locationId}}&date={{outsideForecast}}&time=18:00",
+        "description": ""
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "(() => {",
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "const data=pm.response.json();",
+              "pm.test('Outside forecast, without invented weather', () => { pm.expect(data.degraded).to.eql(false); pm.expect(data.weather.status).to.eql('outside_forecast'); pm.expect(data.weather.date).to.eql(pm.variables.get('outsideForecast')); });",
+              "})();"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "07 Invalid date",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/outing?location={{locationId}}&date=not-a-date&time=18:00",
+        "description": ""
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "(() => {",
+              "pm.test('HTTP 422', () => pm.response.to.have.status(422));",
+              "pm.test('JSON media type', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));",
+              "pm.test('Readable validation error', () => pm.expect(pm.response.json().error).to.be.a('string').and.not.empty);",
+              "})();"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "08 Past date",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/outing?location={{locationId}}&date={{yesterday}}&time=18:00",
+        "description": ""
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "(() => {",
+              "pm.test('HTTP 422', () => pm.response.to.have.status(422));",
+              "pm.test('JSON media type', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));",
+              "pm.test('Readable validation error', () => pm.expect(pm.response.json().error).to.be.a('string').and.not.empty);",
+              "})();"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "09 Beyond 90-day booking limit",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/outing?location={{locationId}}&date={{tooFar}}&time=18:00",
+        "description": ""
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "(() => {",
+              "pm.test('HTTP 422', () => pm.response.to.have.status(422));",
+              "pm.test('JSON media type', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));",
+              "pm.test('Readable validation error', () => pm.expect(pm.response.json().error).to.be.a('string').and.not.empty);",
+              "})();"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "10 Invalid reservation time",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/outing?location={{locationId}}&date={{tomorrow}}&time=03:00",
+        "description": ""
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "(() => {",
+              "pm.test('HTTP 422', () => pm.response.to.have.status(422));",
+              "pm.test('JSON media type', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));",
+              "pm.test('Readable validation error', () => pm.expect(pm.response.json().error).to.be.a('string').and.not.empty);",
+              "})();"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "11 Missing date",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/outing?location={{locationId}}&time=18:00",
+        "description": ""
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "(() => {",
+              "pm.test('HTTP 422', () => pm.response.to.have.status(422));",
+              "pm.test('JSON media type', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));",
+              "pm.test('Readable validation error', () => pm.expect(pm.response.json().error).to.be.a('string').and.not.empty);",
+              "})();"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "12 Unknown query parameter",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/outing?location={{locationId}}&date={{tomorrow}}&time=18:00&unexpected=1",
+        "description": ""
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "(() => {",
+              "pm.test('HTTP 422', () => pm.response.to.have.status(422));",
+              "pm.test('JSON media type', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));",
+              "pm.test('Readable validation error', () => pm.expect(pm.response.json().error).to.be.a('string').and.not.empty);",
+              "})();"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "13 Missing location",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/outing?date={{tomorrow}}&time=18:00",
+        "description": ""
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "(() => {",
+              "pm.test('HTTP 422', () => pm.response.to.have.status(422));",
+              "pm.test('JSON media type', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));",
+              "pm.test('Readable validation error', () => pm.expect(pm.response.json().error).to.be.a('string').and.not.empty);",
+              "})();"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "14 Unsupported response format",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/pdf"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/outing?location={{locationId}}&date={{tomorrow}}&time=18:00",
+        "description": ""
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "(() => {",
+              "pm.test('HTTP 406', () => pm.response.to.have.status(406));",
+              "pm.test('Safe error', () => pm.expect(pm.response.json().error).to.be.a('string'));",
+              "})();"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -43,7 +43,7 @@ final class AdminModel
         }
     }
 
-    public function saveReservation(?int $id, array $data): void
+    public function saveReservation(?int $id, array $data): int
     {
         if ($id === null) {
             $data['status'] = 'Confirmed';
@@ -82,6 +82,11 @@ final class AdminModel
                 throw new \InvalidArgumentException('fully_booked');
             }
             $table = $tables[0] ?? 1;
+            $requests = trim($data['requests'] ?? '');
+            $preference = $data['seating'] === 'indoor' ? ($data['seating_preference'] ?? 'none') : 'none';
+            if ($preference !== 'none') {
+                $requests = 'Seating preference: ' . str_replace('_', ' ', $preference) . ($requests !== '' ? "\n" . $requests : '');
+            }
             $values = [
                 $owner,
                 $data['location_id'],
@@ -93,7 +98,7 @@ final class AdminModel
                 trim($data['name']),
                 trim($data['email']),
                 trim($data['phone'] ?? ''),
-                trim($data['requests'] ?? ''),
+                $requests,
                 $data['status'],
             ];
             if ($id) {
@@ -127,6 +132,7 @@ final class AdminModel
                     ]);
             }
             $this->db->commit();
+            return $id;
         } catch (\Throwable $e) {
             $this->db->rollBack();
             if (
@@ -144,6 +150,14 @@ final class AdminModel
         $q = $this->db->prepare('SELECT id FROM users WHERE owner_token=?');
         $q->execute([$owner]);
         return (string) ($q->fetchColumn() ?: '');
+    }
+
+    public function reservationAvailability(array $data, ?int $id): int
+    {
+        $model = new ReservationModel($this->db);
+        $input = $data + ['name' => 'Availability', 'email' => 'availability@example.test'];
+        $model->validate($input);
+        return count($model->available((int) $input['location_id'], $input['seating'], $input['date'], $input['time'], $id));
     }
 
     public function reservationTimes(array $data, ?int $id): array

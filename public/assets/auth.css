@@ -66,6 +66,7 @@
   display: grid;
   grid-template-columns: 1fr 1.3fr;
   gap: 30px;
+  margin-top: 24px;
 }
 .account-details {
   margin-bottom: 25px;

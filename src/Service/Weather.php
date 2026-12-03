@@ -216,6 +216,10 @@ class Weather
     protected function fetch(string $url): string
     {
         $handle = curl_init($url);
+        $caBundle = ini_get('curl.cainfo');
+        if (is_string($caBundle) && is_file($caBundle)) {
+            curl_setopt($handle, CURLOPT_CAINFO, $caBundle);
+        }
         curl_setopt_array($handle, [
             CURLOPT_RETURNTRANSFER => true,
             CURLOPT_CONNECTTIMEOUT => 3,

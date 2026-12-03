@@ -31,6 +31,8 @@ The display includes hourly precipitation probabilities for the day and the temp
 
 A successful composite has local location data, weather and degraded:false. If weather fails, the response keeps the location, sets weather:null and degraded:true, and includes a warning. The booking form remains usable.
 
+On Wampoon, if PHP reports cURL error 77 for `/apps/php/extras/ssl/curl-ca-bundle.crt`, set `curl.cainfo` in the PHP configuration used by the web server to the full path of Wampoon's certificate bundle. For this installation the path is `E:/eCommerce/Wampoon/apps/php/extras/ssl/curl-ca-bundle.crt`. Restart Apache after changing its PHP configuration. For a command-line run, pass `-d 'curl.cainfo=E:/eCommerce/Wampoon/apps/php/extras/ssl/curl-ca-bundle.crt'` to PHP instead.
+
 ## Walkthrough
 
 1. Sign in and open `/book`.

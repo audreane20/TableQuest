@@ -1,5 +1,5 @@
 {
-    "testedAt": "2026-11-23T03:27:12-05:00",
+    "testedAt": "2026-12-02T22:48:25-05:00",
     "php": "8.5.1",
     "database": "isolated SQLite in memory",
     "mode": "Real cURL to local synthetic provider; composite controller dispatch; no Open-Meteo calls",
@@ -77,13 +77,13 @@
             "case": "success",
             "httpStatus": 200,
             "degraded": false,
-            "elapsedSeconds": 0.006
+            "elapsedSeconds": 0.011
         },
         {
             "case": "malformed",
             "httpStatus": 200,
             "degraded": true,
-            "elapsedSeconds": 0.001
+            "elapsedSeconds": 0.002
         },
         {
             "case": "missing",
@@ -107,7 +107,7 @@
             "case": "error",
             "httpStatus": 200,
             "degraded": true,
-            "elapsedSeconds": 0.001
+            "elapsedSeconds": 0.003
         },
         {
             "case": "oversized",
@@ -119,11 +119,11 @@
             "case": "timeout",
             "httpStatus": 200,
             "degraded": true,
-            "elapsedSeconds": 8.002
+            "elapsedSeconds": 8.006
         }
     ],
     "sourceFilesSha256": {
-        "src/Service/Weather.php": "2be0d30d2e85e392d813ea7f8ac60882964510ad31172e764a92bf1fa1ac872a",
+        "src/Service/Weather.php": "796a87b3215761bf004f060c1d2a4331c96460ea42b8b4d610dfed49bba07c73",
         "src/Controller/OutingController.php": "42ecd8c6170e5c8ee2c6966204a018a1d3325ae9374514ba29cb6c059b39700e",
         "tests/weather-provider.php": "247e51c9283628fb81ea1f2c27d002fd0f6e18778918d1a1ad24287d32339756",
         "tests/fixtures/weather-provider-router.php": "32fa82b49df6fd164423d323fd87159dcbd80d954d13f2d7d360a441b339234a"

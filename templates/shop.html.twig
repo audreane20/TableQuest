@@ -28,5 +28,10 @@
         href="{{ url('/shop') }}">{{ t('all') }} →</a>
     </div>{% endfor %}</div>
   <p class="muted fineprint">{{ t('currency') }}</p>
+  {% if is_wishlist %}
+    <div class="history-actions">
+      <a class="button outline" href="{{ url('/account') }}">← {{ t('back_to_account') }}</a>
+    </div>
+  {% endif %}
 </section>
 {% endblock %}

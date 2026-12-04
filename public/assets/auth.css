@@ -129,6 +129,10 @@
 .history-actions > :last-child {
   margin-inline-start: auto;
 }
+.status.status-cancelled {
+  background: #f8e2de;
+  color: #912c26;
+}
 @media (max-width: 1100px) {
   .auth-layout {
     gap: 35px;

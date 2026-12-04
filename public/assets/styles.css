@@ -837,6 +837,19 @@ select {
   margin-top: 38px;
   align-items: start;
 }
+.cart-layout.order-detail-layout {
+  align-items: stretch;
+}
+.order-detail-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  margin-top: 20px;
+}
+.order-detail-back {
+  margin-inline-start: auto;
+}
 .cart-row {
   display: flex;
   gap: 20px;

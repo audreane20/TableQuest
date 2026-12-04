@@ -13,7 +13,7 @@
             href="tel:{{ reservation.phone|replace({' ': '', '-': '', '(': '', ')': '', '.': ''}) }}">{{ reservation.phone }}</a>
         </p>{% endif %}{% if reservation.requests %}<p class="muted reservation-requests">
           {{ reservation.requests }}</p>{% endif %}<strong
-          class="status">{{ t(reservation.status) }}</strong>
+          class="status{{ reservation.status == 'Cancelled' ? ' status-cancelled' : '' }}">{{ t(reservation.status) }}</strong>
       </div>{% if reservation.status == 'Confirmed' %}<form method="post"
         action="{{ url('/actions/cancel') }}"><input type="hidden" name="csrf"
           value="{{ csrf }}"><input type="hidden" name="id" value="{{ reservation.id }}"><button

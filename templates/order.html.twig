@@ -7,7 +7,7 @@
   <h1 class="page-title">{{ t('checkout_confirmation') }}</h1>
   <p class="lead">{{ order.confirmation }}</p>
   <p>{{ t('checkout_notice') }}</p>
-  <p>{{ order.created_at }}</p>{% include 'order-tracking.html.twig' %}<div class="cart-layout">
+  <p>{{ order.created_at }}</p>{% include 'order-tracking.html.twig' %}<div class="cart-layout order-detail-layout">
     <div class="panel">
       <h2>{{ t('checkout_details') }}</h2>
       <p>{{ order.details.name }}<br>{{ order.details.email }} · {{ order.details.phone }}</p>
@@ -28,7 +28,12 @@
       action="{{ url('/admin/orders/' ~ order.confirmation ~ '/retry') }}"><input type="hidden"
         name="csrf" value="{{ csrf }}"><button
         class="button outline">{{ t('order_email_retry') }}</button></form>
-  </section>{% endif %}<a class="button"
-    href="{{ url(admin_orders ? '/admin/orders' : '/orders') }}">{{ t('orders') }}</a> <a
-    class="underlined" href="{{ url('/shop') }}">{{ t('continue') }}</a>
+  </section>{% endif %}
+  <div class="order-detail-actions">
+    <a class="button" href="{{ url(admin_orders ? '/admin/orders' : '/orders') }}">{{ t('orders') }}</a>
+    <a class="underlined" href="{{ url('/shop') }}">{{ t('continue') }}</a>
+    {% if not admin_orders %}
+      <a class="button outline order-detail-back" href="{{ url('/account') }}">← {{ t('back_to_account') }}</a>
+    {% endif %}
+  </div>
 </section>{% endblock %}

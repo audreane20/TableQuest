@@ -1,6 +1,6 @@
 {% extends 'base.html.twig' %}
 {% block title %}{{ t('orders') }}{% endblock %}
-{% block content %}<section class="container section">
+{% block content %}<section class="container section order-history">
   <h1 class="page-title">{{ t('orders') }}</h1>
   <p>{{ t('checkout_notice') }}</p>
   {% if admin_orders %}<p>{{ t('orders_admin_note') }}</p>{% endif %}{% for order in orders %}
@@ -10,6 +10,9 @@
     </h2>
     <p>{{ order.created_at }} · {{ t('order_status_' ~ order.status) }} · {{ t('checkout_demo') }} ·
       {{ money(order.total) }}</p>
-  </article>{% else %}<p class="empty">{{ t('orders_empty') }}</p>{% endfor %}<a class="button"
-    href="{{ url('/shop') }}">{{ t('shop') }}</a>
+  </article>{% else %}<p class="empty">{{ t('orders_empty') }}</p>{% endfor %}
+  <div class="history-actions">
+    <a class="button" href="{{ url('/shop') }}">{{ t('shop') }}</a>
+    <a class="button outline" href="{{ url('/account') }}">← {{ t('back_to_account') }}</a>
+  </div>
 </section>{% endblock %}

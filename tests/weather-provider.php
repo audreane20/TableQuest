@@ -139,7 +139,8 @@ try {
                 'Slow HTTP provider is cut off near the configured eight-second timeout');
         }
         $results[] = ['case' => $scenario, 'httpStatus' => $response->getStatusCode(),
-            'degraded' => $data['degraded'], 'elapsedSeconds' => round($elapsed, 3)];
+            'degraded' => $data['degraded'], 'elapsedSeconds' => round($elapsed, 3),
+            'response' => $data];
     }
 
     $sources = [];

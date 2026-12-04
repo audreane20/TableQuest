@@ -448,6 +448,12 @@ Les réservations durent 2 heures, pour 1 à 6 personnes, jusqu’à 90 jours à
     'checkout_total' => 'Total',
     'checkout_confirmation' => 'Votre commande est confirmée',
     'orders' => 'Commandes',
+    'back_to_account' => 'Retour à mon compte',
+    'order_history' => 'Mes commandes',
+    'account_orders_note' => 'Consultez le statut de vos commandes en cours ou accédez à votre historique complet.',
+    'account_orders_empty' => 'Vous n’avez aucune commande en cours.',
+    'account_orders_all' => 'Voir toutes les commandes',
+    'account_orders_shop' => 'Commander d’autres jeux',
     'orders_empty' => 'Vous avez encore aucune commande.',
     'checkout_invalid' =>
         'Vérifiez les coordonnées et les adresses obligatoires. Utilisez un code postal canadien.',

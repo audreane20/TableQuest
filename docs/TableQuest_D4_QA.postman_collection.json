@@ -1,0 +1,3464 @@
+{
+  "info": {
+    "name": "TableQuest — D4 QA Report",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Manual Postman walkthrough for QA-01 through QA-37 on integrate-builds-1-3. Start with the Catalog folder and send requests in order. Use Postman Desktop, keep its cookie jar enabled, and fill credentials locally only. For write cases use an isolated local test database, disable outbound mail, set allowWrites to yes, and use disposable test accounts. QA-03, QA-32, and QA-33–37 include manual evidence steps. Do not Run All against your regular database."
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost/TableQuest/public",
+      "type": "string"
+    },
+    {
+      "key": "allowWrites",
+      "value": "no",
+      "type": "string"
+    },
+    {
+      "key": "customerAEmail",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "customerAPassword",
+      "value": "",
+      "type": "secret"
+    },
+    {
+      "key": "customerBEmail",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "customerBPassword",
+      "value": "",
+      "type": "secret"
+    },
+    {
+      "key": "adminEmail",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "adminPassword",
+      "value": "",
+      "type": "secret"
+    },
+    {
+      "key": "bookingDate",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "bookingTime",
+      "value": "18:00",
+      "type": "string"
+    },
+    {
+      "key": "outingDate",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "csrf",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "formCsrf",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "reservationId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "gameId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "orderConfirmation",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "quoteToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "quote",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "replayConfirmation",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "ordersBefore",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "activeRole",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "ownerId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "firstName",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "01 · Catalog and formats",
+      "description": "Run QA-01 and QA-02, then consult the manual QA-03 migration procedure if using a legacy database before continuing with QA-04. The normal Wampoon URL is prefilled.",
+      "item": [
+        {
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/games",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "description": ""
+          },
+          "name": "QA-01 — List games",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => { pm.expect(pm.response.code).to.eql(200); });",
+                  "if (pm.response.code === 200) {",
+                  "pm.test(\"JSON catalog includes Catan and Azul\", () => { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"); pm.expect(pm.response.json().data.map(game => game.name)).to.include.members([\"Catan\",\"Azul\"]); });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/games/1",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "description": "The historical stock was 11. Current stock can differ after checkouts."
+          },
+          "name": "QA-02 — Read game 1",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => { pm.expect(pm.response.code).to.eql(200); });",
+                  "if (pm.response.code === 200) {",
+                  "pm.test(\"name\", () => { pm.expect(pm.response.json().name).to.eql(\"Catan\"); });",
+                  "pm.test(\"priceCents\", () => { pm.expect(pm.response.json().priceCents).to.eql(5999); });",
+                  "pm.test(\"genre\", () => { pm.expect(pm.response.json().genre).to.eql(\"strategy\"); });",
+                  "pm.test(\"Stock is a nonnegative integer\", () => { pm.expect(Number.isInteger(pm.response.json().stock) && pm.response.json().stock >= 0).to.eql(true); });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/games/999999",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "description": ""
+          },
+          "name": "QA-04 — Missing game",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 404\", () => { pm.expect(pm.response.code).to.eql(404); });",
+                  "if (pm.response.code === 404) {",
+                  "pm.test(\"error\", () => { pm.expect(pm.response.json().error).to.match(/^Game not found[.]?$/); });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/games?name=a&sort=name&direction=asc&limit=1&page=1",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "description": ""
+          },
+          "name": "QA-05 — Sorted name filter, page 1",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => { pm.expect(pm.response.code).to.eql(200); });",
+                  "if (pm.response.code === 200) {",
+                  "const result = pm.response.json();",
+                  "pm.test(\"Page, filter, and page size\", () => { pm.expect(result.data).to.have.lengthOf(1); pm.expect(result.data[0].name.toLowerCase()).to.include(\"a\"); pm.expect(result.metadata.current_page).to.eql(1); pm.expect(result.metadata.per_page).to.eql(1); });",
+                  "pm.collectionVariables.set(\"firstName\", result.data[0].name);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/games?name=a&sort=name&direction=asc&limit=1&page=2",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "description": ""
+          },
+          "name": "QA-05 — Sorted name filter, page 2",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => { pm.expect(pm.response.code).to.eql(200); });",
+                  "if (pm.response.code === 200) {",
+                  "const result = pm.response.json();",
+                  "pm.test(\"Page, filter, and page size\", () => { pm.expect(result.data).to.have.lengthOf(1); pm.expect(result.data[0].name.toLowerCase()).to.include(\"a\"); pm.expect(result.metadata.current_page).to.eql(2); pm.expect(result.metadata.per_page).to.eql(1); });",
+                  "pm.test(\"Second name sorts after the first\", () => { const first = pm.collectionVariables.get(\"firstName\"); pm.expect(first).to.be.a(\"string\"); pm.expect(first.localeCompare(result.data[0].name, undefined, {sensitivity:\"base\"})).to.be.at.most(0); });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/games?name=TQ_QA_NO_MATCH_999999",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "description": ""
+          },
+          "name": "QA-06 — Empty filter",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => { pm.expect(pm.response.code).to.eql(200); });",
+                  "if (pm.response.code === 200) {",
+                  "pm.test(\"data\", () => { pm.expect(pm.response.json().data).to.eql([]); });",
+                  "pm.test(\"Zero items and pages\", () => { pm.expect(pm.response.json().metadata.total_items).to.eql(0); pm.expect(pm.response.json().metadata.total_pages).to.eql(0); });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/games?limit=0",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "description": ""
+          },
+          "name": "QA-07 — Invalid limit",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", () => { pm.expect(pm.response.code).to.eql(400); });",
+                  "if (pm.response.code === 400) {",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/games/1",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/xml"
+              }
+            ],
+            "description": ""
+          },
+          "name": "QA-08 — Game as XML",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => { pm.expect(pm.response.code).to.eql(200); });",
+                  "if (pm.response.code === 200) {",
+                  "pm.test(\"XML Content-Type and Catan fields\", () => { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/xml\"); for (const value of [\"Catan\",\"5999\",\"strategy\"]) pm.expect(pm.response.text()).to.include(value); });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/games/1",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/yaml"
+              }
+            ],
+            "description": ""
+          },
+          "name": "QA-09 — Game as YAML",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => { pm.expect(pm.response.code).to.eql(200); });",
+                  "if (pm.response.code === 200) {",
+                  "pm.test(\"YAML Content-Type and Catan fields\", () => { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/yaml\"); for (const value of [\"Catan\",\"5999\",\"strategy\"]) pm.expect(pm.response.text()).to.include(value); });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/games/1",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/pdf"
+              }
+            ],
+            "description": ""
+          },
+          "name": "QA-10 — Unsupported PDF Accept",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 406\", () => { pm.expect(pm.response.code).to.eql(406); });",
+                  "if (pm.response.code === 406) {",
+                  "pm.test(\"Supported formats are listed\", () => { for (const mime of [\"application/json\",\"application/xml\",\"application/yaml\"]) pm.expect(pm.response.json().error).to.include(mime); });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "02 · Reservations",
+      "description": "For QA-11 start signed out. If it returns 200, remove the localhost session cookie in Postman. Use two different test customers. Set bookingDate (YYYY-MM-DD) and bookingTime to an available future slot for location 1. The booking contact uses a synthetic address.",
+      "item": [
+        {
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/reservations",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "description": ""
+          },
+          "name": "QA-11 — Signed-out reservation list",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 401\", () => { pm.expect(pm.response.code).to.eql(401); });",
+                  "if (pm.response.code === 401) {",
+                  "pm.test(\"error\", () => { pm.expect(pm.response.json().error).to.eql(\"Please log in first.\"); });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Setup — Open login form (customerA)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "text/html"
+              }
+            ],
+            "url": "{{baseUrl}}/login",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.unset(\"activeRole\"); pm.collectionVariables.unset(\"csrf\"); pm.collectionVariables.unset(\"formCsrf\");"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => { pm.expect(pm.response.code).to.eql(200); });",
+                  "if (pm.response.code === 200) {",
+                  "const match = pm.response.text().match(/name=\"csrf\"\\s+value=\"([^\"]+)\"/);",
+                  "pm.test(\"Login form has CSRF\", () => { pm.expect(match).to.not.be.null; });",
+                  "if (match) pm.collectionVariables.set(\"formCsrf\", match[1]);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Setup — Sign in (customerA)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/login",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "csrf",
+                  "value": "{{formCsrf}}"
+                },
+                {
+                  "key": "email",
+                  "value": "{{customerAEmail}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{customerAPassword}}"
+                }
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"customerAEmail\") || !pm.variables.get(\"customerAPassword\") || !pm.collectionVariables.get(\"formCsrf\")) { console.warn(\"Set the customerA credentials locally and get the login form first.\"); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 303\", () => { pm.expect(pm.response.code).to.eql(303); });",
+                  "if (pm.response.code === 303) {",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          }
+        },
+        {
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/session",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "description": ""
+          },
+          "name": "Setup — Verify customerA session",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => { pm.expect(pm.response.code).to.eql(200); });",
+                  "if (pm.response.code === 200) {",
+                  "pm.test(\"Expected role\", () => { pm.expect(pm.response.json().role).to.eql(\"customer\"); });",
+                  "const session = pm.response.json();",
+                  "if (session.role === \"customer\" && session.csrf) {",
+                  "pm.collectionVariables.set(\"csrf\", session.csrf);",
+                  "pm.collectionVariables.set(\"activeRole\", \"customerA\");",
+                  "pm.collectionVariables.set(\"ownerId\", String(session.id));",
+                  "}",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/reservations?page=1&limit=2&status=Confirmed",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "description": ""
+          },
+          "name": "QA-12 — Confirmed reservations, first page",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => { pm.expect(pm.response.code).to.eql(200); });",
+                  "if (pm.response.code === 200) {",
+                  "pm.test(\"Page controls and confirmed status\", () => { const r = pm.response.json(); pm.expect(r.metadata.current_page).to.eql(1); pm.expect(r.metadata.per_page).to.eql(2); pm.expect(r.data.length).to.be.at.most(2); pm.expect(r.links.self).to.include(\"status=Confirmed\"); r.data.forEach(row => pm.expect(row.status).to.eql(\"Confirmed\")); });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/reservations",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrf}}"
+              }
+            ],
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"location_id\": 1,\n  \"seating\": \"indoor\",\n  \"date\": \"{{bookingDate}}\",\n  \"time\": \"{{bookingTime}}\",\n  \"guests\": 2,\n  \"name\": \"Synthetic Customer\",\n  \"email\": \"customer@example.test\",\n  \"phone\": \"5145550100\",\n  \"requests\": \"Synthetic QA test only\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "name": "QA-13 — Create reservation",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.collectionVariables.get(\"allowWrites\") !== \"yes\" || !/^http:\\/\\/(localhost|127\\.0\\.0\\.1)(:\\d+)?(\\/|$)/i.test(pm.variables.get(\"baseUrl\"))) { console.warn(\"Use an isolated local test database, then set allowWrites to yes.\"); pm.execution.skipRequest(); }",
+                  "if (pm.collectionVariables.get(\"activeRole\") !== \"customerA\" || !pm.collectionVariables.get(\"csrf\")) { console.warn(\"Run the login and session helpers for customerA first.\"); pm.execution.skipRequest(); }",
+                  "pm.collectionVariables.unset(\"reservationId\"); if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(pm.variables.get(\"bookingDate\") || \"\")) { console.warn(\"Set bookingDate to an available future date.\"); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => { pm.expect(pm.response.code).to.eql(201); });",
+                  "if (pm.response.code === 201) {",
+                  "pm.collectionVariables.set(\"reservationId\", String(pm.response.json().id));",
+                  "pm.test(\"status\", () => { pm.expect(pm.response.json().status).to.eql(\"Confirmed\"); });",
+                  "pm.test(\"guests\", () => { pm.expect(pm.response.json().guests).to.eql(2); });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/reservations/{{reservationId}}",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "description": ""
+          },
+          "name": "QA-14 — Read reservation as owner",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => { pm.expect(pm.response.code).to.eql(200); });",
+                  "if (pm.response.code === 200) {",
+                  "pm.test(\"guests\", () => { pm.expect(pm.response.json().guests).to.eql(2); });",
+                  "pm.test(\"status\", () => { pm.expect(pm.response.json().status).to.eql(\"Confirmed\"); });",
+                  "pm.test(\"Correct reservation and slot\", () => { const row = pm.response.json(); pm.expect(String(row.id)).to.eql(pm.collectionVariables.get(\"reservationId\")); pm.expect(row.booking_date).to.eql(pm.variables.get(\"bookingDate\")); pm.expect(row.booking_time.slice(0,5)).to.eql(pm.variables.get(\"bookingTime\")); });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/logout",
+            "header": [],
+            "description": "",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "csrf",
+                  "value": "{{csrf}}"
+                }
+              ]
+            }
+          },
+          "name": "Setup — Sign out (customerA)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get(\"csrf\")) { console.warn(\"Verify the active account session first.\"); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 303\", () => { pm.expect(pm.response.code).to.eql(303); });",
+                  "if (pm.response.code === 303) {",
+                  "pm.collectionVariables.unset(\"activeRole\"); pm.collectionVariables.unset(\"csrf\");",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          }
+        },
+        {
+          "name": "Setup — Open login form (customerB)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "text/html"
+              }
+            ],
+            "url": "{{baseUrl}}/login",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.unset(\"activeRole\"); pm.collectionVariables.unset(\"csrf\"); pm.collectionVariables.unset(\"formCsrf\");"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => { pm.expect(pm.response.code).to.eql(200); });",
+                  "if (pm.response.code === 200) {",
+                  "const match = pm.response.text().match(/name=\"csrf\"\\s+value=\"([^\"]+)\"/);",
+                  "pm.test(\"Login form has CSRF\", () => { pm.expect(match).to.not.be.null; });",
+                  "if (match) pm.collectionVariables.set(\"formCsrf\", match[1]);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Setup — Sign in (customerB)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/login",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "csrf",
+                  "value": "{{formCsrf}}"
+                },
+                {
+                  "key": "email",
+                  "value": "{{customerBEmail}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{customerBPassword}}"
+                }
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"customerBEmail\") || !pm.variables.get(\"customerBPassword\") || !pm.collectionVariables.get(\"formCsrf\")) { console.warn(\"Set the customerB credentials locally and get the login form first.\"); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 303\", () => { pm.expect(pm.response.code).to.eql(303); });",
+                  "if (pm.response.code === 303) {",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          }
+        },
+        {
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/session",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "description": ""
+          },
+          "name": "Setup — Verify customerB session",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => { pm.expect(pm.response.code).to.eql(200); });",
+                  "if (pm.response.code === 200) {",
+                  "pm.test(\"Expected role\", () => { pm.expect(pm.response.json().role).to.eql(\"customer\"); });",
+                  "const session = pm.response.json();",
+                  "if (session.role === \"customer\" && session.csrf) {",
+                  "if (String(session.id) === pm.collectionVariables.get(\"ownerId\")) throw new Error(\"Customer B must be a different account.\");",
+                  "pm.collectionVariables.set(\"csrf\", session.csrf);",
+                  "pm.collectionVariables.set(\"activeRole\", \"customerB\");",
+                  "}",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/reservations/{{reservationId}}",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "description": ""
+          },
+          "name": "QA-15 — Other customer cannot read reservation",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 404\", () => { pm.expect(pm.response.code).to.eql(404); });",
+                  "if (pm.response.code === 404) {",
+                  "pm.test(\"error\", () => { pm.expect(pm.response.json().error).to.eql(\"Reservation not found.\"); });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/logout",
+            "header": [],
+            "description": "",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "csrf",
+                  "value": "{{csrf}}"
+                }
+              ]
+            }
+          },
+          "name": "Setup — Sign out (customerB)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get(\"csrf\")) { console.warn(\"Verify the active account session first.\"); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 303\", () => { pm.expect(pm.response.code).to.eql(303); });",
+                  "if (pm.response.code === 303) {",
+                  "pm.collectionVariables.unset(\"activeRole\"); pm.collectionVariables.unset(\"csrf\");",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          }
+        },
+        {
+          "name": "Setup — Open login form (customerA)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "text/html"
+              }
+            ],
+            "url": "{{baseUrl}}/login",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.unset(\"activeRole\"); pm.collectionVariables.unset(\"csrf\"); pm.collectionVariables.unset(\"formCsrf\");"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => { pm.expect(pm.response.code).to.eql(200); });",
+                  "if (pm.response.code === 200) {",
+                  "const match = pm.response.text().match(/name=\"csrf\"\\s+value=\"([^\"]+)\"/);",
+                  "pm.test(\"Login form has CSRF\", () => { pm.expect(match).to.not.be.null; });",
+                  "if (match) pm.collectionVariables.set(\"formCsrf\", match[1]);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Setup — Sign in (customerA)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/login",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "csrf",
+                  "value": "{{formCsrf}}"
+                },
+                {
+                  "key": "email",
+                  "value": "{{customerAEmail}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{customerAPassword}}"
+                }
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"customerAEmail\") || !pm.variables.get(\"customerAPassword\") || !pm.collectionVariables.get(\"formCsrf\")) { console.warn(\"Set the customerA credentials locally and get the login form first.\"); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 303\", () => { pm.expect(pm.response.code).to.eql(303); });",
+                  "if (pm.response.code === 303) {",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          }
+        },
+        {
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/session",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "description": ""
+          },
+          "name": "Setup — Verify customerA session",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => { pm.expect(pm.response.code).to.eql(200); });",
+                  "if (pm.response.code === 200) {",
+                  "pm.test(\"Expected role\", () => { pm.expect(pm.response.json().role).to.eql(\"customer\"); });",
+                  "const session = pm.response.json();",
+                  "if (session.role === \"customer\" && session.csrf) {",
+                  "pm.collectionVariables.set(\"csrf\", session.csrf);",
+                  "pm.collectionVariables.set(\"activeRole\", \"customerA\");",
+                  "pm.collectionVariables.set(\"ownerId\", String(session.id));",
+                  "}",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/v1/reservations/{{reservationId}}",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrf}}"
+              }
+            ],
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"location_id\": 1,\n  \"seating\": \"indoor\",\n  \"date\": \"{{bookingDate}}\",\n  \"time\": \"{{bookingTime}}\",\n  \"guests\": 3,\n  \"name\": \"Synthetic Customer\",\n  \"email\": \"customer@example.test\",\n  \"phone\": \"5145550100\",\n  \"requests\": \"Synthetic QA test only\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "name": "QA-16 — Change reservation to three guests",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.collectionVariables.get(\"allowWrites\") !== \"yes\" || !/^http:\\/\\/(localhost|127\\.0\\.0\\.1)(:\\d+)?(\\/|$)/i.test(pm.variables.get(\"baseUrl\"))) { console.warn(\"Use an isolated local test database, then set allowWrites to yes.\"); pm.execution.skipRequest(); }",
+                  "if (pm.collectionVariables.get(\"activeRole\") !== \"customerA\" || !pm.collectionVariables.get(\"csrf\")) { console.warn(\"Run the login and session helpers for customerA first.\"); pm.execution.skipRequest(); }",
+                  "if (!pm.collectionVariables.get(\"reservationId\")) { console.warn(\"Missing reservationId. Run the preceding QA request first.\"); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => { pm.expect(pm.response.code).to.eql(200); });",
+                  "if (pm.response.code === 200) {",
+                  "pm.test(\"guests\", () => { pm.expect(pm.response.json().guests).to.eql(3); });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/reservations/{{reservationId}}",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "description": ""
+          },
+          "name": "QA-16 — Verify updated reservation",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => { pm.expect(pm.response.code).to.eql(200); });",
+                  "if (pm.response.code === 200) {",
+                  "pm.test(\"guests\", () => { pm.expect(pm.response.json().guests).to.eql(3); });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/v1/reservations/{{reservationId}}",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrf}}"
+              }
+            ],
+            "description": ""
+          },
+          "name": "QA-17 — Cancel reservation",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.collectionVariables.get(\"allowWrites\") !== \"yes\" || !/^http:\\/\\/(localhost|127\\.0\\.0\\.1)(:\\d+)?(\\/|$)/i.test(pm.variables.get(\"baseUrl\"))) { console.warn(\"Use an isolated local test database, then set allowWrites to yes.\"); pm.execution.skipRequest(); }",
+                  "if (pm.collectionVariables.get(\"activeRole\") !== \"customerA\" || !pm.collectionVariables.get(\"csrf\")) { console.warn(\"Run the login and session helpers for customerA first.\"); pm.execution.skipRequest(); }",
+                  "if (!pm.collectionVariables.get(\"reservationId\")) { console.warn(\"Missing reservationId. Run the preceding QA request first.\"); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 204\", () => { pm.expect(pm.response.code).to.eql(204); });",
+                  "if (pm.response.code === 204) {",
+                  "pm.test(\"Empty cancellation response\", () => { pm.expect(pm.response.text()).to.eql(\"\"); });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/reservations/{{reservationId}}",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "description": ""
+          },
+          "name": "QA-17 — Verify cancelled state",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => { pm.expect(pm.response.code).to.eql(200); });",
+                  "if (pm.response.code === 200) {",
+                  "pm.test(\"status\", () => { pm.expect(pm.response.json().status).to.eql(\"Cancelled\"); });",
+                  "pm.test(\"guests\", () => { pm.expect(pm.response.json().guests).to.eql(3); });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "03 · Cart and demo checkout",
+      "description": "Start with an empty test cart, test inventory, and known test accounts. QA-23 completes a second demo order using this same customer and session. Writes may affect stock, orders, and notifications. Use an isolated QA database with outbound mail disabled.",
+      "item": [
+        {
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/v1/cart",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrf}}"
+              }
+            ],
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"game_id\": 1,\n  \"quantity\": 2\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "name": "QA-18 — Put two Catan copies in cart",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.collectionVariables.get(\"allowWrites\") !== \"yes\" || !/^http:\\/\\/(localhost|127\\.0\\.0\\.1)(:\\d+)?(\\/|$)/i.test(pm.variables.get(\"baseUrl\"))) { console.warn(\"Use an isolated local test database, then set allowWrites to yes.\"); pm.execution.skipRequest(); }",
+                  "if (pm.collectionVariables.get(\"activeRole\") !== \"customerA\" || !pm.collectionVariables.get(\"csrf\")) { console.warn(\"Run the login and session helpers for customerA first.\"); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => { pm.expect(pm.response.code).to.eql(200); });",
+                  "if (pm.response.code === 200) {",
+                  "pm.test(\"Cart contains two Catan copies\", () => { pm.expect(pm.response.json()).to.deep.include({game_id: 1, quantity: 2}); });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/cart",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "description": ""
+          },
+          "name": "QA-18 — Read cart",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => { pm.expect(pm.response.code).to.eql(200); });",
+                  "if (pm.response.code === 200) {",
+                  "pm.test(\"Cart contains two Catan copies\", () => { pm.expect(pm.response.json()).to.deep.include({game_id: 1, quantity: 2}); });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/orders/quote",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrf}}"
+              }
+            ],
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Synthetic Customer\",\n  \"email\": \"customer@example.test\",\n  \"phone\": \"5145550100\",\n  \"address\": \"123 Test Street\",\n  \"city\": \"Montreal\",\n  \"province\": \"QC\",\n  \"postal\": \"H2X 1Y4\",\n  \"billing_same\": \"1\",\n  \"method\": \"pickup\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "name": "QA-19 — Quote two Catan copies for pickup",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.unset(\"quoteToken\"); pm.collectionVariables.unset(\"quote\");",
+                  "if (pm.collectionVariables.get(\"allowWrites\") !== \"yes\" || !/^http:\\/\\/(localhost|127\\.0\\.0\\.1)(:\\d+)?(\\/|$)/i.test(pm.variables.get(\"baseUrl\"))) { console.warn(\"Use an isolated local test database, then set allowWrites to yes.\"); pm.execution.skipRequest(); }",
+                  "if (pm.collectionVariables.get(\"activeRole\") !== \"customerA\" || !pm.collectionVariables.get(\"csrf\")) { console.warn(\"Run the login and session helpers for customerA first.\"); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => { pm.expect(pm.response.code).to.eql(200); });",
+                  "if (pm.response.code === 200) {",
+                  "const value = pm.response.json();",
+                  "pm.collectionVariables.set(\"quoteToken\", value.token);",
+                  "pm.collectionVariables.set(\"quote\", JSON.stringify(value.quote));",
+                  "pm.test(\"Two Catan copies at 5,999 cents; totals match report\", () => { const q = value.quote; pm.expect(q.items).to.have.lengthOf(1); pm.expect(Number(q.items[0].unit_price)).to.eql(5999); pm.expect(Number(q.items[0].quantity)).to.eql(2); for (const [k, expected] of Object.entries({subtotal:11998,gst:600,qst:1197,tax:1797,total:13795,shipping:0,discount:0})) pm.expect(Number(q[k]), k).to.eql(expected); });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/orders",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrf}}"
+              }
+            ],
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"token\": \"{{quoteToken}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "name": "QA-20 — Confirm checkout",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.collectionVariables.get(\"allowWrites\") !== \"yes\" || !/^http:\\/\\/(localhost|127\\.0\\.0\\.1)(:\\d+)?(\\/|$)/i.test(pm.variables.get(\"baseUrl\"))) { console.warn(\"Use an isolated local test database, then set allowWrites to yes.\"); pm.execution.skipRequest(); }",
+                  "if (pm.collectionVariables.get(\"activeRole\") !== \"customerA\" || !pm.collectionVariables.get(\"csrf\")) { console.warn(\"Run the login and session helpers for customerA first.\"); pm.execution.skipRequest(); }",
+                  "if (!pm.collectionVariables.get(\"quoteToken\")) { console.warn(\"Missing quoteToken. Run the preceding QA request first.\"); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => { pm.expect(pm.response.code).to.eql(201); });",
+                  "if (pm.response.code === 201) {",
+                  "pm.test(\"Confirmation format\", () => { pm.expect(pm.response.json().confirmation).to.match(/^TQ-[A-F0-9]{16}$/); });",
+                  "pm.collectionVariables.set(\"orderConfirmation\", pm.response.json().confirmation);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/orders/{{orderConfirmation}}",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "description": ""
+          },
+          "name": "QA-21 — Read owner's order and compare quote",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => { pm.expect(pm.response.code).to.eql(200); });",
+                  "if (pm.response.code === 200) {",
+                  "pm.test(\"status\", () => { pm.expect(pm.response.json().status).to.eql(\"Processing\"); });",
+                  "pm.test(\"Stored total, subtotal, GST and QST match quote\", () => { const o = pm.response.json(), q = JSON.parse(pm.collectionVariables.get(\"quote\")); pm.expect(o.confirmation).to.eql(pm.collectionVariables.get(\"orderConfirmation\")); for (const k of [\"total\",\"subtotal\",\"gst\",\"qst\"]) pm.expect(Number(o[k]),k).to.eql(Number(q[k])); });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/logout",
+            "header": [],
+            "description": "",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "csrf",
+                  "value": "{{csrf}}"
+                }
+              ]
+            }
+          },
+          "name": "Setup — Sign out (customerA)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get(\"csrf\")) { console.warn(\"Verify the active account session first.\"); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 303\", () => { pm.expect(pm.response.code).to.eql(303); });",
+                  "if (pm.response.code === 303) {",
+                  "pm.collectionVariables.unset(\"activeRole\"); pm.collectionVariables.unset(\"csrf\");",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          }
+        },
+        {
+          "name": "Setup — Open login form (customerB)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "text/html"
+              }
+            ],
+            "url": "{{baseUrl}}/login",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.unset(\"activeRole\"); pm.collectionVariables.unset(\"csrf\"); pm.collectionVariables.unset(\"formCsrf\");"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => { pm.expect(pm.response.code).to.eql(200); });",
+                  "if (pm.response.code === 200) {",
+                  "const match = pm.response.text().match(/name=\"csrf\"\\s+value=\"([^\"]+)\"/);",
+                  "pm.test(\"Login form has CSRF\", () => { pm.expect(match).to.not.be.null; });",
+                  "if (match) pm.collectionVariables.set(\"formCsrf\", match[1]);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Setup — Sign in (customerB)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/login",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "csrf",
+                  "value": "{{formCsrf}}"
+                },
+                {
+                  "key": "email",
+                  "value": "{{customerBEmail}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{customerBPassword}}"
+                }
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"customerBEmail\") || !pm.variables.get(\"customerBPassword\") || !pm.collectionVariables.get(\"formCsrf\")) { console.warn(\"Set the customerB credentials locally and get the login form first.\"); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 303\", () => { pm.expect(pm.response.code).to.eql(303); });",
+                  "if (pm.response.code === 303) {",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          }
+        },
+        {
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/session",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "description": ""
+          },
+          "name": "Setup — Verify customerB session",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => { pm.expect(pm.response.code).to.eql(200); });",
+                  "if (pm.response.code === 200) {",
+                  "pm.test(\"Expected role\", () => { pm.expect(pm.response.json().role).to.eql(\"customer\"); });",
+                  "const session = pm.response.json();",
+                  "if (session.role === \"customer\" && session.csrf) {",
+                  "if (String(session.id) === pm.collectionVariables.get(\"ownerId\")) throw new Error(\"Customer B must be a different account.\");",
+                  "pm.collectionVariables.set(\"csrf\", session.csrf);",
+                  "pm.collectionVariables.set(\"activeRole\", \"customerB\");",
+                  "}",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/orders/{{orderConfirmation}}",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "description": ""
+          },
+          "name": "QA-22 — Other customer cannot read order",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 404\", () => { pm.expect(pm.response.code).to.eql(404); });",
+                  "if (pm.response.code === 404) {",
+                  "pm.test(\"error\", () => { pm.expect(pm.response.json().error).to.eql(\"Order not found.\"); });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/logout",
+            "header": [],
+            "description": "",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "csrf",
+                  "value": "{{csrf}}"
+                }
+              ]
+            }
+          },
+          "name": "Setup — Sign out (customerB)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get(\"csrf\")) { console.warn(\"Verify the active account session first.\"); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 303\", () => { pm.expect(pm.response.code).to.eql(303); });",
+                  "if (pm.response.code === 303) {",
+                  "pm.collectionVariables.unset(\"activeRole\"); pm.collectionVariables.unset(\"csrf\");",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          }
+        },
+        {
+          "name": "Setup — Open login form (customerA)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "text/html"
+              }
+            ],
+            "url": "{{baseUrl}}/login",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.unset(\"activeRole\"); pm.collectionVariables.unset(\"csrf\"); pm.collectionVariables.unset(\"formCsrf\");"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => { pm.expect(pm.response.code).to.eql(200); });",
+                  "if (pm.response.code === 200) {",
+                  "const match = pm.response.text().match(/name=\"csrf\"\\s+value=\"([^\"]+)\"/);",
+                  "pm.test(\"Login form has CSRF\", () => { pm.expect(match).to.not.be.null; });",
+                  "if (match) pm.collectionVariables.set(\"formCsrf\", match[1]);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Setup — Sign in (customerA)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/login",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "csrf",
+                  "value": "{{formCsrf}}"
+                },
+                {
+                  "key": "email",
+                  "value": "{{customerAEmail}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{customerAPassword}}"
+                }
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"customerAEmail\") || !pm.variables.get(\"customerAPassword\") || !pm.collectionVariables.get(\"formCsrf\")) { console.warn(\"Set the customerA credentials locally and get the login form first.\"); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 303\", () => { pm.expect(pm.response.code).to.eql(303); });",
+                  "if (pm.response.code === 303) {",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          }
+        },
+        {
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/session",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "description": ""
+          },
+          "name": "Setup — Verify customerA session",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => { pm.expect(pm.response.code).to.eql(200); });",
+                  "if (pm.response.code === 200) {",
+                  "pm.test(\"Expected role\", () => { pm.expect(pm.response.json().role).to.eql(\"customer\"); });",
+                  "const session = pm.response.json();",
+                  "if (session.role === \"customer\" && session.csrf) {",
+                  "pm.collectionVariables.set(\"csrf\", session.csrf);",
+                  "pm.collectionVariables.set(\"activeRole\", \"customerA\");",
+                  "pm.collectionVariables.set(\"ownerId\", String(session.id));",
+                  "}",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/orders?page=1&limit=2",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "description": ""
+          },
+          "name": "QA-23 — Count orders before replay scenario",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => { pm.expect(pm.response.code).to.eql(200); });",
+                  "if (pm.response.code === 200) {",
+                  "pm.collectionVariables.set(\"ordersBefore\", String(pm.response.json().metadata.total_items));",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/v1/cart",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrf}}"
+              }
+            ],
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"game_id\": 1,\n  \"quantity\": 2\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "name": "QA-23 — Refill test cart",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.collectionVariables.get(\"allowWrites\") !== \"yes\" || !/^http:\\/\\/(localhost|127\\.0\\.0\\.1)(:\\d+)?(\\/|$)/i.test(pm.variables.get(\"baseUrl\"))) { console.warn(\"Use an isolated local test database, then set allowWrites to yes.\"); pm.execution.skipRequest(); }",
+                  "if (pm.collectionVariables.get(\"activeRole\") !== \"customerA\" || !pm.collectionVariables.get(\"csrf\")) { console.warn(\"Run the login and session helpers for customerA first.\"); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => { pm.expect(pm.response.code).to.eql(200); });",
+                  "if (pm.response.code === 200) {",
+                  "pm.test(\"Cart contains two Catan copies\", () => { pm.expect(pm.response.json()).to.deep.include({game_id: 1, quantity: 2}); });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/orders/quote",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrf}}"
+              }
+            ],
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Synthetic Customer\",\n  \"email\": \"customer@example.test\",\n  \"phone\": \"5145550100\",\n  \"address\": \"123 Test Street\",\n  \"city\": \"Montreal\",\n  \"province\": \"QC\",\n  \"postal\": \"H2X 1Y4\",\n  \"billing_same\": \"1\",\n  \"method\": \"pickup\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "name": "QA-23 — Get fresh quote in same session",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.unset(\"quoteToken\"); pm.collectionVariables.unset(\"quote\");",
+                  "if (pm.collectionVariables.get(\"allowWrites\") !== \"yes\" || !/^http:\\/\\/(localhost|127\\.0\\.0\\.1)(:\\d+)?(\\/|$)/i.test(pm.variables.get(\"baseUrl\"))) { console.warn(\"Use an isolated local test database, then set allowWrites to yes.\"); pm.execution.skipRequest(); }",
+                  "if (pm.collectionVariables.get(\"activeRole\") !== \"customerA\" || !pm.collectionVariables.get(\"csrf\")) { console.warn(\"Run the login and session helpers for customerA first.\"); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => { pm.expect(pm.response.code).to.eql(200); });",
+                  "if (pm.response.code === 200) {",
+                  "const value = pm.response.json();",
+                  "pm.collectionVariables.set(\"quoteToken\", value.token);",
+                  "pm.collectionVariables.set(\"quote\", JSON.stringify(value.quote));",
+                  "pm.test(\"Two Catan copies at 5,999 cents; totals match report\", () => { const q = value.quote; pm.expect(q.items).to.have.lengthOf(1); pm.expect(Number(q.items[0].unit_price)).to.eql(5999); pm.expect(Number(q.items[0].quantity)).to.eql(2); for (const [k, expected] of Object.entries({subtotal:11998,gst:600,qst:1197,tax:1797,total:13795,shipping:0,discount:0})) pm.expect(Number(q[k]), k).to.eql(expected); });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/orders",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrf}}"
+              }
+            ],
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"token\": \"{{quoteToken}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "name": "QA-23 — Confirm fresh checkout",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.collectionVariables.get(\"allowWrites\") !== \"yes\" || !/^http:\\/\\/(localhost|127\\.0\\.0\\.1)(:\\d+)?(\\/|$)/i.test(pm.variables.get(\"baseUrl\"))) { console.warn(\"Use an isolated local test database, then set allowWrites to yes.\"); pm.execution.skipRequest(); }",
+                  "if (pm.collectionVariables.get(\"activeRole\") !== \"customerA\" || !pm.collectionVariables.get(\"csrf\")) { console.warn(\"Run the login and session helpers for customerA first.\"); pm.execution.skipRequest(); }",
+                  "if (!pm.collectionVariables.get(\"quoteToken\")) { console.warn(\"Missing quoteToken. Run the preceding QA request first.\"); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => { pm.expect(pm.response.code).to.eql(201); });",
+                  "if (pm.response.code === 201) {",
+                  "pm.test(\"Confirmation format\", () => { pm.expect(pm.response.json().confirmation).to.match(/^TQ-[A-F0-9]{16}$/); });",
+                  "pm.collectionVariables.set(\"replayConfirmation\", pm.response.json().confirmation);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/orders",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrf}}"
+              }
+            ],
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"token\": \"{{quoteToken}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "name": "QA-23 — Replay identical confirmation",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.collectionVariables.get(\"allowWrites\") !== \"yes\" || !/^http:\\/\\/(localhost|127\\.0\\.0\\.1)(:\\d+)?(\\/|$)/i.test(pm.variables.get(\"baseUrl\"))) { console.warn(\"Use an isolated local test database, then set allowWrites to yes.\"); pm.execution.skipRequest(); }",
+                  "if (pm.collectionVariables.get(\"activeRole\") !== \"customerA\" || !pm.collectionVariables.get(\"csrf\")) { console.warn(\"Run the login and session helpers for customerA first.\"); pm.execution.skipRequest(); }",
+                  "if (!pm.collectionVariables.get(\"quoteToken\")) { console.warn(\"Missing quoteToken. Run the preceding QA request first.\"); pm.execution.skipRequest(); }",
+                  "if (!pm.collectionVariables.get(\"replayConfirmation\")) { console.warn(\"Missing replayConfirmation. Run the preceding QA request first.\"); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => { pm.expect(pm.response.code).to.eql(201); });",
+                  "if (pm.response.code === 201) {",
+                  "pm.test(\"Confirmation format\", () => { pm.expect(pm.response.json().confirmation).to.match(/^TQ-[A-F0-9]{16}$/); });",
+                  "pm.test(\"Replay returns the exact same order\", () => { pm.expect(pm.response.json().confirmation).to.eql(pm.collectionVariables.get(\"replayConfirmation\")); });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/orders?page=1&limit=2",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "description": ""
+          },
+          "name": "QA-23 — Verify exactly one new order",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => { pm.expect(pm.response.code).to.eql(200); });",
+                  "if (pm.response.code === 200) {",
+                  "pm.test(\"Order count increased by exactly one\", () => { pm.expect(pm.response.json().metadata.total_items).to.eql(Number(pm.collectionVariables.get(\"ordersBefore\")) + 1); });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/logout",
+            "header": [],
+            "description": "",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "csrf",
+                  "value": "{{csrf}}"
+                }
+              ]
+            }
+          },
+          "name": "Setup — Sign out (customerA)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get(\"csrf\")) { console.warn(\"Verify the active account session first.\"); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 303\", () => { pm.expect(pm.response.code).to.eql(303); });",
+                  "if (pm.response.code === 303) {",
+                  "pm.collectionVariables.unset(\"activeRole\"); pm.collectionVariables.unset(\"csrf\");",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 · Administrator game CRUD",
+      "description": "Creates and deletes a disposable game. Current game ID is captured at creation. Execute setup helpers when switching roles.",
+      "item": [
+        {
+          "name": "Setup — Open login form (admin)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "text/html"
+              }
+            ],
+            "url": "{{baseUrl}}/login",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.unset(\"activeRole\"); pm.collectionVariables.unset(\"csrf\"); pm.collectionVariables.unset(\"formCsrf\");"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => { pm.expect(pm.response.code).to.eql(200); });",
+                  "if (pm.response.code === 200) {",
+                  "const match = pm.response.text().match(/name=\"csrf\"\\s+value=\"([^\"]+)\"/);",
+                  "pm.test(\"Login form has CSRF\", () => { pm.expect(match).to.not.be.null; });",
+                  "if (match) pm.collectionVariables.set(\"formCsrf\", match[1]);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Setup — Sign in (admin)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/login",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "csrf",
+                  "value": "{{formCsrf}}"
+                },
+                {
+                  "key": "email",
+                  "value": "{{adminEmail}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{adminPassword}}"
+                }
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"adminEmail\") || !pm.variables.get(\"adminPassword\") || !pm.collectionVariables.get(\"formCsrf\")) { console.warn(\"Set the admin credentials locally and get the login form first.\"); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 303\", () => { pm.expect(pm.response.code).to.eql(303); });",
+                  "if (pm.response.code === 303) {",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          }
+        },
+        {
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/session",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "description": ""
+          },
+          "name": "Setup — Verify admin session",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => { pm.expect(pm.response.code).to.eql(200); });",
+                  "if (pm.response.code === 200) {",
+                  "pm.test(\"Expected role\", () => { pm.expect(pm.response.json().role).to.eql(\"administrator\"); });",
+                  "const session = pm.response.json();",
+                  "if (session.role === \"administrator\" && session.csrf) {",
+                  "pm.collectionVariables.set(\"csrf\", session.csrf);",
+                  "pm.collectionVariables.set(\"activeRole\", \"admin\");",
+                  "}",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/games",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrf}}"
+              }
+            ],
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Build 2 demo game\",\n  \"genre\": \"family\",\n  \"priceCents\": 2500,\n  \"stock\": 3\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "name": "QA-24 — Create disposable game",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.collectionVariables.get(\"allowWrites\") !== \"yes\" || !/^http:\\/\\/(localhost|127\\.0\\.0\\.1)(:\\d+)?(\\/|$)/i.test(pm.variables.get(\"baseUrl\"))) { console.warn(\"Use an isolated local test database, then set allowWrites to yes.\"); pm.execution.skipRequest(); }",
+                  "if (pm.collectionVariables.get(\"activeRole\") !== \"admin\" || !pm.collectionVariables.get(\"csrf\")) { console.warn(\"Run the login and session helpers for admin first.\"); pm.execution.skipRequest(); }",
+                  "pm.collectionVariables.unset(\"gameId\");"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => { pm.expect(pm.response.code).to.eql(201); });",
+                  "if (pm.response.code === 201) {",
+                  "pm.collectionVariables.set(\"gameId\", String(pm.response.json().id));",
+                  "pm.test(\"name\", () => { pm.expect(pm.response.json().name).to.eql(\"Build 2 demo game\"); });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/games/{{gameId}}",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "description": ""
+          },
+          "name": "QA-25 — Read game before update",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => { pm.expect(pm.response.code).to.eql(200); });",
+                  "if (pm.response.code === 200) {",
+                  "pm.test(\"name\", () => { pm.expect(pm.response.json().name).to.eql(\"Build 2 demo game\"); });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/v1/games/{{gameId}}",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrf}}"
+              }
+            ],
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Build 2 edited game\",\n  \"genre\": \"family\",\n  \"priceCents\": 2500,\n  \"stock\": 3\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "name": "QA-25 — Replace game",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.collectionVariables.get(\"allowWrites\") !== \"yes\" || !/^http:\\/\\/(localhost|127\\.0\\.0\\.1)(:\\d+)?(\\/|$)/i.test(pm.variables.get(\"baseUrl\"))) { console.warn(\"Use an isolated local test database, then set allowWrites to yes.\"); pm.execution.skipRequest(); }",
+                  "if (pm.collectionVariables.get(\"activeRole\") !== \"admin\" || !pm.collectionVariables.get(\"csrf\")) { console.warn(\"Run the login and session helpers for admin first.\"); pm.execution.skipRequest(); }",
+                  "if (!pm.collectionVariables.get(\"gameId\")) { console.warn(\"Missing gameId. Run the preceding QA request first.\"); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => { pm.expect(pm.response.code).to.eql(200); });",
+                  "if (pm.response.code === 200) {",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/games/{{gameId}}",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "description": ""
+          },
+          "name": "QA-25 — Verify edited name, price and stock",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => { pm.expect(pm.response.code).to.eql(200); });",
+                  "if (pm.response.code === 200) {",
+                  "pm.test(\"name\", () => { pm.expect(pm.response.json().name).to.eql(\"Build 2 edited game\"); });",
+                  "pm.test(\"priceCents\", () => { pm.expect(pm.response.json().priceCents).to.eql(2500); });",
+                  "pm.test(\"stock\", () => { pm.expect(pm.response.json().stock).to.eql(3); });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/api/v1/games/{{gameId}}",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrf}}"
+              }
+            ],
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"stock\": 4\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "name": "QA-26 — Patch stock to four",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.collectionVariables.get(\"allowWrites\") !== \"yes\" || !/^http:\\/\\/(localhost|127\\.0\\.0\\.1)(:\\d+)?(\\/|$)/i.test(pm.variables.get(\"baseUrl\"))) { console.warn(\"Use an isolated local test database, then set allowWrites to yes.\"); pm.execution.skipRequest(); }",
+                  "if (pm.collectionVariables.get(\"activeRole\") !== \"admin\" || !pm.collectionVariables.get(\"csrf\")) { console.warn(\"Run the login and session helpers for admin first.\"); pm.execution.skipRequest(); }",
+                  "if (!pm.collectionVariables.get(\"gameId\")) { console.warn(\"Missing gameId. Run the preceding QA request first.\"); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => { pm.expect(pm.response.code).to.eql(200); });",
+                  "if (pm.response.code === 200) {",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/games/{{gameId}}",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "description": ""
+          },
+          "name": "QA-26 — Verify stock",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => { pm.expect(pm.response.code).to.eql(200); });",
+                  "if (pm.response.code === 200) {",
+                  "pm.test(\"stock\", () => { pm.expect(pm.response.json().stock).to.eql(4); });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/api/v1/games/{{gameId}}",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrf}}"
+              }
+            ],
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"stock\": \"5\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "name": "QA-27 — Reject string stock",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.collectionVariables.get(\"allowWrites\") !== \"yes\" || !/^http:\\/\\/(localhost|127\\.0\\.0\\.1)(:\\d+)?(\\/|$)/i.test(pm.variables.get(\"baseUrl\"))) { console.warn(\"Use an isolated local test database, then set allowWrites to yes.\"); pm.execution.skipRequest(); }",
+                  "if (pm.collectionVariables.get(\"activeRole\") !== \"admin\" || !pm.collectionVariables.get(\"csrf\")) { console.warn(\"Run the login and session helpers for admin first.\"); pm.execution.skipRequest(); }",
+                  "if (!pm.collectionVariables.get(\"gameId\")) { console.warn(\"Missing gameId. Run the preceding QA request first.\"); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 422\", () => { pm.expect(pm.response.code).to.eql(422); });",
+                  "if (pm.response.code === 422) {",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/games/{{gameId}}",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "description": ""
+          },
+          "name": "QA-27 — Verify stock is unchanged",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => { pm.expect(pm.response.code).to.eql(200); });",
+                  "if (pm.response.code === 200) {",
+                  "pm.test(\"stock\", () => { pm.expect(pm.response.json().stock).to.eql(4); });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/logout",
+            "header": [],
+            "description": "",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "csrf",
+                  "value": "{{csrf}}"
+                }
+              ]
+            }
+          },
+          "name": "Setup — Sign out (admin)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get(\"csrf\")) { console.warn(\"Verify the active account session first.\"); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 303\", () => { pm.expect(pm.response.code).to.eql(303); });",
+                  "if (pm.response.code === 303) {",
+                  "pm.collectionVariables.unset(\"activeRole\"); pm.collectionVariables.unset(\"csrf\");",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          }
+        },
+        {
+          "name": "Setup — Open login form (customerA)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "text/html"
+              }
+            ],
+            "url": "{{baseUrl}}/login",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.unset(\"activeRole\"); pm.collectionVariables.unset(\"csrf\"); pm.collectionVariables.unset(\"formCsrf\");"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => { pm.expect(pm.response.code).to.eql(200); });",
+                  "if (pm.response.code === 200) {",
+                  "const match = pm.response.text().match(/name=\"csrf\"\\s+value=\"([^\"]+)\"/);",
+                  "pm.test(\"Login form has CSRF\", () => { pm.expect(match).to.not.be.null; });",
+                  "if (match) pm.collectionVariables.set(\"formCsrf\", match[1]);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Setup — Sign in (customerA)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/login",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "csrf",
+                  "value": "{{formCsrf}}"
+                },
+                {
+                  "key": "email",
+                  "value": "{{customerAEmail}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{customerAPassword}}"
+                }
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"customerAEmail\") || !pm.variables.get(\"customerAPassword\") || !pm.collectionVariables.get(\"formCsrf\")) { console.warn(\"Set the customerA credentials locally and get the login form first.\"); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 303\", () => { pm.expect(pm.response.code).to.eql(303); });",
+                  "if (pm.response.code === 303) {",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          }
+        },
+        {
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/session",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "description": ""
+          },
+          "name": "Setup — Verify customerA session",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => { pm.expect(pm.response.code).to.eql(200); });",
+                  "if (pm.response.code === 200) {",
+                  "pm.test(\"Expected role\", () => { pm.expect(pm.response.json().role).to.eql(\"customer\"); });",
+                  "const session = pm.response.json();",
+                  "if (session.role === \"customer\" && session.csrf) {",
+                  "pm.collectionVariables.set(\"csrf\", session.csrf);",
+                  "pm.collectionVariables.set(\"activeRole\", \"customerA\");",
+                  "pm.collectionVariables.set(\"ownerId\", String(session.id));",
+                  "}",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/api/v1/games/{{gameId}}",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrf}}"
+              }
+            ],
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"stock\": 5\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "name": "QA-28 — Customer stock update is forbidden",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.collectionVariables.get(\"allowWrites\") !== \"yes\" || !/^http:\\/\\/(localhost|127\\.0\\.0\\.1)(:\\d+)?(\\/|$)/i.test(pm.variables.get(\"baseUrl\"))) { console.warn(\"Use an isolated local test database, then set allowWrites to yes.\"); pm.execution.skipRequest(); }",
+                  "if (pm.collectionVariables.get(\"activeRole\") !== \"customerA\" || !pm.collectionVariables.get(\"csrf\")) { console.warn(\"Run the login and session helpers for customerA first.\"); pm.execution.skipRequest(); }",
+                  "if (!pm.collectionVariables.get(\"gameId\")) { console.warn(\"Missing gameId. Run the preceding QA request first.\"); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 403\", () => { pm.expect(pm.response.code).to.eql(403); });",
+                  "if (pm.response.code === 403) {",
+                  "pm.test(\"error\", () => { pm.expect(pm.response.json().error).to.eql(\"Administrator access required.\"); });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/logout",
+            "header": [],
+            "description": "",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "csrf",
+                  "value": "{{csrf}}"
+                }
+              ]
+            }
+          },
+          "name": "Setup — Sign out (customerA)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get(\"csrf\")) { console.warn(\"Verify the active account session first.\"); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 303\", () => { pm.expect(pm.response.code).to.eql(303); });",
+                  "if (pm.response.code === 303) {",
+                  "pm.collectionVariables.unset(\"activeRole\"); pm.collectionVariables.unset(\"csrf\");",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          }
+        },
+        {
+          "name": "Setup — Open login form (admin)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "text/html"
+              }
+            ],
+            "url": "{{baseUrl}}/login",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.unset(\"activeRole\"); pm.collectionVariables.unset(\"csrf\"); pm.collectionVariables.unset(\"formCsrf\");"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => { pm.expect(pm.response.code).to.eql(200); });",
+                  "if (pm.response.code === 200) {",
+                  "const match = pm.response.text().match(/name=\"csrf\"\\s+value=\"([^\"]+)\"/);",
+                  "pm.test(\"Login form has CSRF\", () => { pm.expect(match).to.not.be.null; });",
+                  "if (match) pm.collectionVariables.set(\"formCsrf\", match[1]);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Setup — Sign in (admin)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/login",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "csrf",
+                  "value": "{{formCsrf}}"
+                },
+                {
+                  "key": "email",
+                  "value": "{{adminEmail}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{adminPassword}}"
+                }
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"adminEmail\") || !pm.variables.get(\"adminPassword\") || !pm.collectionVariables.get(\"formCsrf\")) { console.warn(\"Set the admin credentials locally and get the login form first.\"); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 303\", () => { pm.expect(pm.response.code).to.eql(303); });",
+                  "if (pm.response.code === 303) {",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          }
+        },
+        {
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/session",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "description": ""
+          },
+          "name": "Setup — Verify admin session",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => { pm.expect(pm.response.code).to.eql(200); });",
+                  "if (pm.response.code === 200) {",
+                  "pm.test(\"Expected role\", () => { pm.expect(pm.response.json().role).to.eql(\"administrator\"); });",
+                  "const session = pm.response.json();",
+                  "if (session.role === \"administrator\" && session.csrf) {",
+                  "pm.collectionVariables.set(\"csrf\", session.csrf);",
+                  "pm.collectionVariables.set(\"activeRole\", \"admin\");",
+                  "}",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/v1/games/{{gameId}}",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrf}}"
+              }
+            ],
+            "description": ""
+          },
+          "name": "QA-29 — Delete disposable game",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.collectionVariables.get(\"allowWrites\") !== \"yes\" || !/^http:\\/\\/(localhost|127\\.0\\.0\\.1)(:\\d+)?(\\/|$)/i.test(pm.variables.get(\"baseUrl\"))) { console.warn(\"Use an isolated local test database, then set allowWrites to yes.\"); pm.execution.skipRequest(); }",
+                  "if (pm.collectionVariables.get(\"activeRole\") !== \"admin\" || !pm.collectionVariables.get(\"csrf\")) { console.warn(\"Run the login and session helpers for admin first.\"); pm.execution.skipRequest(); }",
+                  "if (!pm.collectionVariables.get(\"gameId\")) { console.warn(\"Missing gameId. Run the preceding QA request first.\"); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 204\", () => { pm.expect(pm.response.code).to.eql(204); });",
+                  "if (pm.response.code === 204) {",
+                  "pm.test(\"Empty delete response\", () => { pm.expect(pm.response.text()).to.eql(\"\"); });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/games/{{gameId}}",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "description": ""
+          },
+          "name": "QA-29 — Deleted game returns 404",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 404\", () => { pm.expect(pm.response.code).to.eql(404); });",
+                  "if (pm.response.code === 404) {",
+                  "pm.test(\"error\", () => { pm.expect(pm.response.json().error).to.match(/^Game not found[.]?$/); });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/logout",
+            "header": [],
+            "description": "",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "csrf",
+                  "value": "{{csrf}}"
+                }
+              ]
+            }
+          },
+          "name": "Setup — Sign out (admin)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get(\"csrf\")) { console.warn(\"Verify the active account session first.\"); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 303\", () => { pm.expect(pm.response.code).to.eql(303); });",
+                  "if (pm.response.code === 303) {",
+                  "pm.collectionVariables.unset(\"activeRole\"); pm.collectionVariables.unset(\"csrf\");",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "05 · Location and weather",
+      "description": "QA-31 uses live Open-Meteo. QA-32 uses the loopback-only fixture and simulates a provider outage.",
+      "item": [
+        {
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/locations/1/games",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "description": ""
+          },
+          "name": "QA-30 — Catalog games at location 1",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => { pm.expect(pm.response.code).to.eql(200); });",
+                  "if (pm.response.code === 200) {",
+                  "pm.test(\"Location offers Catan and Azul\", () => { const r = pm.response.json(); pm.expect((Array.isArray(r) ? r : r.data).map(game => game.name)).to.include.members([\"Catan\",\"Azul\"]); });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/outing?location=1&date={{outingDate}}&time=18:00",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "description": ""
+          },
+          "name": "QA-31 — Live outing forecast",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"outingDate\")) { const parts = new Intl.DateTimeFormat(\"en-CA\",{timeZone:\"America/Toronto\",year:\"numeric\",month:\"2-digit\",day:\"2-digit\"}).formatToParts(new Date(Date.now()+86400000)); const get = (key) => parts.find(p => p.type === key).value; pm.variables.set(\"outingDate\",get(\"year\")+\"-\"+get(\"month\")+\"-\"+get(\"day\")); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => { pm.expect(pm.response.code).to.eql(200); });",
+                  "if (pm.response.code === 200) {",
+                  "pm.test(\"degraded\", () => { pm.expect(pm.response.json().degraded).to.eql(false); });",
+                  "pm.test(\"Location retained and weather has expected state\", () => { const r = pm.response.json(); pm.expect(r.location).to.be.an(\"object\"); pm.expect(r.weather).to.be.an(\"object\"); pm.expect(r.sources.weather).to.eql(\"Open-Meteo\"); });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/qa-weather-outage.php?location=1&date={{outingDate}}&time=18:00",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "description": "Runs against a local outage fixture. Uses an in-memory database and the production outing controller."
+          },
+          "name": "QA-32 — Weather outage fallback",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"outingDate\")) { const parts = new Intl.DateTimeFormat(\"en-CA\",{timeZone:\"America/Toronto\",year:\"numeric\",month:\"2-digit\",day:\"2-digit\"}).formatToParts(new Date(Date.now()+86400000)); const get = (key) => parts.find(p => p.type === key).value; pm.variables.set(\"outingDate\",get(\"year\")+\"-\"+get(\"month\")+\"-\"+get(\"day\")); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => { pm.expect(pm.response.code).to.eql(200); });",
+                  "if (pm.response.code === 200) {",
+                  "pm.test(\"degraded\", () => { pm.expect(pm.response.json().degraded).to.eql(true); });",
+                  "pm.test(\"Location retained and weather has expected state\", () => { const r = pm.response.json(); pm.expect(r.location).to.be.an(\"object\"); pm.expect(r.weather).to.eql(null); });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "06 · Cross-checks and manual procedures",
+      "description": "QA-03 — On an isolated copy of an older database, follow docs/SCHEMA.md. Verify a private backup by restoring it separately before running bin/migrate-game-columns.php and bin/migrate-payload-columns.php --verified-backup <backup-file>. Record counts and verify the old payload columns are absent. Do not rerun against a current database merely for evidence.\n\nQA-32 — Run php tests/weather-provider.php using PHP with cURL and PDO SQLite enabled. Its isolated fixture generates controlled weather failures. Expect HTTP 200, local location data, weather null and degraded true. The QA-32 Postman request uses the loopback-only outage fixture.\n\nQA-33 — In phpMyAdmin locate the QA-20 confirmation in orders and compare total, GST, QST and subtotal with the API.\nQA-34 — Find its order_items rows via orders.id = order_items.order_id. Compare game ID, price and quantity with the quote.\nQA-35 — Look up the QA-13 reservation ID in reservations. Compare date, time, guests and Cancelled status to the API.\nQA-36 — In a browser sign in as Customer A, open /reservations and verify the same booking, three guests and Cancelled status.\nQA-37 — In the browser open /orders and verify the QA-20 confirmation, Processing status and $137.95 total. Use the HTTP page requests below as supplementary evidence.",
+      "item": [
+        {
+          "name": "Setup — Open login form (customerA)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "text/html"
+              }
+            ],
+            "url": "{{baseUrl}}/login",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.unset(\"activeRole\"); pm.collectionVariables.unset(\"csrf\"); pm.collectionVariables.unset(\"formCsrf\");"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => { pm.expect(pm.response.code).to.eql(200); });",
+                  "if (pm.response.code === 200) {",
+                  "const match = pm.response.text().match(/name=\"csrf\"\\s+value=\"([^\"]+)\"/);",
+                  "pm.test(\"Login form has CSRF\", () => { pm.expect(match).to.not.be.null; });",
+                  "if (match) pm.collectionVariables.set(\"formCsrf\", match[1]);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Setup — Sign in (customerA)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/login",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "csrf",
+                  "value": "{{formCsrf}}"
+                },
+                {
+                  "key": "email",
+                  "value": "{{customerAEmail}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{customerAPassword}}"
+                }
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"customerAEmail\") || !pm.variables.get(\"customerAPassword\") || !pm.collectionVariables.get(\"formCsrf\")) { console.warn(\"Set the customerA credentials locally and get the login form first.\"); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 303\", () => { pm.expect(pm.response.code).to.eql(303); });",
+                  "if (pm.response.code === 303) {",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          }
+        },
+        {
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/session",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "description": ""
+          },
+          "name": "Setup — Verify customerA session",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => { pm.expect(pm.response.code).to.eql(200); });",
+                  "if (pm.response.code === 200) {",
+                  "pm.test(\"Expected role\", () => { pm.expect(pm.response.json().role).to.eql(\"customer\"); });",
+                  "const session = pm.response.json();",
+                  "if (session.role === \"customer\" && session.csrf) {",
+                  "pm.collectionVariables.set(\"csrf\", session.csrf);",
+                  "pm.collectionVariables.set(\"activeRole\", \"customerA\");",
+                  "pm.collectionVariables.set(\"ownerId\", String(session.id));",
+                  "}",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/orders/{{orderConfirmation}}",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "description": "Compare against phpMyAdmin as described in this folder."
+          },
+          "name": "QA-33 and QA-34 — Read order for database comparison",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => { pm.expect(pm.response.code).to.eql(200); });",
+                  "if (pm.response.code === 200) {",
+                  "pm.test(\"Order total and line item match report\", () => { const o = pm.response.json(); pm.expect(Number(o.total)).to.eql(13795); const item = o.items.find(i => Number(i.game_id) === 1); pm.expect(item).to.exist; pm.expect(Number(item.quantity)).to.eql(2); pm.expect(Number(item.unit_price)).to.eql(5999); });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/reservations/{{reservationId}}",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "description": ""
+          },
+          "name": "QA-35 — Read reservation for database comparison",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => { pm.expect(pm.response.code).to.eql(200); });",
+                  "if (pm.response.code === 200) {",
+                  "pm.test(\"status\", () => { pm.expect(pm.response.json().status).to.eql(\"Cancelled\"); });",
+                  "pm.test(\"guests\", () => { pm.expect(pm.response.json().guests).to.eql(3); });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/reservations",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "text/html"
+              }
+            ],
+            "description": "Verify the visible booking in the browser too. Page date formatting can vary by language."
+          },
+          "name": "QA-36 — Fetch reservation history page",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => { pm.expect(pm.response.code).to.eql(200); });",
+                  "if (pm.response.code === 200) {",
+                  "pm.test(\"Page contains test reservation\", () => { pm.expect(pm.response.text()).to.include(pm.variables.get(\"bookingDate\")); });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/orders",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "text/html"
+              }
+            ],
+            "description": ""
+          },
+          "name": "QA-37 — Fetch order history page",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => { pm.expect(pm.response.code).to.eql(200); });",
+                  "if (pm.response.code === 200) {",
+                  "pm.test(\"Page contains test order confirmation\", () => { pm.expect(pm.response.text()).to.include(pm.collectionVariables.get(\"orderConfirmation\")); });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

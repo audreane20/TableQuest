@@ -139,7 +139,8 @@ if ($currentUser) {
 }
 $twig->addGlobal('current_user', $currentUser);
 $reservationNotifier = new \App\Service\ReservationNotifier($database, new AccountMailer($config), $config);
-$controller = new PageController($view, new ReservationModel($database), $base, $profile, $reservationNotifier);
+$orders = new \App\Model\OrderModel($database);
+$controller = new PageController($view, new ReservationModel($database), $base, $profile, $reservationNotifier, $orders);
 $emailController = new EmailController(
     $controller,
     $users,
@@ -180,7 +181,7 @@ $app->get('/cart', [$controller, 'cart']);
 $app->get('/api/cart-stock', [$controller, 'cartStock']);
 $checkout = new \App\Controller\CheckoutController(
     $controller,
-    new \App\Model\OrderModel($database),
+    $orders,
     $base,
     new \App\Service\Places($config['google_places_key'] ?? ''),
     new \App\Service\OrderNotifier($database, new AccountMailer($config), $config),

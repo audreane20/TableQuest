@@ -182,7 +182,6 @@ class AccountMailer
         ]);
         $raw = curl_exec($handle);
         $status = curl_getinfo($handle, CURLINFO_RESPONSE_CODE);
-        curl_close($handle);
         $result = is_string($raw) ? json_decode($raw, true) : null;
         return $status === 201 && is_array($result) && !empty($result['messageId']);
     }

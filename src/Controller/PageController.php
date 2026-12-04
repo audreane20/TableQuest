@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace App\Controller;
 
 use App\Model\Catalog;
+use App\Model\OrderModel;
 use App\Model\ReservationModel;
 use App\Model\ProfileModel;
 use Psr\Http\Message\ResponseInterface as Response;
@@ -18,6 +19,7 @@ final class PageController
         private string $base,
         private ProfileModel $profile,
         private ?\App\Service\ReservationNotifier $reservationNotifier = null,
+        private ?OrderModel $orders = null,
     ) {}
 
     public function requireLogin(Response $response, string $destination): ?Response
@@ -76,11 +78,19 @@ final class PageController
                 $b['booking_date'] . $b['booking_time'],
             ),
         );
+        $activeOrders = array_filter(
+            $this->orders?->history((int) $_SESSION['user_id']) ?? [],
+            static fn($order) => in_array($order['status'], ['Processing', 'Demo', 'Shipped', 'Ready'], true),
+        );
         return $this->render(
             $response,
             'account',
-            ['saved_cart' => $cart, 'saved_favorites' => $favorites, 'upcoming' => $upcoming] +
-                $extra,
+            [
+                'saved_cart' => $cart,
+                'saved_favorites' => $favorites,
+                'upcoming' => $upcoming,
+                'active_orders' => array_slice($activeOrders, 0, 3),
+            ] + $extra,
         );
     }
 

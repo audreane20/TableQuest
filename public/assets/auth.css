@@ -70,6 +70,11 @@
 .account-details {
   margin-bottom: 25px;
 }
+.account-email-verified {
+  display: block;
+  margin-top: 6px;
+  color: #386247;
+}
 .account-details dt {
   font-size: 12px;
   color: var(--muted);
@@ -84,6 +89,45 @@
   flex-wrap: wrap;
   gap: 14px;
   margin-top: 24px;
+}
+.account-activity {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  gap: 20px;
+  min-width: 0;
+}
+.account-activity > .panel:last-child {
+  display: flex;
+  flex-direction: column;
+}
+.account-activity > .panel:last-child .account-links {
+  margin-top: auto;
+  padding-top: 24px;
+}
+.account-order {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  padding: 14px 0;
+  border-top: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.account-order p {
+  margin: 4px 0 0;
+}
+.order-history > .panel + .panel,
+.history-actions {
+  margin-top: 20px;
+}
+.history-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.history-actions > :last-child {
+  margin-inline-start: auto;
 }
 @media (max-width: 1100px) {
   .auth-layout {

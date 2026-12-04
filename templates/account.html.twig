@@ -7,13 +7,6 @@
   <p class="lead">{{ t('auth_account_intro') }}</p>
   {% if current_user.is_admin %}<p><a class="button" href="{{ url('/admin') }}">{{ t('admin') }}
       →</a></p>{% endif %}
-  <div class="panel">
-    <strong>{{ t(current_user.verified_at ? 'email_verified' : 'email_unverified') }}</strong>{% if not current_user.verified_at %}
-    <p>{{ t('email_verify_account') }}</p>
-    <form action="{{ url('/resend-verification') }}" method="post"><input type="hidden" name="csrf"
-        value="{{ csrf }}"><button
-        class="button outline small">{{ t('resend-verification') }}</button></form>{% endif %}
-  </div>
   <div class="account-grid">
     <div class="panel">
       <h2>{{ t('profile_edit') }}</h2>{% if profile_error %}<p class="auth-error" role="alert">
@@ -23,29 +16,57 @@
             maxlength="100"
             value="{{ profile_old is defined ? profile_old.name : current_user.name }}"
             required></label><label>{{ t('email') }}<input name="email" type="email"
-            autocomplete="email" maxlength="254"
+            autocomplete="email" maxlength="254" aria-describedby="account-email-status"
             value="{{ profile_old is defined ? profile_old.email : current_user.email }}"
-            required></label><label>{{ t('phone') }}<input name="phone" type="tel"
+            required><span id="account-email-status" class="{{ current_user.verified_at ? 'account-email-verified' : 'muted' }}">{{ t(current_user.verified_at ? 'email_verified' : 'email_unverified') }}</span></label><label>{{ t('phone') }}<input name="phone" type="tel"
             autocomplete="tel" maxlength="30"
             value="{{ profile_old is defined ? profile_old.phone : current_user.phone }}"></label>
         <p class="fineprint muted">{{ t('profile_email_note') }}</p><button
           class="button">{{ t('profile_save') }}</button>
       </form>
+      {% if not current_user.verified_at %}
+        <p class="fineprint muted">{{ t('email_verify_account') }}</p>
+        <form action="{{ url('/resend-verification') }}" method="post">
+          <input type="hidden" name="csrf" value="{{ csrf }}">
+          <button class="button outline small">{{ t('resend-verification') }}</button>
+        </form>
+      {% endif %}
       <p class="fineprint muted">{{ t('auth_member_since') }}
         {{ current_user.created_at|date('Y-m-d') }}</p>
       <p class="fineprint muted">{{ t('profile_saved') }}</p>
       <form action="{{ url('/logout') }}" method="post"><input type="hidden" name="csrf"
           value="{{ csrf }}"><button class="button outline">{{ t('logout') }}</button></form>
     </div>
-    <div class="panel">
-      <h2>{{ t('history') }}</h2>
-      <p>{{ t('auth_reservations_note') }}</p>
-      <div class="account-links"><a class="button"
-          href="{{ url('/reservations') }}">{{ t('history') }} →</a><a class="button outline"
-          href="{{ url('/book') }}">{{ t('book') }} ↗</a></div>
+    <div class="account-activity">
+      <section class="panel">
+        <h2>{{ t('history') }}</h2>
+        <p>{{ t('auth_reservations_note') }}</p>
+        <div class="account-links">
+          <a class="button" href="{{ url('/reservations') }}">{{ t('history') }} →</a>
+          <a class="button outline" href="{{ url('/book') }}">{{ t('book') }} ↗</a>
+        </div>
+      </section>
+      <section class="panel">
+        <h2>{{ t('order_history') }}</h2>
+        <p>{{ t('account_orders_note') }}</p>
+        {% for order in active_orders %}
+          <div class="account-order">
+            <div>
+              <a class="underlined" href="{{ url('/orders/' ~ order.confirmation) }}">{{ order.confirmation }}</a>
+              <p class="muted">{{ order.created_at|date('Y-m-d') }} · {{ money(order.total) }}</p>
+            </div>
+            <span class="status">{{ t('order_status_' ~ order.status) }}</span>
+          </div>
+        {% else %}
+          <p class="account-order muted">{{ t('account_orders_empty') }}</p>
+        {% endfor %}
+        <div class="account-links">
+          <a class="button" href="{{ url('/orders') }}">{{ t('account_orders_all') }} →</a>
+          <a class="button outline" href="{{ url('/shop') }}">{{ t('account_orders_shop') }} ↗</a>
+        </div>
+      </section>
     </div>
   </div>
-  <div class="account-links"><a class="button" href="{{ url('/orders') }}">{{ t('orders') }} →</a></div>
   <div class="profile-grid">
     <section class="panel">
       <h2>{{ t('upcoming_reservations') }}</h2>{% for reservation in upcoming %}<div

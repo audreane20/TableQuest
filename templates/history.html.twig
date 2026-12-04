@@ -21,4 +21,9 @@
     </article>{% else %}<div class="empty">
       <h2>{{ t('empty') }}</h2><a class="button" href="{{ url('/book') }}">{{ t('book') }} ↗</a>
     </div>{% endfor %}</div>
+  {% if current_user %}
+    <div class="history-actions">
+      <a class="button outline" href="{{ url('/account') }}">← {{ t('back_to_account') }}</a>
+    </div>
+  {% endif %}
 </section>{% endblock %}

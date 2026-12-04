@@ -1,5 +1,5 @@
 {
-    "testedAt": "2026-12-02T23:07:27-05:00",
+    "testedAt": "2026-12-03T22:49:23-05:00",
     "php": "8.5.1",
     "database": "isolated SQLite in memory",
     "mode": "Real cURL to local synthetic provider; composite controller dispatch; no Open-Meteo calls",
@@ -77,55 +77,278 @@
             "case": "success",
             "httpStatus": 200,
             "degraded": false,
-            "elapsedSeconds": 0.01
+            "elapsedSeconds": 0.011,
+            "response": {
+                "location": {
+                    "id": 4,
+                    "name": "Synthetic Provider Test",
+                    "area": "Synthetic area",
+                    "address": "Synthetic address",
+                    "color": "sage",
+                    "patio": true,
+                    "accessible": true,
+                    "latitude": 48.1,
+                    "longitude": -70.2
+                },
+                "weather": {
+                    "date": "2026-12-04",
+                    "time": "18:00",
+                    "area": "Synthetic area",
+                    "source": "Open-Meteo",
+                    "selected": true,
+                    "status": "available",
+                    "temperatureC": 12.5,
+                    "precipitationProbability": 20,
+                    "weatherCode": 3,
+                    "hours": [
+                        {
+                            "time": "18:00",
+                            "precipitationProbability": 20
+                        },
+                        {
+                            "time": "19:00",
+                            "precipitationProbability": 30
+                        }
+                    ],
+                    "reservationLowC": 10.5,
+                    "reservationHighC": 12.5,
+                    "days": [
+                        {
+                            "date": "2026-12-02",
+                            "selected": false,
+                            "status": "past"
+                        },
+                        {
+                            "date": "2026-12-03",
+                            "selected": false,
+                            "status": "unavailable"
+                        },
+                        {
+                            "date": "2026-12-04",
+                            "selected": true,
+                            "status": "available",
+                            "temperatureC": 12.5,
+                            "precipitationProbability": 20,
+                            "weatherCode": 3,
+                            "hours": [
+                                {
+                                    "time": "18:00",
+                                    "precipitationProbability": 20
+                                },
+                                {
+                                    "time": "19:00",
+                                    "precipitationProbability": 30
+                                }
+                            ],
+                            "reservationLowC": 10.5,
+                            "reservationHighC": 12.5
+                        },
+                        {
+                            "date": "2026-12-05",
+                            "selected": false,
+                            "status": "unavailable"
+                        },
+                        {
+                            "date": "2026-12-06",
+                            "selected": false,
+                            "status": "unavailable"
+                        }
+                    ]
+                },
+                "sources": {
+                    "location": "TableQuest database",
+                    "weather": "Open-Meteo"
+                },
+                "degraded": false
+            }
         },
         {
             "case": "malformed",
             "httpStatus": 200,
             "degraded": true,
-            "elapsedSeconds": 0.001
+            "elapsedSeconds": 0.001,
+            "response": {
+                "location": {
+                    "id": 4,
+                    "name": "Synthetic Provider Test",
+                    "area": "Synthetic area",
+                    "address": "Synthetic address",
+                    "color": "sage",
+                    "patio": true,
+                    "accessible": true,
+                    "latitude": 48.1,
+                    "longitude": -70.2
+                },
+                "weather": null,
+                "sources": {
+                    "location": "TableQuest database",
+                    "weather": "Open-Meteo"
+                },
+                "degraded": true,
+                "warning": "Weather temporarily unavailable. Local location data remains available."
+            }
         },
         {
             "case": "missing",
             "httpStatus": 200,
             "degraded": true,
-            "elapsedSeconds": 0.002
+            "elapsedSeconds": 0.001,
+            "response": {
+                "location": {
+                    "id": 4,
+                    "name": "Synthetic Provider Test",
+                    "area": "Synthetic area",
+                    "address": "Synthetic address",
+                    "color": "sage",
+                    "patio": true,
+                    "accessible": true,
+                    "latitude": 48.1,
+                    "longitude": -70.2
+                },
+                "weather": null,
+                "sources": {
+                    "location": "TableQuest database",
+                    "weather": "Open-Meteo"
+                },
+                "degraded": true,
+                "warning": "Weather temporarily unavailable. Local location data remains available."
+            }
         },
         {
             "case": "invalid-shape",
             "httpStatus": 200,
             "degraded": true,
-            "elapsedSeconds": 0.002
+            "elapsedSeconds": 0.001,
+            "response": {
+                "location": {
+                    "id": 4,
+                    "name": "Synthetic Provider Test",
+                    "area": "Synthetic area",
+                    "address": "Synthetic address",
+                    "color": "sage",
+                    "patio": true,
+                    "accessible": true,
+                    "latitude": 48.1,
+                    "longitude": -70.2
+                },
+                "weather": null,
+                "sources": {
+                    "location": "TableQuest database",
+                    "weather": "Open-Meteo"
+                },
+                "degraded": true,
+                "warning": "Weather temporarily unavailable. Local location data remains available."
+            }
         },
         {
             "case": "quota",
             "httpStatus": 200,
             "degraded": true,
-            "elapsedSeconds": 0.001
+            "elapsedSeconds": 0.001,
+            "response": {
+                "location": {
+                    "id": 4,
+                    "name": "Synthetic Provider Test",
+                    "area": "Synthetic area",
+                    "address": "Synthetic address",
+                    "color": "sage",
+                    "patio": true,
+                    "accessible": true,
+                    "latitude": 48.1,
+                    "longitude": -70.2
+                },
+                "weather": null,
+                "sources": {
+                    "location": "TableQuest database",
+                    "weather": "Open-Meteo"
+                },
+                "degraded": true,
+                "warning": "Weather temporarily unavailable. Local location data remains available."
+            }
         },
         {
             "case": "error",
             "httpStatus": 200,
             "degraded": true,
-            "elapsedSeconds": 0.002
+            "elapsedSeconds": 0.001,
+            "response": {
+                "location": {
+                    "id": 4,
+                    "name": "Synthetic Provider Test",
+                    "area": "Synthetic area",
+                    "address": "Synthetic address",
+                    "color": "sage",
+                    "patio": true,
+                    "accessible": true,
+                    "latitude": 48.1,
+                    "longitude": -70.2
+                },
+                "weather": null,
+                "sources": {
+                    "location": "TableQuest database",
+                    "weather": "Open-Meteo"
+                },
+                "degraded": true,
+                "warning": "Weather temporarily unavailable. Local location data remains available."
+            }
         },
         {
             "case": "oversized",
             "httpStatus": 200,
             "degraded": true,
-            "elapsedSeconds": 0.003
+            "elapsedSeconds": 0.003,
+            "response": {
+                "location": {
+                    "id": 4,
+                    "name": "Synthetic Provider Test",
+                    "area": "Synthetic area",
+                    "address": "Synthetic address",
+                    "color": "sage",
+                    "patio": true,
+                    "accessible": true,
+                    "latitude": 48.1,
+                    "longitude": -70.2
+                },
+                "weather": null,
+                "sources": {
+                    "location": "TableQuest database",
+                    "weather": "Open-Meteo"
+                },
+                "degraded": true,
+                "warning": "Weather temporarily unavailable. Local location data remains available."
+            }
         },
         {
             "case": "timeout",
             "httpStatus": 200,
             "degraded": true,
-            "elapsedSeconds": 8.016
+            "elapsedSeconds": 8.014,
+            "response": {
+                "location": {
+                    "id": 4,
+                    "name": "Synthetic Provider Test",
+                    "area": "Synthetic area",
+                    "address": "Synthetic address",
+                    "color": "sage",
+                    "patio": true,
+                    "accessible": true,
+                    "latitude": 48.1,
+                    "longitude": -70.2
+                },
+                "weather": null,
+                "sources": {
+                    "location": "TableQuest database",
+                    "weather": "Open-Meteo"
+                },
+                "degraded": true,
+                "warning": "Weather temporarily unavailable. Local location data remains available."
+            }
         }
     ],
     "sourceFilesSha256": {
         "src/Service/Weather.php": "796a87b3215761bf004f060c1d2a4331c96460ea42b8b4d610dfed49bba07c73",
         "src/Controller/OutingController.php": "42ecd8c6170e5c8ee2c6966204a018a1d3325ae9374514ba29cb6c059b39700e",
-        "tests/weather-provider.php": "247e51c9283628fb81ea1f2c27d002fd0f6e18778918d1a1ad24287d32339756",
+        "tests/weather-provider.php": "9eea13eec4f12ae9b1fe2d59db880d42d058cb8188e55ccbc7eec6a8d102999f",
         "tests/fixtures/weather-provider-router.php": "32fa82b49df6fd164423d323fd87159dcbd80d954d13f2d7d360a441b339234a"
     }
 }

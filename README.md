@@ -58,7 +58,7 @@ Keep local configuration and credentials out of Git. Use `public/` as the web do
 | Build 3 | [Manifest](docs/BUILD3-MANIFEST.md), [setup and demo sequence](docs/BUILD3-RELEASE.md), [Postman collection](docs/TableQuest-Build3.postman_collection.json) |
 | D4 QA | [Evidence index](docs/D4-EVIDENCE.md), [QA plan](docs/TableQuest_QA_Plan_.docx), [QA report](docs/TableQuest_QA_Report.docx), [D4 evidence document](docs/TableQuest_D4_Evidence.docx), [Postman collection](docs/TableQuest_D4_QA.postman_collection.json) |
 | API | [OpenAPI](openapi.yaml), [endpoint summary](docs/ENDPOINTS.md), [request and response formats](docs/REPRESENTATIONS.md) |
-| Database | [Schema and migrations](docs/SCHEMA.md), [schema drawing](db/schema.drawio), [ER diagram](db/er-diagram.drawio), [catalogue sharing](docs/CATALOG-SHARING.md) |
+| Database | [Schema and migrations](docs/SCHEMA.md), [schema drawing](FINALdatabseSchema.drawio), [ER diagram](FINALerDiagram.drawio), [catalogue sharing](docs/CATALOG-SHARING.md) |
 
 The Build 1 collection uses separate populated and empty servers. Follow its demo guide for those two URLs. For Builds 2, 3, and D4, set the collection's `baseUrl` to `http://127.0.0.1:8085` for the SQLite demo. Use disposable demo data for requests that change records.
 
@@ -81,7 +81,7 @@ The suites use disposable SQLite data and local test servers. Some scripts refre
 | `src/` | Controllers, database models, services, API middleware, and translations |
 | `templates/` | Twig pages and shared page components |
 | `client/` | Standalone JavaScript API demo |
-| `db/` | Database diagrams, SQL schemas and shared catalogue data |
+| `db/` | SQL schemas and shared catalogue data |
 | `bin/` | Database setup, migration, and demo scripts |
 | `tests/` and `docs/` | Automated checks, course documents, and saved QA evidence |
 

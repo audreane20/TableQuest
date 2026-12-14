@@ -1,229 +1,85 @@
 # TableQuest
 
-**Kiara Bartuccio & Audréane Deschênes**
+**Kiara Bartuccio and Audréane Deschênes · Web Services · Fall 2026**
 
-**Sharing games and stock:** [Team catalogue import instructions](docs/CATALOG-SHARING.md).
+We built TableQuest for a board game café. Customers can browse and buy games, see café locations and menus, and book a table. Their account keeps track of reservations and orders. Staff can edit games and stock and manage reservations and orders. The site is available in English and French.
 
-**Website game administration:** Use `/admin?tab=games` for API-backed filtering, sorting, pagination, full game editing, photos and stock updates. [Schema upgrade and workflow](docs/SCHEMA.md).
+We used PHP with Slim 4, Twig templates, JavaScript, and MySQL/MariaDB. SQLite works for local demos and automated tests.
 
-**Build 3:** [Manifest and honest status](docs/BUILD3-MANIFEST.md), [reproduction/deployment record](docs/BUILD3-RELEASE.md), [QA and shared-file handoff](docs/BUILD3-QA.md).
+## Run it locally
 
-**Build 2:** [Start here: setup, branch, seven requirements and exact demo](docs/BUILD2-WALKTHROUGH.md). [Manifest and remaining work](docs/BUILD2-MANIFEST.md).
+Use PHP 8.2 or newer in the PHP 8 series and Composer 2. Enable PDO with `pdo_sqlite` or `pdo_mysql`, plus cURL, mbstring, and SimpleXML. PHP needs write access to `var/` for sessions and local data.
 
-**Build 1:** [Guide and verified results](docs/BUILD1-GUIDE.md). 
+### Quick demo with SQLite
 
-TableQuest is a bilingual restaurant booking and online board game store
-platform inspired by board game cafés such as Randolph. Customers can reserve
-tables, view restaurant locations and menus, find games available at specific
-locations, and purchase board games online.
-
-Users will have accounts for managing reservations, orders, addresses, and
-wishlists. Administrators will be able to manage games, inventory, restaurant
-locations, menus, reservations, customer orders, promotions, reviews, blog, and website policies, and add games.
-
-## Product scope (implemented and planned features)
-
-- English and French support
-- Restaurant table reservations
-- Number of guests, date, and available time selection
-- Indoor or outdoor seating
-- Reservation conflict and double-booking prevention
-- Weather information for outdoor reservations
-- Restaurant locations, opening hours, menus, and directions
-- Searchable and filterable board game catalogue
-- Games available at specific restaurant locations
-- Shopping cart and checkout
-- Order history and tracking
-- Reservation history
-- Customer wishlists
-- Game reviews
-- Administrative management tools
-
-## Team Members
-
-- Kiara Bartuccio — Front-end, Back-end, restaurant part, menu API
-- Audréane Deschênes — Front-end, Back-end, board game part, order API
-- Both team members — API planning, documentation, testing, database
-
-## Finding the code
-
-See [PROJECT-MAP.md](docs/PROJECT-MAP.md) for the folder layout, the main request flows and where to make common changes.
-
-## Tech Stack
-
-- Database sql
-- OpenAPI 3.0
-- Swagger Editor
-- Git
-- GitHub
-- HTML
-- CSS
-- JavaScript
-
-## Local setup — Builds 1, 2, and 3
-
-### Requirements
-
-- PHP 8.2 or newer within PHP 8.x.
-- Composer 2.
-- MySQL for Wampoon, or SQLite for the isolated demonstration.
-- PHP PDO and `pdo_mysql` (MySQL) or `pdo_sqlite` (SQLite).
-- Wampoon on Windows for the commands below.
-
-### Install dependencies
-
-Open a PowerShell terminal in the TableQuest folder containing `composer.json`.
-
-Run:
+Run these commands from the project folder on a fresh checkout.
 
 ```powershell
-& "E:\Wampoon\composer.bat" install
+composer install
+php bin/seed-games.php
+php -S 127.0.0.1:8085 -t public public/router.php
 ```
 
-If Composer and PHP are configured on PATH, use `composer install`.
+Open [TableQuest](http://127.0.0.1:8085/). The seed command adds six sample games to an empty catalogue. If you already have a `config.local.php`, the seed command uses that database. Use a fresh checkout for a separate SQLite demo.
 
-### Import the database
+To try email verification or password reset locally, create `config.local.php` from `config.example.php`, set `app_url` to `http://127.0.0.1:8085`, and set `mail.transport` to `file` in the nested `mail` array. Open the test message in `var/mail/` to follow its link. For SMTP or Brevo, see the [email setup](docs/EMAIL_SETUP.md) and [Brevo instructions](docs/BREVO_SETUP.md).
 
-For a fresh MySQL install, import the schema below. To carry forward an existing database, follow the [game and payload migration instructions](docs/SCHEMA.md) using a verified backup.
+### Wampoon with MySQL or MariaDB
 
-1. Open `E:\Wampoon\WampoonControl.exe`.
-2. Start MySQL and the services required to open phpMyAdmin.
-3. Open phpMyAdmin.
-4. Select **Import**.
-5. Import `db/tablequest-phpmyadmin.sql`.
-6. Confirm the `tablequest` database and its tables exist.
-
-### Local configuration
-
-If `config.local.php` does not exist, create it:
+1. Start Apache and MySQL in Wampoon. In phpMyAdmin, import [the schema](db/tablequest-phpmyadmin.sql) for a fresh installation. For an existing database, back it up and follow the [migration instructions](docs/SCHEMA.md).
+2. Copy `config.example.php` to `config.local.php`. Set the MySQL DSN, database username and password, and `app_url` to match your installation. With the project in `htdocs/TableQuest`, the usual URL is `http://localhost/TableQuest/public/`.
+3. Install dependencies and seed the demo catalogue. If you use the portable Wampoon installation, adjust the first line to point to your Wampoon folder.
 
 ```powershell
-Copy-Item config.example.php config.local.php
+$wampoon = 'E:/eCommerce/Wampoon'
+$php = "$wampoon/apps/php/php.exe"
+$phpFlags = @('-d', "extension_dir=$wampoon/apps/php/ext", '-d', 'browscap=')
+& $php @phpFlags "$wampoon/apps/composer/composer.phar" install
+& $php @phpFlags bin/seed-games.php
 ```
 
-In `config.local.php`, set the database connection and application URL:
+Keep local configuration and credentials out of Git. Use `public/` as the web document root when setting up a separate virtual host.
 
-```php
-'dsn' => 'mysql:host=127.0.0.1;port=3306;dbname=tablequest;charset=utf8mb4',
-'db_user' => 'root',
-'db_password' => '',
-'app_url' => 'http://localhost:8085',
-```
+## Try the site and API
 
-Use your actual MySQL port, username and password. Keep the remaining settings from the example.
+- Open `/shop` to browse the catalogue and `/book` to reserve a table. Patio bookings display the forecast when it is available. The API can return the location with a weather warning when the provider fails.
+- Register at `/register` to try order and reservation history. Checkout uses demo payment.
+- To try staff tools, register a separate demo account, then run `php bin/admin.php grant admin@example.test` using that account's email. Sign in and open `/admin?tab=games`.
+- Open `/build1` for the original game API demo or `/client` for the JavaScript client. Try `GET /api/v1/games` and `GET /api/v1/games/1` after seeding. Catalogue collections support filters, sorting, and pagination. The versioned API supports JSON, XML, and YAML.
 
-Do not commit `config.local.php` or actual credentials.
+## Course deliverables
 
-### Synthetic seed data
+| Deliverable | What to open |
+| --- | --- |
+| Build 1 | [Demo guide](docs/BUILD1-GUIDE.md), [manifest](docs/BUILD1-MANIFEST.md), [Postman collection](docs/TableQuest-Build1.postman_collection.json) |
+| Build 2 | [Demo walkthrough](docs/BUILD2-WALKTHROUGH.md), [manifest](docs/BUILD2-MANIFEST.md), [Postman collection](docs/TableQuest-Build2.postman_collection.json) |
+| Build 3 | [Manifest](docs/BUILD3-MANIFEST.md), [setup and demo sequence](docs/BUILD3-RELEASE.md), [Postman collection](docs/TableQuest-Build3.postman_collection.json) |
+| D4 QA | [Evidence index](docs/D4-EVIDENCE.md), [QA plan](docs/TableQuest_QA_Plan_.docx), [QA report](docs/TableQuest_QA_Report.docx), [D4 evidence document](docs/TableQuest_D4_Evidence.docx), [Postman collection](docs/TableQuest_D4_QA.postman_collection.json) |
+| API | [OpenAPI](openapi.yaml), [endpoint summary](docs/ENDPOINTS.md), [request and response formats](docs/REPRESENTATIONS.md) |
+| Database | [Schema and migrations](docs/SCHEMA.md), [schema drawing](FINALdatabseSchema.drawio), [ER diagram](FINALerDiagram.drawio), [catalogue sharing](docs/CATALOG-SHARING.md) |
 
-The supplied synthetic games are:
+The Build 1 collection uses separate populated and empty servers. Follow its demo guide for those two URLs. For Builds 2, 3, and D4, set the collection's `baseUrl` to `http://127.0.0.1:8085` for the SQLite demo. Use disposable demo data for requests that change records.
 
-| ID | Name | Price in cents | Stock |
-|---|---|---:|---:|
-| 1 | Catan | 5999 | 12 |
-| 2 | Azul | 4499 | 8 |
-| 3 | Wingspan | 7499 | 5 |
-| 4 | Codenames | 2999 | 20 |
-| 5 | Dixit | 4999 | 0 |
-| 6 | Ticket to Ride | 6999 | 9 |
-
-Populate an empty configured database with the explicit seed command below. It preserves any nonempty games table:
+## Run the checks
 
 ```powershell
-& "E:\Wampoon\apps\php\php.exe" -d "extension_dir=E:/Wampoon/apps/php/ext" -d "browscap=" bin/seed-games.php
+composer test
+composer test:api
+php tests/weather-provider.php
 ```
 
-Normal HTTP startup must not automatically reseed an empty database.
+The suites use disposable SQLite data and local test servers. Run them one at a time. The [Build 3 release notes](docs/BUILD3-RELEASE.md) also explain how to run the MariaDB checks.
 
-Verify the stored rows in phpMyAdmin:
+## Project folders
 
-```sql
-SELECT id, name, price, stock, genre, deleted FROM games ORDER BY id;
-```
+| Path | Contents |
+| --- | --- |
+| `public/` | Web entry point, router, CSS, JavaScript, and images |
+| `src/` | Controllers, database models, services, API middleware, and translations |
+| `templates/` | Twig pages and shared page components |
+| `client/` | Standalone JavaScript API demo |
+| `db/` | SQL schemas and shared catalogue data |
+| `bin/` | Database setup, migration, and demo scripts |
+| `tests/` and `docs/` | Automated checks, course documents, and saved QA evidence |
 
-### Start the backend
-
-Create the session directory once:
-
-```powershell
-New-Item -ItemType Directory -Force -Path "E:\Wampoon\apps\temp\sessions"
-```
-
-From the TableQuest repository root, start PHP:
-
-```powershell
-& "E:\Wampoon\apps\php\php.exe" -d "extension_dir=E:/Wampoon/apps/php/ext" -d "browscap=" -d "session.save_path=E:/Wampoon/apps/temp/sessions" -S localhost:8085 -t public public/router.php
-```
-
-Keep the terminal running. Press **Ctrl+C** to stop the server.
-
-The overrides correct Wampoon's extension and session paths and disable the unavailable browscap file.
-
-### Local URLs
-
-| Purpose | URL |
-|---|---|
-| Home | http://localhost:8085/ |
-| HTML shop | http://localhost:8085/shop |
-| HTML game detail | http://localhost:8085/games/1 |
-| JSON game collection | http://localhost:8085/api/v1/games |
-| JSON individual game | http://localhost:8085/api/v1/games/1 |
-| API demonstration page | http://localhost:8085/build1 |
-
-The current isolated SQLite checks pass all four required HTTP cases and browser states. See [Build 1 demonstration guide](docs/BUILD1-GUIDE.md) for the two test servers, Postman requests, actual results, and remaining submission evidence.
-
-### Project structure
-
-| Path | Purpose |
-|---|---|
-| `public/index.php` | Backend entry point and Slim routes |
-| `public/router.php` | Local development-server router |
-| `public/` | Public files and browser assets |
-| `src/Controller/` | Request and page controllers |
-| `src/Model/` | PDO database access and models |
-| `src/Service/` | Application services |
-| `src/translations/` | English and French translations |
-| `templates/` | Twig views |
-| `db/` | Database schema and fixtures |
-| `bin/` | Command-line scripts |
-| `docs/` | API and project documentation |
-| `tests/` | Existing project checks |
-| `Images/` | Image resources |
-| `var/` | Local runtime data |
-| `vendor/` | Composer dependencies |
-| `composer.json` and `composer.lock` | Dependency requirements and locked versions |
-| `config.example.php` | Secret-free configuration example |
-| `config.local.php` | Local configuration; keep out of Git |
-
-## API Documentation
-
-The TableQuest API is documented using the OpenAPI 3.0 specification.
-
-[View the TableQuest OpenAPI specification](docs/openapi.yaml)
-
-## Main API Resources
-
-- Games
-- Restaurant locations
-- Reservations
-- Orders
-- Users
-
-## Database Schema
-
-[Current editable schema](FINALdatabseSchema.drawio) · [Tables, keys and game columns](docs/SCHEMA.md)
-
-Games now use separate columns and a game_locations membership table. Existing databases need the [verified migration](docs/SCHEMA.md) before using this version.
-
-## ER diagram
-<img width="2257" height="1199" alt="ERdiagramyes drawio" src="https://github.com/user-attachments/assets/5fa24df0-892e-4801-8506-27a19419fb54" />
-
-
-
-
-## Build 2 code and demonstration notes
-
-Read [the representation matrix](docs/REPRESENTATIONS.md), [the security plan](docs/SECURITY-PLAN.md) and [the current test record](docs/BUILD2-VERIFICATION.md). The Word demonstration guide is supplied separately. Email setup remains available in [EMAIL_SETUP.md](docs/EMAIL_SETUP.md) and [BREVO_SETUP.md](docs/BREVO_SETUP.md); the editable templates remain in docs/email-templates.
-
-Run composer install after pulling these changes because Symfony YAML is now a locked dependency. Do not install development changes directly over a submitted build. Commit the new model/controller files together with their updated callers when preparing the reviewed release.
-
+See the [project map](docs/PROJECT-MAP.md) for where to find a specific workflow in the code.

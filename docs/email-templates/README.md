@@ -34,7 +34,7 @@ Use sender name **TableQuest** throughout. Template name suggestions are also sa
 
 The layouts use the site's cream, dark green and gold colours, inline email styles, and a text TableQuest heading that works when images are blocked.
 
-To add the supplied logo, upload `Images/Logo.png` to Brevo's image library. Replace the text heading with an image using the HTTPS image URL supplied by Brevo, alt text TableQuest, and width 160. Do not use an E: drive path or localhost image URL: recipients cannot load those images.
+To add the supplied logo, upload `public/assets/tablequest-logo.png` to Brevo's image library. Replace the text heading with an image using the HTTPS image URL supplied by Brevo, alt text TableQuest, and width 160. Do not use an E: drive path or localhost image URL: recipients cannot load those images.
 
 ## Parameter contract
 

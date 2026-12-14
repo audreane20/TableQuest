@@ -1,6 +1,6 @@
 # Where the code is
 
-The project lives in `E:\eCommerce\Wampoon\htdocs\TableQuest` on the USB. Most changes belong in one of these folders:
+Use this map to find the files for each part of the site.
 
 | Folder | What belongs here |
 |---|---|
@@ -11,7 +11,7 @@ The project lives in `E:\eCommerce\Wampoon\htdocs\TableQuest` on the USB. Most c
 | `src/Middleware/` | Rules shared by API requests |
 | `src/translations/` | English and French interface text |
 | `templates/` | Twig pages; shared game cards are in `templates/partials/` |
-| `client/` | Earlier API demonstration client, retained for the course work |
+| `client/` | Standalone JavaScript API demo |
 | `db/` | Fresh database schemas and the shared catalogue snapshot |
 | `bin/` | Setup, export and explicit database migration scripts |
 | `tests/` | Automated checks, mostly using disposable data |

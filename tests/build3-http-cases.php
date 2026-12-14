@@ -28,6 +28,13 @@ foreach (['', '2026-02-30', "2026-11-15\0", '2026-11-15suffix'] as $badDate) {
 }
 httpCheck(json_decode(send2('GET', '/api/v1/reservations/' . $rid)[1], true) === $originalReservation && json_decode(send2('GET', '/api/v1/reservations?limit=2')[1], true)['metadata']['total_items'] === $originalCount, 'Rejected date mutations preserve reservation and collection count');
 foreach (['application/json', 'application/xml', 'application/yaml'] as $media) {
+    [$status, , $headers405] = send2('POST', '/api/v1/session', null, ['Accept: ' . $media]);
+    preg_match('/^Allow:\h*([^\r\n]+)/mi', $headers405, $allow);
+    $methods = array_map('trim', explode(',', $allow[1] ?? ''));
+    httpCheck(
+        $status === 405 && in_array('GET', $methods, true) && !in_array('POST', $methods, true),
+        "Unsupported session POST keeps the Allow header in $media",
+    );
     foreach (['/api/v1/session', '/api/v1/cart', '/api/v1/reservations', '/api/v1/reservations/' . $rid, '/api/v1/orders', '/api/v1/orders/' . $order, '/api/v1/games/1'] as $path) {
         [$getStatus, , $getHeaders] = send2('GET', $path, null, ['Accept: ' . $media]);
         [$headStatus, $headBody, $headHeaders] = send2('HEAD', $path, null, ['Accept: ' . $media]);

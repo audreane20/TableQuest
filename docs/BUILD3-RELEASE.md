@@ -6,14 +6,14 @@ This document includes historical Build 3 verification. The combined build still
 
 Verified here: PHP 8.5.1, MariaDB 11.8.5, SQLite 3.49.2. Composer requires PHP ^8.2. Required extensions include PDO plus pdo_mysql/pdo_sqlite, SimpleXML/libxml, mbstring and cURL for integration/HTTP checks. Install the locked dependencies, even if a vendor folder already exists; this inspection found Symfony YAML missing from the local vendor directory.
 
-After the authors review and commit the source, record `git rev-parse HEAD` and the repository URL in the submission record. Reproduce from that exact commit in a separate directory; keep this shared checkout on `build3`. Run `composer install`, not `composer update`. Keep private configuration, session files, logs and database backups outside the release packet.
+After the authors review and commit the source, record `git rev-parse HEAD` and the repository URL in the submission record. Reproduce from that exact commit in a separate directory; use a separate folder for the reproduction. Run `composer install`, not `composer update`. Keep private configuration, session files, logs and database backups outside the release packet.
 
 For this Wampoon installation use:
 
 ```powershell
 $php = 'E:/eCommerce/Wampoon/apps/php/php.exe'
 $phpFlags = @('-d', 'extension_dir=E:/eCommerce/Wampoon/apps/php/ext', '-d', 'browscap=')
-& 'E:/eCommerce/Wampoon/composer.bat' install --no-interaction --prefer-dist
+& $php @phpFlags 'E:/eCommerce/Wampoon/apps/composer/composer.phar' install --no-interaction --prefer-dist
 ```
 
 On a configured PATH, `composer install` is sufficient. No dependency versions were changed for Build 3.
@@ -65,15 +65,13 @@ For a relational reproduction run the explicit synthetic test command below. It 
 
 HTTP tests launch their own server and use disposable SQLite fixtures. Default port is 8090; pass another free unprivileged port as the first argument if needed. Do not run fixture-based suites concurrently. Reports under `docs/responses/build3-*.json` identify database, test mode and checks. SQL tests are Slim dispatch on real PDO/database storage, not real network HTTP; HTTP checks are separate. No browser rendering or live provider success is implied.
 
-The earlier full-suite command transcript is `docs/responses/build3-regression.txt`; structured command exit codes are in `build3-regression.json`. Member and HTTP reports include `sourceFilesSha256`: compare those hashes with `Get-FileHash -Algorithm SHA256 <path>` before attributing a saved pass to changed sources. The deterministic ownership regression commits reassignment before the PUT writer transaction; the additional two-process test below covers overlapping reassignment and PUT. Neither establishes every concurrent schedule. Follow `BUILD3-QA.md` for completed date/HEAD regression results, remaining validation work and pending partner acknowledgment.
+The earlier full-suite command transcript is `docs/responses/build3-regression.txt`; structured command exit codes are in `build3-regression.json`. Member and HTTP reports include `sourceFilesSha256`: compare those hashes with `Get-FileHash -Algorithm SHA256 <path>` before attributing a saved pass to changed sources. The deterministic ownership regression commits reassignment before the PUT writer transaction; the additional two-process test below covers overlapping reassignment and PUT. Neither establishes every concurrent schedule. See [D4 QA evidence](D4-EVIDENCE.md) for the later integration checks.
 
 The rollback/error-mapping correction was recorded in `build3-reservation-retest.txt` with exit codes in `build3-reservation-retest.json`; the earlier full transcript remains historical. The MariaDB member suite also launches `tests/build3-ownership-worker.php` for a simultaneous ownership-change test. It requires `proc_open` and permission to inspect `information_schema.INNODB_LOCK_WAITS`/`INNODB_TRX` (normally PROCESS privilege). It fails rather than claiming concurrency success if the lock wait cannot be observed. Connection secrets are passed privately over stdin, never command arguments. Temporary event files contain only readiness/connection ID and outcome, and are removed after the test. The synthetic schema is retained as before. No production database or external provider is used.
 
 The subsequent malformed-date/HEAD correction is recorded in `build3-date-head-retest.txt` and `build3-date-head-retest.json`; these are now the latest four-suite results (application, SQLite, MariaDB and HTTP). The member reports include a parsed redacted `safeLogSample`, not a raw timestamped line or a JSON string. Match it to its response by request ID. `build3-date-head-first-attempt.*` preserves the initial failed log-status assertion; it is not passing evidence. Date/HEAD cases are now implemented and tested; remaining limits are listed in the QA record.
 
 Composer metadata and dependencies were preserved during this correction; `build3-composer-preservation.json` records before/after hashes. Do not manually edit `vendor/composer/installed.php` or its reference SHA. When generated dependencies/autoload metadata need refreshing on another installation, run the documented locked `composer install` command.
-
-The complete review patch is `docs/responses/build3-review.patch`. It includes tracked changes and new source/document/test/evidence files, excluding the patch itself and ignored local runtime data. It is a review artifact, not a submitted commit or proof of clean-checkout reproduction. No commit or push was requested for this snapshot.
 
 Regenerate both OpenAPI copies and Build 3 Postman requests with `php bin/update-build3-contract.php`. This is a repository maintenance script, not a runtime endpoint. The JSON serialization in `.yaml` files is valid YAML as in Build 2. See `REPRESENTATIONS.md` for typed XML. Import the new Postman collection and supply local credentials; never export real credentials, cookies or CSRF/checkout tokens. The matrix folder creates and cancels synthetic reservations and must run against a disposable demonstration database.
 

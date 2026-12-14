@@ -31,13 +31,13 @@ A patio PATCH uses `<patio type="boolean">false</patio>`. A locations list insid
 
 Game price is CAD cents, from 0 through 10000000. Stock is from 0 through 100000. These limits also apply to the complete website editor. Fields are validated after decoding, so a quoted stock value is invalid in any format.
 
-Unversioned website endpoints keep their existing contracts. The future resource APIs listed in openapi-planned.yaml remain Build 3 work; they do not inherit implemented support just by appearing in that file.
+Unversioned website endpoints keep their existing contracts. The implemented endpoints are listed in [OpenAPI](openapi.yaml).
 
 Implementation: ApiPolicy negotiates and encodes output. Representation decodes bounded request bodies. CatalogApiController validates fields and calls the models. Symfony YAML handles YAML syntax without enabling PHP object deserialization. Reference: https://symfony.com/doc/7.4/components/yaml.html
 
 ## Build 3 additions
 
-Member session GET, own reservation/order collections and item GET, cart GET and location-games GET support all three outputs. Reservation POST/PUT, cart PUT, order quote POST and order confirmation POST support all nine independent input/output pairs. Reservation DELETE returns bodyless 204; cancelled rows remain readable in owned history. The member session endpoint is `/api/v1/session`; existing administrator `/client-session` is retained. Order confirmation accepts only a quote token from the same session, with idempotent retries. See the implemented OpenAPI schemas and BUILD3-QA.md for the actual test boundaries.
+Member session GET, own reservation/order collections and item GET, cart GET and location-games GET support all three outputs. Reservation POST/PUT, cart PUT, order quote POST and order confirmation POST support all nine independent input/output pairs. Reservation DELETE returns bodyless 204; cancelled rows remain readable in owned history. The member session endpoint is `/api/v1/session`; existing administrator `/client-session` is retained. Order confirmation accepts only a quote token from the same session, with idempotent retries. See the implemented OpenAPI schemas and [D4 QA evidence](D4-EVIDENCE.md) for the actual test boundaries.
 
 XML now retains empty object/array distinctions; OPTIONS preflight and 204/304 responses skip representation serialization. Unacceptable Accept produces a safe JSON 406 fallback. Request logs redact versioned API path identifiers; no-store prevents caching session/member responses. Generated Postman requests are examples, not executed evidence.
 

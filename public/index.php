@@ -271,8 +271,11 @@ $app->addRoutingMiddleware();
 $errors = $app->addErrorMiddleware((bool) $config['debug'], true, true);
 $errors->setDefaultErrorHandler(function ($request, $exception) use ($app, $controller) {
     $status = $exception instanceof \Slim\Exception\HttpException ? $exception->getCode() : 500;
+    $response = $app->getResponseFactory()->createResponse($status);
+    if ($exception instanceof \Slim\Exception\HttpMethodNotAllowedException) {
+        $response = $response->withHeader('Allow', implode(', ', $exception->getAllowedMethods()));
+    }
     if (str_contains($request->getUri()->getPath(), '/api/v1/')) {
-        $response = $app->getResponseFactory()->createResponse($status);
         $response->getBody()->write(
             json_encode([
                 'error' => $status >= 500 ? 'Internal server error.' : 'Request failed.',
@@ -284,7 +287,7 @@ $errors->setDefaultErrorHandler(function ($request, $exception) use ($app, $cont
     if ($status >= 500) {
         error_log((string) $exception);
     }
-    return $controller->render($app->getResponseFactory()->createResponse($status), 'error', [
+    return $controller->render($response, 'error', [
         'message' => $status === 404 ? 'not_found' : 'error',
     ]);
 });

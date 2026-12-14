@@ -189,4 +189,3 @@ The TableQuest API is documented using the OpenAPI 3.0 specification.
 - Reservations
 - Orders
 - Users
-- 

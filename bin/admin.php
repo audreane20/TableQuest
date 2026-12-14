@@ -9,10 +9,7 @@ if (count($argv) !== 3 || !in_array($argv[1], ['grant', 'revoke'], true)) {
     fwrite(STDERR, "Usage: php bin/admin.php grant|revoke existing-account@example.com\n");
     exit(1);
 }
-$config = require __DIR__ . '/../config.example.php';
-if (is_file(__DIR__ . '/../config.local.php')) {
-    $config = array_replace($config, require __DIR__ . '/../config.local.php');
-}
+$config = require __DIR__ . '/../src/config.php';
 $db = \App\Model\Database::connect($config);
 $q = $db->prepare('SELECT id FROM users WHERE email=?');
 $q->execute([\App\Model\UserModel::email($argv[2])]);

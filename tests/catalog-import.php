@@ -1,17 +1,14 @@
 <?php
 declare(strict_types=1);
 require __DIR__ . '/../vendor/autoload.php';
-$config = array_replace_recursive(
-    require __DIR__ . '/../config.example.php',
-    require __DIR__ . '/../config.local.php',
-);
+$config = require __DIR__ . '/../src/config.php';
+if (!str_starts_with($config['dsn'], 'mysql:')) {
+    throw new RuntimeException('The catalogue import test requires a MySQL configuration.');
+}
 $db = new PDO($config['dsn'], $config['db_user'], $config['db_password'], [
     PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
     PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
 ]);
-if ($db->getAttribute(PDO::ATTR_DRIVER_NAME) !== 'mysql') {
-    throw new RuntimeException('MySQL required');
-}
 $source = App\Model\GameModel::all($db, true);
 $sql = file_get_contents(__DIR__ . '/../db/catalog.sql');
 if (

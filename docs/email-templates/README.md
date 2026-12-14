@@ -2,22 +2,22 @@
 
 ## Start with the customer order confirmation
 
-These are **local template files ready to paste into Brevo**. Your screenshot confirms eight active templates, IDs 1–8. The application now supports them through the optional Brevo transport; follow [Brevo setup](../BREVO_SETUP.md) to add the private key and select that transport. Live sending has not been tested.
+This folder contains English and French templates for orders, account links and reservation changes. The [Brevo setup guide](../BREVO_SETUP.md) lists the template IDs and recipients.
 
-1. On the screen shown, use sender name **TableQuest** and a sender address you have verified in Brevo.
+1. Use sender name **TableQuest** and a sender address you have verified in Brevo.
 2. Name this template **TableQuest Order Confirmation — EN**.
 3. Subject: `Your TableQuest order {{ params.confirmation }}`
 4. Preview text: **Your order summary and delivery details.**
 5. Select **Add content → Start from scratch → HTML custom code**.
 6. Open `order-customer-en.html` in a text editor. Copy its entire source into the Brevo HTML editor and save.
-7. Use **Preview & test**. Supply the values in `sample-params.json` if the preview offers transactional parameter data. If it does not, the sample cannot be populated by choosing a contact: the future API request must supply these parameters.
+7. Use **Preview & test** with the [sample parameters](sample-params.json). TableQuest supplies these values when it sends the message.
 8. Check desktop and mobile layouts, two or more items, accented names, long addresses, the total, and button destination. Only send a test to a mailbox you control. The sample links point to example.com and do not perform account actions.
 9. Repeat for the French confirmation and the admin templates. Account verification and password-reset templates are also included.
-10. Record each template's ID from Brevo's template list. IDs are not passwords. Share the IDs with their matching template names so we can connect the app. Keep API/SMTP keys private.
+10. Match each saved template ID to its entry in `mail.templates`.
 
 ## Template fields
 
-Use sender name **TableQuest** throughout. Template name suggestions are also saved in `templates.json`.
+Use sender name **TableQuest** throughout. See [template names and subjects](templates.json) for the eight order and account emails. The [reservation template IDs](../BREVO_SETUP.md) cover booking, editing and cancellation.
 
 | HTML file | Subject line | Preview text |
 | --- | --- | --- |
@@ -40,7 +40,7 @@ To add the supplied logo, upload `public/assets/tablequest-logo.png` to Brevo's 
 
 Brevo sends saved templates using `templateId` and a `params` object. The Brevo transport builds this payload from saved orders and account links. Admin payloads omit all monetary fields.
 
-- Customer name/contact, address and notes come from the saved order's `details`.
+- Customer name/contact, address and notes come from the order’s `contact_*` columns.
 - `confirmation`, `created_at` and status come from the order record.
 - `items` contains saved name, quantity and unit price snapshots.
 - Format all monetary values from stored cents into two-decimal strings before sending. Never recalculate the taxes in the template. Discount is a positive amount to subtract.
@@ -54,11 +54,9 @@ Brevo sends saved templates using `templateId` and a `params` object. The Brevo 
 
 There is no tracking-update email in the current app; customers view admin-updated tracking in their order page. These confirmation templates do not claim an order has shipped or been paid.
 
-## Sender warning in your screenshot
+## Sender domain
 
 A Gmail address uses a domain you do not own. You cannot add Brevo DNS records to gmail.com. Brevo documents that free-email senders may be rewritten to its brevosend.com domain. For a branded sender, use an address at a domain you own and authenticate that domain in Brevo.
-
-Do not put your normal Gmail password into Brevo SMTP settings. Brevo SMTP credentials and a Brevo API key are different from a Gmail App Password. The current Gmail configuration should remain unchanged until the chosen Brevo connection is implemented.
 
 ## Sources
 
@@ -67,4 +65,3 @@ Do not put your normal Gmail password into Brevo SMTP settings. Brevo SMTP crede
 - [Brevo escaping and filters](https://help.brevo.com/hc/en-us/articles/4405381108626-Modify-the-output-of-a-variable-using-filters)
 - [Brevo transactional API](https://developers.brevo.com/docs/send-a-transactional-email)
 - [Brevo sender-domain setup](https://help.brevo.com/hc/en-us/articles/35852083084178-Domain-setup-for-better-email-deliverability)
-

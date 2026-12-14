@@ -2,7 +2,7 @@
 
 Course deadline: **October 14, 2026**. See [release manifest](BUILD1-MANIFEST.md) for requirement mapping, ownership gaps, named later-build tasks, teacher access and LEA submission steps.
 
-## Current verification — 2026-10-12
+## Verification — 2026-10-12
 
 The local changes were tested on PHP 8.5.1 with SQLite. Existing regression suite: **234 checks passed**. Build 1 HTTP suite: **38 checks passed**. [Saved actual HTTP responses](responses/build1-current.json) include timestamps, expected/actual statuses, response bodies, and a matching database row.
 
@@ -55,28 +55,15 @@ Import `docs/TableQuest-Build1.postman_collection.json`. Its defaults target por
 
 ## Swagger Editor
 
-Open [Swagger Editor](https://editor.swagger.io/), import `docs/openapi.yaml`, and inspect the two GET operations. This file uses JSON syntax, which is valid YAML. The root `openapi.yaml` is an identical convenience copy. `docs/openapi-planned.yaml` preserves the earlier future API design and is **not** the Build 1 contract. Use Postman for live requests; browser cross-origin restrictions can prevent Swagger's hosted “Try it out” from reaching localhost.
+Open [Swagger Editor](https://editor.swagger.io/), import `docs/openapi.yaml`, and inspect the two GET operations. This file uses JSON syntax, which is valid YAML. The root `openapi.yaml` is an identical convenience copy. Use Postman for live requests; browser cross-origin restrictions can prevent Swagger's hosted “Try it out” from reaching localhost.
 
 ## Explain the data flow
 
-`public/build1.js` fetches → `public/index.php` selects the Slim route → `GameApiController::index()` or `show()` calls `GameModel` → PDO reads the `games` columns → a JSON array or object is returned. The item query binds the numeric identifier. Both queries exclude `deleted=1`; the list orders by ID. The basic page displays results with `textContent`. No controller response contains a hardcoded game list. [ER diagram and keys](SCHEMA.md).
+The demo script calls the collection or item URL. Slim routes the collection to `CatalogApiController::index()` and the item to `GameApiController::show()`. Both use `GameModel` to read active games. The page displays the JSON using `textContent`. [Schema and keys](SCHEMA.md)
 
-## Repository, board and submission evidence
+## Project records
 
-- [Repository](https://github.com/audreane20/TableQuest)
-- [TableQuest Developement Board](https://github.com/users/audreane20/projects/5/views/1), supplied by Audréane. Contents/owners remain unverified: the available browser is signed out and GitHub returned 404; the connector does not expose Projects.
-- [PR #39 — Build1 games api](https://github.com/audreane20/TableQuest/pull/39), authored and merged by `kiarabartuccio`, merged 2026-10-10. Merge commit: `c75fc0972b48377b8278333cbc3e15a5f16fe2c1`. GitHub returned no submitted reviews. Do not describe the merger as a reviewer.
-- Historical test base: `678ab3506052e2954ff446d4137fce6acc103127`. The implementation is now in local commit `685bd21a2e253c782ce40210c6efd0786c8753de` (Adding build one requirements). Later course-guide documentation refinements must also be committed. Neither SHA is claimed as submitted.
-- Exact submitted commit: **pending — user confirmed Build 1 is not submitted yet**. Historical test report names `5b0debacabcd2fa6237ec1b0acaf4223796f06f8`; test evidence does not establish submission.
-
-Before submission, identify each Build 1 card's actual owner/reviewer, link the completed PRs, and record the exact submitted commit. Do not mark the entire checklist complete until this evidence is supplied.
-
-## Build 2/3 board work to track
-
-These are prepared backlog entries, not claims that the board has been updated:
-
-- Build 2: game create/update/delete API; validation and authorization; filtering, sorting, pagination; normalize game attributes/relations where appropriate.
-- Build 2: reservation/location API contracts and database-backed location data; inventory and admin workflows.
-- Build 3: checkout/payment provider, orders, shipping/tracking; email delivery configuration and end-to-end auth validation; remaining business features and accessibility/responsive review.
-
-Existing website authentication and account pages are outside the Build 1 GET API demonstration. Assign owners and reviewers on the board with the team.
+- [Repository](https://github.com/audreane20/TableQuest) and [project board](https://github.com/users/audreane20/projects/5/views/1)
+- [Game API pull request](https://github.com/audreane20/TableQuest/pull/39), merged October 10 by Kiara Bartuccio in `c75fc0972b48377b8278333cbc3e15a5f16fe2c1`
+- [Original manual checks](BUILD1-CHECKS.md) and [Newman and OpenAPI validation](responses/tool-validation.txt)
+- [Build 1 requirements and deferred tasks](BUILD1-MANIFEST.md)

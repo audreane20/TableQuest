@@ -1,6 +1,6 @@
 # Brevo saved-template connection
 
-The application supports `mail.transport = brevo`. It uses the sender and subject saved in each Brevo template, sending one recipient per request. The template IDs from your screenshot are configured in `config.example.php`:
+The application supports `mail.transport = brevo`. It uses the sender and subject saved in each Brevo template, sending one recipient per request. The default template IDs are in `config.example.php`:
 
 | Type | English | French |
 | --- | --- | --- |
@@ -15,27 +15,13 @@ The application supports `mail.transport = brevo`. It uses the sender and subjec
 | Reservation cancelled, customer | 17 | 18 |
 | Reservation cancelled, admin | 13 | 14 |
 
-Reservations created from `/admin/reservations/new` send template 19/20 to the
-attending client's saved reservation email. The admin-booking template identifies
-how the booking was made; it does not select an administrator as the recipient.
-Customer/API creations send template 9/10 to that same reservation email.
-Every reservation notification goes only to the reservation's client email.
-Admin-screen actions use admin templates: creation 19/20, edits 11/12 and
-cancellations 13/14. Customer booking/account actions use client templates:
-creation 9/10, edits 15/16 and cancellations 17/18. Member API actions select
-the template using the authenticated caller's server-side administrator role.
-No reservation messages are copied to administrator inboxes. All links point
-to customer reservation history, including messages using admin templates.
-Reservation emails run after successful website/API bookings, admin edits, member
-API edits and customer/admin cancellations. Unchanged edits and repeated
-cancellations do not send again. Language follows the action's current English/French session. Template
-parameters match the reservation HTML files under `docs/email-templates`.
-Delivery failures are logged without personal data and do not undo a booking.
-These notifications are immediate best-effort delivery, without a retry queue.
+Reservation notices go to the email address on the booking. The admin and customer labels identify who made the change. The member API selects a template using the signed-in user's role. Both sets of templates link to the customer's reservation history.
+
+The session language determines which version to send. An unchanged edit or repeated cancellation sends no email. If delivery fails, the booking stays saved and the application logs the failure without personal details. Only order emails have a retry queue.
 
 ## Get your key
 
-In Brevo, open your account menu → Settings → SMTP & API → API Keys & MCP → Generate new API key. Name it TableQuest. A regular API key is sufficient; do not enable the MCP option. Copy it privately when shown. Do not share it in chat, screenshots, or Git.
+In Brevo, open your account menu → Settings → SMTP & API → API Keys & MCP → Generate new API key. Name it TableQuest. A regular API key is sufficient; do not enable the MCP option. Copy it privately when shown. Keep it out of Git.
 
 ## Configure locally
 
@@ -46,7 +32,7 @@ Inside the existing `mail` array in the ignored `config.local.php`, set:
 'brevo_api_key' => 'PASTE_YOUR_KEY_HERE',
 ```
 
-Change the existing transport entry rather than adding a duplicate. Preserve the remaining configuration. Nested defaults now merge with local overrides, so the eight template IDs need not be copied. Alternatively, set the TABLEQUEST_BREVO_API_KEY environment variable and omit the local key entry.
+Change the existing transport entry rather than adding a duplicate. Preserve the remaining configuration. Override individual template IDs in `mail.templates` if your Brevo account uses different numbers. Alternatively, set the TABLEQUEST_BREVO_API_KEY environment variable and omit the local key entry.
 
 PHP needs cURL and valid HTTPS certificates. Keep certificate verification enabled. `app_url` must match the website address; localhost links only work on the machine hosting TableQuest.
 

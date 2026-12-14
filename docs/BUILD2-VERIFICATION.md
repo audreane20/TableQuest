@@ -1,6 +1,6 @@
 # Build 2 verification record
 
-Checked November 5, 2026 on the local build2-deliverable working tree. Current committed base: 959bdd9. The expanded representation tests and this verification update are local changes after that base. No commit or push was performed during this review.
+We tested the November 5, 2026 working copy of `build2-deliverable`, based on `959bdd9`.
 
 ## Results
 
@@ -42,6 +42,4 @@ Port 18092 must be free. The HTTP suite starts and stops its own server and forc
 & $php @settings bin/php-consumer.php http://localhost/TableQuest/public 1
 ```
 
-## Still to record
-
-Record a signed-in live browser demonstration and database readback, current Open-Meteo connectivity, expected and actual screenshots, the final reviewed commit SHA, actual contributors/reviewers, teacher repository access, external board updates and the LEA submission receipt. None of those human or external actions is claimed by automated tests.
+For later integration results, see the [D4 QA evidence](D4-EVIDENCE.md).

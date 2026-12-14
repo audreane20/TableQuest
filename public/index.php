@@ -23,14 +23,7 @@ use Slim\Views\TwigMiddleware;
 use Twig\TwigFunction;
 
 require __DIR__ . '/../vendor/autoload.php';
-$config = require __DIR__ . '/../config.example.php';
-if (is_file(__DIR__ . '/../config.local.php')) {
-    $local = require __DIR__ . '/../config.local.php';
-    if (!is_array($local)) {
-        throw new \RuntimeException('config.local.php must return an array');
-    }
-    $config = array_replace_recursive($config, $local);
-}
+$config = require __DIR__ . '/../src/config.php';
 date_default_timezone_set($config['timezone']);
 // Test servers can select only these isolated databases; Apache uses normal configuration.
 $fixture = null;
@@ -210,7 +203,6 @@ $weather = new \App\Controller\WeatherController(new \App\Service\Weather());
 $app->get('/api/weather', [$weather, 'forecast']);
 $app->post('/actions/{action}', [$controller, 'action']);
 $gameApi = new \App\Controller\GameApiController($database);
-// Lab 7 collection and editing endpoints.
 $catalogApi = new \App\Controller\CatalogApiController($database, $currentUser);
 
 $app->get('/api/v1/locations/{id:[0-9]+}/games', [$catalogApi, 'locationGames']);
@@ -240,7 +232,7 @@ $app->get('/build1', function ($request, $response) use ($view) {
     return $view->render($response, 'build1.twig');
 });
 $app->get('/api/v1/games/{gameId:[0-9]+}', [$gameApi, 'show']);
-// Serve the Lab 7 client from its dedicated project directory.
+// Serve only the demo page and its two assets from outside public/.
 $app->get('/client', function ($request, $response) {
     $response->getBody()->write(file_get_contents(__DIR__ . '/../client/index.html'));
 
@@ -303,12 +295,11 @@ $app->add(function ($request, $handler) {
             "default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
         );
 });
-// Allow the separate lab client to call the API.
+// Handle cross-origin requests from the standalone API client.
 $app->add(function ($request, $handler) use ($app) {
     $path = $request->getUri()->getPath();
 
-    // Apply CORS only to the versioned API.
-    if (strpos($path, '/api/v1/') === false) {
+    if (!str_contains($path, '/api/v1/')) {
         return $handler->handle($request);
     }
 

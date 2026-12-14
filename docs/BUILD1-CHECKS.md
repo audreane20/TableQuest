@@ -4,7 +4,7 @@
 
 Tester: Kiara Bartuccio
 Date: 2026-10-10
-Tested commit SHA: git rev-parse HEAD 5b0debacabcd2fa6237ec1b0acaf4223796f06f8
+Tested commit SHA: 5b0debacabcd2fa6237ec1b0acaf4223796f06f8
 
 | Check | Database | Expected | Actual | Pass/fail |
 |---|---|---|---|---|
@@ -41,7 +41,7 @@ Tested commit SHA: git rev-parse HEAD 5b0debacabcd2fa6237ec1b0acaf4223796f06f8
 
 ## Saved evidence
 
-Link saved requests, response bodies and screenshots here.
+[Populated catalogue screenshot](responses/populatedList.PNG)
 
 Populated-list check:
 - Request: GET /api/v1/games

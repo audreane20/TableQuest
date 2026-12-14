@@ -6,6 +6,8 @@ function build3SourceHashes(): array
 {
     $files = [
         'public/index.php',
+        'src/config.php',
+        'config.example.php',
         'src/Controller/MemberApiController.php',
         'src/Model/MemberApiModel.php',
         'src/Controller/CatalogApiController.php',

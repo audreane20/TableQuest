@@ -1,4 +1,4 @@
-# Build 2 weather integration
+# Patio forecasts
 
 The normal booking page uses `GET /api/v1/outing?location=1&date=YYYY-MM-DD&time=18:00`. This combines a location from the database with an Open-Meteo forecast.
 
@@ -25,7 +25,7 @@ longitude together; invalid or incomplete pairs return 422 before saving.
 Omitting both on PUT clears the stored pair. Patio-only PATCH preserves the
 existing coordinates. Location reads expose the coordinates as numbers or null.
 Column-based installations gain missing nullable coordinate columns on startup;
-JSON-based installations store the pair inside their existing data document.
+For older JSON-based installations, follow the [schema migration steps](SCHEMA.md#location-and-order-payload-migration).
 
 The display includes hourly precipitation probabilities for the day and the temperature range for the selected reservation window. Missing values are shown as unavailable. Both English and French are supported.
 
@@ -59,4 +59,4 @@ timeout. Failures retain the location and working reservation operations.
 Tests use controlled provider responses, not real quota exhaustion or a live
 provider outage. The runner records timings and tested source hashes.
 
-The older `/api/weather` route remains supported; its separate contract is `weather.openapi.yaml`. The booking page now uses the Build 2 composite. PHP needs cURL and valid HTTPS certificate configuration for live provider access.
+The older `/api/weather` route remains supported; see the [weather contract](weather.openapi.yaml), [Postman collection](TableQuest-Weather.postman_collection.json) and [local environment](TableQuest-Local-Weather.postman_environment.json). The booking page now uses the Build 2 composite. PHP needs cURL and valid HTTPS certificate configuration for live provider access.

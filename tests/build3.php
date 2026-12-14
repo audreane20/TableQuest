@@ -15,7 +15,7 @@ $mysql = in_array('--mysql', $argv, true);
 $testDatabase = null;
 if ($mysql) {
     // Never select or reset the configured application database.
-    $config = array_replace(require __DIR__ . '/../config.example.php', is_file(__DIR__ . '/../config.local.php') ? require __DIR__ . '/../config.local.php' : []);
+    $config = require __DIR__ . '/../src/config.php';
     $dsn = preg_replace('/;dbname=[^;]*/i', '', $config['dsn']);
     if (!str_starts_with($dsn, 'mysql:')) { throw new RuntimeException('MySQL configuration required.'); }
     try {

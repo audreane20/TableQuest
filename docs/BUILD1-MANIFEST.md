@@ -7,11 +7,7 @@ Based on the course guide supplied on 2026-10-12. Build 1 is due **2026-10-14**;
 - Repository: https://github.com/audreane20/TableQuest
 - Main tracking issue: #41; Postman evidence: #38.
 - Local implementation commit observed: `685bd21a2e253c782ce40210c6efd0786c8753de` (Adding build one requirements).
-- Course-guide documentation refinements were made after that commit. Include them in the reviewed release snapshot.
-- Exact submitted SHA: **pending**; the user confirmed the build has not been submitted.
-- Teacher repository access: **not yet confirmed**.
-- LEA submission instructions and submission receipt: **pending**. A push alone is not submission.
-- A `build-1` tag is optional according to the guide. Never silently move a submitted tag.
+- The October 12 record leaves the submitted commit, teacher access and LEA receipt unconfirmed. The course guide lists the `build-1` tag as optional.
 
 ## Requirement mapping
 
@@ -19,7 +15,7 @@ Based on the course guide supplied on 2026-10-12. Build 1 is due **2026-10-14**;
 |---|---|---|
 | Runnable PHP scaffold | #41 | Implemented; dependency/config files and README setup; final snapshot reproduction pending |
 | Database schema, keys and synthetic seed | #2, #41 | Schema and SCHEMA.md; isolated SQLite fixtures verified |
-| Database-backed item and list GET | #41, PR #39 | Both flows verified; GameApiController queries PDO |
+| Database-backed item and list GET | #41, PR #39 | Both reads use GameModel and were verified against the database |
 | Basic page for both reads | #28, #41 | /build1 browser checks passed |
 | OpenAPI and endpoint status | #41 | docs/openapi.yaml and ENDPOINTS.md; explicit item and list examples |
 | Four saved request checks | #38 | 4 requests, 12 Newman assertions; actual responses saved |
@@ -29,7 +25,7 @@ Tracking references can cover broader work than these individual acceptance crit
 
 ## Contributors and review
 
-Team: Kiara Bartuccio (`kiarabartuccio`) and Audréane Deschênes (`audreane20`). PR #39 was authored and merged by Kiara; no submitted GitHub reviews were returned when checked. Individual task ownership and actual reviewers must be confirmed by the team. Do not infer reviewer approval from a merge or assign credit from these notes.
+Team: Kiara Bartuccio (`kiarabartuccio`) and Audréane Deschênes (`audreane20`). PR #39 was authored and merged by Kiara; no submitted GitHub reviews were returned when checked. Individual task ownership and actual reviewers must be confirmed by the team.
 
 ## Changes in this first release
 
@@ -53,6 +49,4 @@ These task IDs are manifest identifiers, not new GitHub issue numbers. Track the
 
 See [the demonstration guide](BUILD1-GUIDE.md) for PHP 8.5.1/SQLite setup, seed, two servers, pages and tests; [README](../README.md) for dependencies and secret-free configuration. Schema: db/tablequest-phpmyadmin.sql, adapted for SQLite by the application.
 
-The supplied guide requires a relational database but does not specify MySQL in this excerpt. SQLite is relational. Check any separate prescribed-stack instructions before deciding whether a MySQL demonstration is necessary. MySQL was not exercised by the recorded tests.
-
-Recorded evidence predates these documentation refinements. Reproduce the final snapshot before submission. Board status, teacher access, reviewer attribution and LEA receipt must be verified separately. Future planned operations are not implemented API claims.
+The recorded automated tests used SQLite. See the [manual checks](BUILD1-CHECKS.md) for the separate database comparison.

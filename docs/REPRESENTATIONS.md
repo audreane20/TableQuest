@@ -1,4 +1,4 @@
-# Build 2 representations
+# API request and response formats
 
 The same versioned resources return JSON, typed XML or YAML. Send `Accept: application/json`, `application/xml` or `application/yaml`. An absent Accept header defaults to JSON. Quality weights and wildcards are supported; unsupported responses return 406. Responses include `Vary: Accept` and `X-Request-ID`. DELETE success is 204 with no body in every format.
 

@@ -3,10 +3,7 @@ declare(strict_types=1);
 
 require __DIR__ . '/../vendor/autoload.php';
 // Export catalogue content only. Accounts, orders, credentials and sessions stay local.
-$config = array_replace_recursive(
-    require __DIR__ . '/../config.example.php',
-    is_file(__DIR__ . '/../config.local.php') ? require __DIR__ . '/../config.local.php' : [],
-);
+$config = require __DIR__ . '/../src/config.php';
 $db = new PDO($config['dsn'], $config['db_user'], $config['db_password'], [
     PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
     PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,

@@ -1,10 +1,10 @@
-# Build 2 security plan
+# API access and security
 
 ## Roles and ownership
 
 Guests may read public games, locations and outing forecasts. Customers sign in with the existing cookie session and manage their own account, cart, wishlist, orders and reservations. Administrators additionally manage catalogue records. The API obtains administrator membership from the current server-side user; it does not trust a role sent in the body.
 
-Games and locations are shared catalogue resources rather than customer-owned records. Their writes and game editor reads require administrator access. Existing customer order and reservation operations keep their ownership checks. Broader ownership and concurrency testing is tracked for Build 3.
+Games and locations are shared catalogue resources rather than customer-owned records. Their writes and game editor reads require administrator access. Existing customer order and reservation operations keep their ownership checks. The [QA evidence](D4-EVIDENCE.md) covers ownership and concurrent updates.
 
 ## Route policy
 
@@ -25,11 +25,7 @@ Session cookies are HttpOnly with SameSite Lax; Secure is enabled under HTTPS. T
 
 ApiPolicy returns safe errors and a random request ID. Logs contain request ID, method, path, status and elapsed milliseconds. They omit bodies, query values, passwords and cookies. Do not include session tokens or private configuration in screenshots or exported requests.
 
-## Build 3 tasks
-
-Complete a route-by-route ownership review, concurrent stock/update integrity checks, credentialed cross-origin policy only if deployment needs it, production HTTPS/session configuration review and remaining planned resource APIs. Keep the existing controls active during the course security work. These are specific remaining tasks rather than a claim that Build 2 is production-ready.
-
-## Build 3 member operations
+## Member operations
 
 GET `/api/v1/session` supplies a customer or administrator's current identity, server-derived role and CSRF token. All new `/cart`, `/reservations` and `/orders` routes are scoped to that signed-in account; administrators do not receive cross-customer access through these member routes. Missing/blocked/revoked sessions are rejected by the public entry point. Writes also require X-CSRF-Token. Ownership/role fields are rejected in inputs. Cross-user item reads/updates/cancellations return 404; owned collections use SQL ownership predicates before counting/pagination. The existing HTML login, password hashing, logout, session rotation and session-version policy remain in use.
 

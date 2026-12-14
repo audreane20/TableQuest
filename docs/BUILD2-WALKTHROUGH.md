@@ -1,16 +1,14 @@
 # Build 2: website demonstration and tests
 
-Use Wampoon, your browser, phpMyAdmin, Postman and an OpenAPI viewer. No terminal is needed for this walkthrough. The normal website is the demonstration: a separate Build 2 page is not required.
-
-This checklist follows the seven project requirement groups in BUILD2-MANIFEST.md. Those groups organize the course guide; they are not a new teacher-issued grading rubric. The supplied course guide calls for broader operations, collection controls, representations and composition in Build 2, with agreed coverage and hardening completed in Build 3. Confirm any additional LEA instructions before submitting.
+This walkthrough covers the seven groups in the [Build 2 manifest](BUILD2-MANIFEST.md). It uses the website, phpMyAdmin, Postman and an OpenAPI viewer.
 
 ## 1. Open the project and inspect the database
 
-1. Keep the USB connected. In Wampoon, confirm Apache and MariaDB both show Running. If either fails, resolve that first; do not delete database files.
+1. Start Apache and MariaDB in Wampoon.
 2. Open http://localhost/TableQuest/public/ and sign in with your administrator account.
 3. Open http://localhost/TableQuest/public/admin?tab=games . This is the real game management page used below.
 4. In phpMyAdmin, select **tablequest → games → Browse**. You should see separate fields such as name, price, stock and genre. Game details are no longer stored in one JSON data column.
-5. UNO's genre should be `classic-card-games`. In **genres → Browse**, that code has the readable English and French labels. A code connects each game to its translated category; the website displays the label.
+5. If you imported the shared catalogue, UNO's genre should be `classic-card-games`. In **genres → Browse**, that code has the readable English and French labels. A code connects each game to its translated category; the website displays the label.
 6. Open the schema and ER diagram in the repository. Explain the game primary key and the game_locations composite key and links. Existing order_items preserve receipt details independently of later catalogue edits.
 7. Press **F12 → Network**, select **Fetch/XHR**, and enable **Preserve log**. Keep this open during the website tests. Click a request to inspect its method, URL, status, payload and response.
 
@@ -49,7 +47,7 @@ Removal is soft deletion. Previous receipt lines stay preserved; it does not del
 On **Admin → Games**:
 
 1. Search **Catan**, click Filter: only matching names appear.
-2. Reset. Choose **Classic Card Games** and Filter: UNO should appear with its readable category label.
+2. Reset the filters. Choose **Strategy** and confirm Catan appears. With the shared catalogue, try **Classic Card Games** and look for UNO.
 3. Reset. Select **Price**, **Ascending**, and **5 games per page**. Click Filter. Prices must ascend. With more than five active games, click Next. Check that the filters, sorting and page size remain selected. The last page must not offer a further next page.
 4. Search **NO_MATCH_BUILD2**: the page must display its empty state. In Network, expect **200**, `data: []`, and metadata showing zero matches. Naming a Postman request “Empty list” does not make the database empty; the unmatched filter does.
 5. Send GET **/api/v1/games?limit=51** in Postman: expect **400** because the maximum is 50.
@@ -58,7 +56,7 @@ Bare /games retains the original array. A request with collection parameters ret
 
 ## 5. Prepare Postman, then test shared rules (B2-04)
 
-1. In Postman select **Import → Files** and open **docs/TableQuest-Build2.postman_collection.json** from the USB project. Use the updated collection rather than an older imported copy.
+1. In Postman select **Import → Files** and open **docs/TableQuest-Build2.postman_collection.json** from the project folder.
 2. Click the collection → **Variables**. Confirm `baseUrl` is **http://localhost/TableQuest/public**, with no final slash. Enter your administrator email/password in local values only. Do not share or export populated credentials.
 3. Send **Login form (get CSRF)**, **Log in**, then **Administrator client session**, in that order. The scripts capture the form token and API CSRF token. Postman's cookies are separate from your browser's cookies.
 4. Set `gameId` to your disposable website-created game ID when using individual read/format requests. If you run the whole collection, its Create demo request instead creates its own disposable game and its final requests remove that game.
@@ -114,23 +112,21 @@ An out-of-forecast date is a separate case, not proof of a provider outage. The 
 1. Save screenshots showing the real admin page and Network request for create/edit/stock/remove, collection navigation, JSON/XML comparison and booking composite. Hide credentials, cookies and CSRF tokens before sharing.
 2. Record expected and actual status/output. The automated suites are separate supporting evidence: 453 regression checks, 48 Build 2 API checks, 23 admin-game API checks, 17 game-column migration checks, 9 readable-genre checks and 21 HTTP checks and 43 additional representation checks (614 total). They mainly use isolated SQLite data; they do not replace a live MySQL website walkthrough.
 3. Show **docs/SCHEMA.md**, the checked-in draw.io diagrams, **docs/openapi.yaml**, the Postman collection and **docs/BUILD2-MANIFEST.md**. Identify completed, partial and deferred work.
-4. On GitHub select branch **build2-deliverable**. Open the latest reviewed commit and copy its full SHA for your release packet. A collaborator must pull that branch and update their local catalogue snapshot to see shared games/stock; separate localhost databases do not synchronize automatically.
-5. Record actual owners and human reviewers in the project board/manifest. Confirm teacher access. Do not claim an unperformed review.
-6. Follow the actual LEA deliverable instructions and save its submission receipt. Pushing GitHub does not submit LEA.
+4. Record the tested commit, contributors and reviewers. Confirm teacher access and save the LEA submission receipt.
 
-Remaining agreed-scope work: full security/ownership and integrity QA; arbitrary-location weather coordinates; concurrency protections; remaining planned domain APIs; human review and submission. The course guide places completion and hardening in Build 3, but your agreed task plan controls the allocation.
+See the [Build 3 manifest](BUILD3-MANIFEST.md) for the follow-up work.
 
 ## Compact evidence sheet
 
-| Requirement | Evidence to capture | Actual result |
-|---|---|---|
-| B2-01 | Existing GET 200, missing GET 404, populated list 200; same DB values | Fill during your run |
-| B2-02 | Website POST 201, PUT 200, PATCH 200, DELETE 204, then GET 404 | Fill during your run |
-| B2-03 | Filters, ascending sort, next link, empty data 200, invalid limit 400 | Fill during your run |
-| B2-04 | Validation 422, request ID/log match, anonymous 401, wrong CSRF 403 | Fill during your run |
-| B2-05 | JSON/XML/YAML same values; input formats; unsupported Accept 406; aligned OpenAPI | Fill during your run; record expected and actual results |
-| B2-06 | Booking composite 200; valid local/external sources; saved forced-failure evidence | Fill during your run; distinguish saved/live checks |
-| B2-07 | Reviewed commit SHA, owners/reviewers, teacher access, LEA receipt | Fill after actual review/submission |
+| Requirement | Evidence to capture |
+|---|---|
+| B2-01 | Existing GET 200, missing GET 404, populated list 200; same DB values |
+| B2-02 | Website POST 201, PUT 200, PATCH 200, DELETE 204, then GET 404 |
+| B2-03 | Filters, ascending sort, next link, empty data 200, invalid limit 400 |
+| B2-04 | Validation 422, request ID/log match, anonymous 401, wrong CSRF 403 |
+| B2-05 | JSON/XML/YAML same values; input formats; unsupported Accept 406; aligned OpenAPI |
+| B2-06 | Booking composite 200; valid local/external sources; saved forced-failure evidence |
+| B2-07 | Reviewed commit SHA, owners/reviewers, teacher access, LEA receipt |
 
 ## Current format checks
 

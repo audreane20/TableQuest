@@ -16,11 +16,12 @@ Run these commands from the project folder on a fresh checkout.
 
 ```powershell
 composer install
+php bin/build2-migrate.php
 php bin/seed-games.php
 php -S 127.0.0.1:8085 -t public public/router.php
 ```
 
-Open [TableQuest](http://127.0.0.1:8085/). The seed command adds six sample games to an empty catalogue. If you already have a `config.local.php`, the seed command uses that database. Use a fresh checkout for a separate SQLite demo.
+Open [TableQuest](http://127.0.0.1:8085/). The two scripts add three café locations and six games when their respective tables are empty. Both use the database selected in `config.local.php` if that file exists. Use a fresh checkout for a separate SQLite demo.
 
 To try email verification or password reset locally, create `config.local.php` from `config.example.php`, set `app_url` to `http://127.0.0.1:8085`, and set `mail.transport` to `file` in the nested `mail` array. Open the test message in `var/mail/` to follow its link. For SMTP or Brevo, see the [email setup](docs/EMAIL_SETUP.md) and [Brevo instructions](docs/BREVO_SETUP.md).
 
@@ -35,6 +36,7 @@ $wampoon = 'E:/eCommerce/Wampoon'
 $php = "$wampoon/apps/php/php.exe"
 $phpFlags = @('-d', "extension_dir=$wampoon/apps/php/ext", '-d', 'browscap=')
 & $php @phpFlags "$wampoon/apps/composer/composer.phar" install
+& $php @phpFlags bin/build2-migrate.php
 & $php @phpFlags bin/seed-games.php
 ```
 
@@ -42,8 +44,8 @@ Keep local configuration and credentials out of Git. Use `public/` as the web do
 
 ## Try the site and API
 
-- Open `/shop` to browse the catalogue and `/book` to reserve a table. Patio bookings display the forecast when it is available. The API can return the location with a weather warning when the provider fails.
-- Register at `/register` to try order and reservation history. Checkout uses demo payment.
+- Open `/shop` to browse the catalogue and `/book` to reserve a table. Patio bookings display the forecast when it is available. If the forecast fails, you can still book a table. [Weather integration](docs/WEATHER.md)
+- Register at `/register` to try order and reservation history. Checkout uses a simulated payment and holds stock for 15 minutes. [Checkout details](docs/CHECKOUT.md)
 - To try staff tools, register a separate demo account, then run `php bin/admin.php grant admin@example.test` using that account's email. Sign in and open `/admin?tab=games`.
 - Open `/build1` for the original game API demo or `/client` for the JavaScript client. Try `GET /api/v1/games` and `GET /api/v1/games/1` after seeding. Catalogue collections support filters, sorting, and pagination. The versioned API supports JSON, XML, and YAML.
 
@@ -66,9 +68,10 @@ The Build 1 collection uses separate populated and empty servers. Follow its dem
 composer test
 composer test:api
 php tests/weather-provider.php
+php tests/reservation-email.php
 ```
 
-The suites use disposable SQLite data and local test servers. Run them one at a time. The [Build 3 release notes](docs/BUILD3-RELEASE.md) also explain how to run the MariaDB checks.
+The suites use disposable SQLite data and local test servers. Some scripts refresh the saved reports in `docs/responses/`. Run them one at a time. The [Build 3 release notes](docs/BUILD3-RELEASE.md) also explain how to run the MariaDB checks.
 
 ## Project folders
 
@@ -82,4 +85,10 @@ The suites use disposable SQLite data and local test servers. Run them one at a 
 | `bin/` | Database setup, migration, and demo scripts |
 | `tests/` and `docs/` | Automated checks, course documents, and saved QA evidence |
 
-See the [project map](docs/PROJECT-MAP.md) for where to find a specific workflow in the code.
+## Where to follow a request
+
+[public/index.php](public/index.php) loads the [configuration](src/config.php) and maps URLs to controllers. [ApiPolicy](src/Middleware/ApiPolicy.php) handles response formats, request IDs and error logging for the versioned API.
+
+- **Game editing** — [admin-games.js](public/assets/admin-games.js) sends staff edits to [CatalogApiController](src/Controller/CatalogApiController.php). [GameModel](src/Model/GameModel.php) saves the game and its café locations.
+- **Patio forecasts** — [OutingController](src/Controller/OutingController.php) combines a stored location with the forecast from [Weather](src/Service/Weather.php).
+- **Customer requests** — [MemberApiController](src/Controller/MemberApiController.php) handles the signed-in customer's reservations, cart and orders. See the [access rules](docs/SECURITY-PLAN.md).

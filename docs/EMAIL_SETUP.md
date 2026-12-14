@@ -2,15 +2,13 @@
 
 ## Local Gmail setup
 
-1. Open the Git-ignored `config.local.php` in the project root.
+1. Open `config.local.php` in the project root. If it is missing, copy `config.example.php` to that name.
 2. Fill `mail.username` with the full sending Gmail address.
 3. Fill `mail.from_email` with that same address.
 4. Fill `mail.password` with a Google **App Password**, not your regular Google password. Remove the spaces Google displays between groups of characters.
-5. Keep `smtp.gmail.com`, port `587`, and encryption `tls`.
+5. Set `mail.transport` to `smtp`, `mail.host` to `smtp.gmail.com`, `mail.port` to `587` and `mail.encryption` to `tls`.
 
 Google App Passwords require 2-Step Verification and may not be available on some managed or protected accounts. Google instructions: https://support.google.com/accounts/answer/185833
-
-The file is already prepared locally with blank credentials. It is never committed. Teammates can copy `config.example.php` to `config.local.php`, set `mail.transport` to `smtp`, and supply their own credentials.
 
 ## Link origin
 

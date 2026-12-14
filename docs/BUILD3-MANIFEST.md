@@ -1,54 +1,27 @@
-# Build 3 manifest — implementation and verification snapshot
+# Build 3 manifest
 
-Repository: https://github.com/audreane20/TableQuest. Shared branch: `build3`.
-Inspected base commit: `1af0f6c6bfd6ea5db9eef2151eb5e0e2683ceeb8`.
-This packet describes **uncommitted working-tree changes** on that base. It is not a frozen/submitted release candidate. No commit, push, tag, teacher-access check, LEA submission or deployed validation is claimed.
+Kiara Bartuccio and Audréane Deschênes · [TableQuest](https://github.com/audreane20/TableQuest) · Branch `build3`
 
-Authors: Kiara Bartuccio and Audréane Deschênes. Assistant implementation assistance; human contributor/reviewer sign-off remains pending. Build 2 baseline: [manifest](BUILD2-MANIFEST.md). Existing GET routes and pages remain in place.
+We used AI assistance during implementation. This record covers the November 2026 work based on commit `1af0f6c6bfd6ea5db9eef2151eb5e0e2683ceeb8`. See the [Build 2 manifest](BUILD2-MANIFEST.md) for the earlier catalogue work and the [D4 evidence](D4-EVIDENCE.md) for later checks on the combined site.
 
-| ID | Requirement / change | State and evidence | Remaining work / ownership |
-|---|---|---|---|
-| B3-01 / B2-01 | Preserve existing reads/pages | Existing 453-check application suite, catalogue/API suites and full-entry-point HTTP regression executed; original bare games array preserved | No claim of a fresh human browser review of every page |
-| B3-02 / B2-02 | Complete planned reservation and order operations | Added owned reservation GET/list/POST/PUT/DELETE; own order GET/list; cart GET/PUT; quote POST then order POST; planned location-games GET | Archived planning draft field names/statuses were superseded by the implemented contract. No arbitrary client `userId` is accepted. Order creation consumes the signed-in cart through a reviewed quote, rather than accepting client prices or an owner ID |
-| B3-03 / B2-03 | Collection controls | Owned SQL counts, bounded SQL pagination, date/status filters, preserved links, stable descending IDs; existing game/location controls retained | Offset drift remains possible. Location catalogue collection and location-games membership read materialize rows; no large-dataset performance claim |
-| B3-04 / B2-04, B2-07 | Identity/roles/CSRF/ownership | Existing password-hashed cookie login retained. New customer session/CSRF bootstrap; no role or owner from payload. Cross-user resources return 404; absent identity 401; role/CSRF denial 403. Real separate-cookie HTTP checks included | Production HTTPS/cookie/reverse-proxy configuration still needs deployed verification. Partner concurrency changes must preserve these checks |
-| B3-05 / B2-05 | JSON/XML/YAML and safe middleware | Automated tests exercise nine input/output pairs for reservation CRUD, cart and quote/confirm order flow. Actual response schemas checked against OpenAPI. XML empty objects fixed; empty OPTIONS no longer decoded as JSON; application JSON logs redact path identifiers and omit bodies/secrets; no-store on API responses | User confirms the performed manual JSON/XML/YAML output checks returned their expected statuses; YAML was explicitly reported as 200 OK. No manual nine-pair matrix is claimed. Multipart game image upload remains the documented exception. Unversioned form routes retain their formats. Web-server/proxy logs require separate deployment review |
-| B3-06 | Integrity/recovery | Latest MariaDB suite: 325 checks, including observed two-process last-table and last-stock waits, one-winner SQL verification, losing-cart preservation and idempotent checkout retry. Booking transient/exhausted retry injection and guarded rollback added; application suite: 460 checks; HTTP regression: 85 | Administrator stock edits versus checkout, simultaneous hold acquisition, dedicated checkout retry-limit tests and broader real deadlock schedules remain unverified. See the current QA appendices for historical failures and polling correction |
-| B3-07 / B2-06 | Composition and practical consumers | Stored coordinates, location IDs beyond 1-3, API validation/save/readback and column upgrades implemented. ID-4 browser success and missing-coordinate fallback observed. Local provider transport suite: 65 checks covering success, malformed/missing/invalid data, 429, 503, oversized responses and actual timeout; booking/cancellation remain usable | Provider transport cases use a real local HTTP fixture, not live provider outages or actual quota exhaustion. Peer review and deployed client/provider behavior remain pending |
-| B3-08 | Contract/requests/evidence | Synchronized root/docs OpenAPI; separate Build 3 Postman collection; machine-readable SQLite, MariaDB and HTTP results; user-reported manual Postman checks recorded in the earlier Build 3 QA notes for November 14, 2026 (America/Toronto) | User checked the actual Postman statuses and confirmed that all listed performed manual checks matched expectations; YAML was explicitly reported as 200 OK. Other numeric statuses were not individually transcribed. No manual nine-pair matrix, Newman run or independent peer approval is claimed; the reported screenshot has not been inspected by the assistant |
-| B3-09 | Release/deployment packet | [Reproduction and deployment procedure](BUILD3-RELEASE.md); [D4 QA evidence](D4-EVIDENCE.md) | Reviewed final commit SHA, clean checkout reproduction, actual deployment URL/configuration, teacher access and submission receipt remain outstanding |
+## Requirements
 
-## Coordination boundaries
+| ID | What we built | How to check it |
+| --- | --- | --- |
+| B3-01 | Kept the original game reads and pages. The games endpoint returns an array when called without query parameters. | [Build 1 demo](BUILD1-GUIDE.md) |
+| B3-02 | Added reservation creation, updates and cancellation, cart updates, order quotes and confirmation, order history and games by location. | [Endpoint list](ENDPOINTS.md) |
+| B3-03 | Added date and status filters, page limits, counts and navigation links. We filter by account before counting or paging. | [Member API tests](../tests/build3.php) |
+| B3-04 | The session supplies the role and CSRF token. Requests for another customer's reservation or order return 404. | [Access rules](SECURITY-PLAN.md) and [HTTP results](responses/build3-http.json) |
+| B3-05 | Added member operations in JSON, XML and YAML. HEAD keeps the GET status and headers. Logs use request IDs and redact resource identifiers. | [Format matrix](REPRESENTATIONS.md) and [SQLite results](responses/build3-sqlite.json) |
+| B3-06 | Added transaction retries, rollback checks and protection against duplicate order confirmations. | [MariaDB concurrency results](responses/build3-mysql.json) |
+| B3-07 | Locations can store coordinates. The booking page still works if the forecast provider times out or returns invalid data. | [Weather tests](WEATHER.md) |
+| B3-08 | Updated the [API contract](openapi.yaml) and [Postman collection](TableQuest-Build3.postman_collection.json). | The automated tests cover all nine input and output format pairs. The manual checks covered selected requests, including a YAML response with status 200. |
+| B3-09 | Documented installation, the customer demo, database checks and deployment steps. | [Release guide](BUILD3-RELEASE.md) |
 
-### Current implementation update - November 16, 2026
+## What the tests cover
 
-The current working tree extends the earlier member-API snapshot: shared
-ReservationModel.php and OrderModel.php now include rollback/retry corrections;
-Weather.php has a transport seam used by local HTTP tests; location controllers,
-LocationModel.php and Database.php support stored coordinates and both existing
-location storage layouts. Review these files together with the generated
-contracts and tests when handing off to the partner. No commit, push, merge or
-deployment is claimed.
+The November 16 runs recorded 460 application checks, 271 SQLite checks, 325 MariaDB checks, 85 HTTP checks, 43 representation checks and 65 provider checks. Some suites share tests. The [D4 evidence index](D4-EVIDENCE.md) identifies which reports were refreshed later.
 
-Latest evidence: [325-check MariaDB report](responses/build3-mysql.json),
-[85-check HTTP report](responses/build3-http.json), and
-[65-check local provider report](responses/weather-provider.json).
-The 460-check application result and manual observations are recorded in
-[the D4 QA evidence](D4-EVIDENCE.md). Counts overlap; they are not a unique-check total.
-The SQLite suite was subsequently rerun by the user: 271 checks passed on
-November 16, 2026. The representation suite also passed 43 checks. Compare
-source hashes before attributing any saved result to later source edits.
+For the ownership test, one connection changes the reservation owner while another tries to edit it. The writer locks the reservation before replacing its slots and checks ownership again. After the reassignment commits, the original owner's edit fails and the slots stay intact. The other two concurrency tests cover the last table and the last item in stock.
 
-### Earlier implementation snapshot (historical boundaries)
-
-New files `MemberApiController.php` and `MemberApiModel.php` isolate member API work. Shared edits are limited to route registration in `public/index.php`, `ApiPolicy.php`, `CatalogApiController.php`, contract copies, Composer test commands and a test-harness hook. Existing `ReservationModel`, `AdminModel`, `OrderModel`, `ProfileModel`, `Weather`, booking scripts, checkout scripts, client and templates were not edited.
-
-The member API reuses existing checkout/cart/booking/cancellation models. Reservation PUT has a separate owned writer in MemberApiModel: it checks ownership under a MySQL row lock inside the transaction, updates with an ownership predicate, and rolls back slot replacement on failure. PUT no longer authorizes from a controller pre-read. Rollback is guarded and cannot mask the original exception; only duplicate claims at the slot INSERT are translated into fully booked. Alongside deterministic stale-owner checks, a two-process MariaDB regression now confirms an actual InnoDB lock wait during uncommitted ownership reassignment, then verifies stale-owner rejection and unchanged row/slots after commit. See the [latest affected-suite results](responses/build3-date-head-retest.txt) and [D4 QA evidence](D4-EVIDENCE.md). Other concurrent schedules and deadlock recovery remain pending; no general concurrent stress-test completion claim is made.
-
-No existing shared model changed. The new member writer's row-before-slot lock order is documented for the partner in the QA handoff; partner acknowledgment remains pending. Malformed-date and HEAD corrections now have [saved rerun evidence](responses/build3-date-head-retest.txt): application 453, SQLite 271, MariaDB 284 and HTTP 85 checks. The parsed redacted `safeLogSample` is in both member reports. [Composer preservation hashes](responses/build3-composer-preservation.json) confirm metadata, dependencies and generated files were unchanged during this correction. Other review/deployment requirements remain pending.
-
-## Build 2 remainders carried forward honestly
-
-Broader ownership QA now has focused automated evidence. Planned reservations/orders/location-membership routes now have implemented contracts. Stored-coordinate weather, controlled HTTP provider failures and specific simultaneous scarcity schedules now have the evidence described above. Broader performance/security review, other concurrent schedules, independent peer review and release/submission remain pending. Menus, user administration and other README product ideas are not represented as newly implemented versioned APIs merely because they appear in product scope.
-
-The November 27 QA report should contain subsequent defects, corrections and retests against the chosen snapshot. Plan the demonstration for December 2–4 and final report/user guide for December 10, 2026. These are supplied milestones, not completed submissions or scheduled automations.
+The tests leave several cases open, including staff stock edits during checkout, simultaneous stock holds and repeated checkout deadlocks. Offset pagination can shift when rows change between requests. The provider tests use a local server. Live deployment, independent review, teacher access and the LEA receipt require separate confirmation.

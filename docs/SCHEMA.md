@@ -47,6 +47,12 @@ erDiagram
         integer game_id PK
         integer quantity
     }
+    checkout_holds {
+        integer user_id PK
+        integer game_id PK
+        integer quantity
+        integer expires_at
+    }
     favorites {
         integer user_id PK,FK
         integer game_id PK
@@ -88,7 +94,13 @@ erDiagram
         integer user_id FK
         varchar confirmation UK
         varchar checkout_token UK
-        text details "contact and accepted addresses, no card data"
+        text contact_name
+        text contact_email
+        text contact_phone
+        text contact_address
+        text contact_billing_address
+        text contact_method
+        text contact_language
         integer subtotal
         integer discount
         integer shipping
@@ -116,7 +128,7 @@ erDiagram
     }
 ```
 
-Only enforced foreign keys are drawn. Cart/favorite `game_id` references and reservation `owner_token` ownership are currently enforced by application code, not SQL foreign keys. Locations are stored in the locations table; the setup script can insert sample locations into an empty table. `auth_attempts` has indexes on identity/time and IP/time. The reservation-slot composite primary key prevents allocating the same table/time twice. User-dependent tables cascade on user deletion; reservation slots do not cascade.
+Only SQL foreign keys are drawn. Each checkout hold uses the customer and game IDs as its key and stores the quantity and expiry time. Cart/favorite `game_id` references and reservation `owner_token` ownership are currently enforced by application code, not SQL foreign keys. Locations are stored in the locations table; the setup script can insert sample locations into an empty table. `auth_attempts` has indexes on identity/time and IP/time. The reservation-slot composite primary key prevents allocating the same table/time twice. User-dependent tables cascade on user deletion; reservation slots do not cascade.
 
 ## Games and synthetic rows
 
@@ -137,7 +149,7 @@ In phpMyAdmin, inspect `SELECT id, name, price, stock, genre, deleted FROM games
 
 ## Updating an existing database
 
-The current USB database already uses the separate game columns. These steps are for an older teammate installation; do not reimport an empty schema over existing data.
+Use these steps for installations that still store game data in a JSON column. For a fresh database, follow the [setup instructions](../README.md).
 
 1. Back up the database in phpMyAdmin: Export → Quick → SQL.
 2. Pause catalogue edits and checkouts during the code/schema update.

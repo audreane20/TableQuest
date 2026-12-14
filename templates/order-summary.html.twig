@@ -1,10 +1,13 @@
 <h2>{{ t('checkout_summary') }}</h2>
-{% for item in summary.items %}<div class="profile-item"><strong>{{ item.name }}</strong>
-  <p>{{ item.quantity }} × {{ money(item.unit_price) }} =
-    {{ money(item.quantity * item.unit_price) }}</p>
-</div>{% endfor %}
+{% for item in summary.items %}
+  <div class="profile-item">
+    <strong>{{ item.name }}</strong>
+    <p>{{ item.quantity }} x {{ money(item.unit_price) }} = {{ money(item.quantity * item.unit_price) }}</p>
+  </div>
+{% endfor %}
 <p>{{ t('subtotal') }}: {{ money(summary.subtotal) }}</p>
-{% if summary.discount > 0 %}<p>{{ t('checkout_discount') }}: −{{ money(summary.discount) }}</p>
+{% if summary.discount > 0 %}
+  <p>{{ t('checkout_discount') }}: -{{ money(summary.discount) }}</p>
 {% endif %}
 <p>{{ t('checkout_shipping') }}: {{ money(summary.shipping) }}</p>
 <p>{{ t('checkout_gst') }}: {{ money(summary.gst) }}</p>

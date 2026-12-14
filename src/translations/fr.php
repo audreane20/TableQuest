@@ -196,11 +196,7 @@ return [
     'reservation_notes_optional' => 'Notes de réservation (facultatif)',
     'requests_hint' => 'Allergies, besoins d’accessibilité ou autres précisions (facultatif).',
     'reserve' => 'Réserver ma table',
-    'booking_note' =>
-        'Les réservations fictives durent 2 heures, pour 1 à 6 personnes, jusqu’à 90 jours à l’avance. Chaque adresse fictive ouvre tous les jours de 12 h à 22 h. La confirmation apparaît ici; l’envoi de courriels n’est pas connecté.',
     'weather' => 'Météo en terrasse',
-    'weather_note' =>
-        'La météo en direct est prévue. Aucune prévision n’est disponible dans cette version; la météo ne peut pas être garantie pour une réservation future.',
     'invalid_booking' =>
         'Vérifiez les champs. Choisissez un créneau futur dans les 90 jours, de 1 à 6 personnes et une adresse avec terrasse pour l’extérieur.',
     'fully_booked' => 'Ce créneau est complet. Choisissez une autre heure ou une autre adresse.',
@@ -216,30 +212,19 @@ return [
     'no_patio' => 'Tables à l’intérieur seulement',
     'patio' => 'Terrasse',
     'accessible' => 'Entrée accessible',
-    'sample_address' => 'Adresse fictive pour le prototype',
     'hours' => 'Tous les jours · 12 h–22 h',
     'location_intro' => 'Une table de quartier, un nouveau jeu préféré.',
     'menus_intro' => 'La bonne compagnie mérite de bons plats.',
     'menu_note' =>
-        'Menu fictif · Signalez vos allergies à l’équipe avant de commander. Les ingrédients et allergènes seront ajoutés avant le lancement.',
+        'Menu fictif · Signalez vos allergies lors de la réservation. Les descriptions indiquent seulement les principaux ingrédients.',
     'lunch' => 'Dîner',
     'dinner' => 'Souper',
     'drinks' => 'Boissons',
     'about_text' =>
         'TableQuest réunit un café ludique et une boutique de jeux de société. Créé par Kiara Bartuccio et Audréane Deschênes, ce projet étudiant bilingue s’inspire de l’expérience sociale de Randolph, avec sa propre identité.',
-    'roadmap' => 'La suite du projet',
-    'roadmap_text' =>
-        'Paiement hébergé sécurisé, confirmations par courriel, météo en direct, gestion des stocks et tableau de bord administrateur.',
     'faq' => 'FAQ',
-    'faq_q' => 'Puis-je acheter un jeu ou réserver un vrai restaurant?',
-    'faq_a' =>
-        'Il s’agit d’un prototype étudiant fonctionnel avec des données fictives. Le panier, les favoris et les réservations fictives sont enregistrés dans votre compte dans la base de données.',
     'policies' => 'Politiques',
-    'policies_text' =>
-        'Ce prototype étudiant accepte seulement des commandes sans prélèvement de paiement. Utilisez des coordonnées et cartes fictives. Aucun paiement ni envoi réel.',
     'contact' => 'Contact',
-    'contact_text' =>
-        'Les coordonnées du service à la clientèle et le formulaire de contact seront ajoutés avant le lancement.',
     'not_found' => 'Cette table n’est pas encore prête.',
     'not_found_text' => 'Cette page est introuvable. Retournons aux jeux.',
     'error' => 'Une erreur est survenue. Réessayez dans quelques instants.',
@@ -264,8 +249,6 @@ return [
     'auth_register_intro' => 'Créez votre compte TableQuest et retrouvez toutes vos réservations.',
     'password' => 'Mot de passe',
     'password_confirmation' => 'Confirmer le mot de passe',
-    'auth_password_rule' =>
-        'Utilisez un mot de passe de 12 à 72 octets (généralement de 12 à 72 caractères).',
     'auth_password_mismatch' => 'Les mots de passe ne correspondent pas.',
     'auth_invalid_fields' => 'Entrez votre nom et une adresse courriel valide.',
     'auth_invalid_login' => 'L’adresse courriel ou le mot de passe est incorrect.',
@@ -281,11 +264,7 @@ return [
         'Votre prochaine soirée commence ici. Gérez vos réservations et découvrez de nouveaux jeux.',
     'auth_reservations_note' =>
         'Les réservations faites en étant connecté sont enregistrées dans votre compte, y compris celles de ce navigateur rattachées lors de votre connexion.',
-    'auth_session_cart' =>
-        'Votre panier et vos favoris sont enregistrés dans votre compte et restent disponibles après la déconnexion.',
     'auth_member_since' => 'Membre depuis',
-    'auth_email_note' =>
-        'La vérification et la réinitialisation du mot de passe par courriel ne sont pas encore disponibles.',
     'login_required' =>
         'Connectez-vous ou créez un compte pour enregistrer votre panier, vos favoris et vos réservations. Une fois connecté, choisissez votre jeu ou votre table pour continuer.',
     'profile_saved' =>
@@ -346,17 +325,15 @@ Les réservations durent 2 heures, pour 1 à 6 personnes, jusqu’à 90 jours à
     'hours_weekdays' => 'Lundi–jeudi · 12 h–22 h',
     'hours_weekend' => 'Vendredi–samedi · 12 h–23 h',
     'hours_sunday' => 'Dimanche · 12 h–22 h',
-    'sample_hours' => 'Heures illustratives pour ce projet étudiant.',
     'menu_photo_alt' =>
         'Table de café illustrative avec sandwich, bol du jardin, nachos et boissons',
-    'menu_photo_note' => 'Image illustrative; les plats peuvent différer du menu fictif.',
     'alcoholic_drinks' => 'Boissons alcoolisées',
     'about_cafe_title' => 'Une table pour tous',
     'about_cafe_text' =>
         'Choisissez une adresse fictive à Montréal ou à Québec, réservez une séance de deux heures et indiquez si vous préférez un endroit tranquille, une fenêtre ou la bibliothèque de jeux. Le café est un prototype.',
     'about_shop_title' => 'Des jeux à découvrir',
     'about_shop_text' =>
-        'Parcourez des jeux de stratégie, de famille et d’ambiance. Enregistrez des favoris et remplissez votre panier avec votre compte. Les commandes et paiements ne sont pas disponibles.',
+        'Parcourez les jeux de stratégie, de famille et d’ambiance. Ajoutez vos favoris, passez une commande d’essai et suivez son état dans votre compte. Le paiement est simulé.',
     'about_project_title' => 'À propos du projet',
     'about_project_text' =>
         'Kiara Bartuccio et Audréane Deschênes ont créé TableQuest comme projet étudiant bilingue. Les adresses, disponibilités, prix et plats sont des exemples; aucun restaurant réel n’est représenté.',
@@ -396,15 +373,15 @@ Les réservations durent 2 heures, pour 1 à 6 personnes, jusqu’à 90 jours à
     'policy_title5' => 'Repas et alcool',
     'policy_text5' =>
         'Les plats, ingrédients et prix sont des exemples. Les boissons alcoolisées ne constituent pas une offre de vente. Les allergènes devront être vérifiés avant tout vrai service.',
-    'contact_intro' => 'Voici comment vous orienter dans le prototype TableQuest.',
-    'contact_help_title' => 'Questions sur l’expérience',
+    'contact_intro' =>
+        'Une question sur une réservation ou une commande? Consultez la FAQ ou utilisez le formulaire ci-dessous.',
+    'contact_help_title' =>
+        'Questions fréquentes',
     'contact_help_text' =>
-        'La FAQ répond aux questions courantes sur les réservations, le menu, les comptes et la boutique. Aucune boîte de soutien surveillée n’est reliée à ce projet étudiant.',
+        'La FAQ porte sur les réservations, les places, les commandes en ligne et le menu fictif. Ce projet étudiant n’a pas d’équipe de soutien attitrée.',
     'contact_visit_title' => 'Explorer les adresses fictives',
     'contact_visit_text' =>
         'Découvrez les adresses fictives de Montréal et de Québec, les heures illustratives, les renseignements d’accessibilité et la disponibilité des terrasses.',
-    'contact_sample_note' =>
-        'Ne vous rendez pas aux adresses fictives et n’utilisez pas ce site pour des demandes urgentes.',
     'sides' => 'Accompagnements',
     'desserts' => 'Desserts',
     'signature_dish' => 'Plat signature',
@@ -469,8 +446,6 @@ Les réservations durent 2 heures, pour 1 à 6 personnes, jusqu’à 90 jours à
     'checkout_card_hint' => 'Les données de carte ne sont pas conservées.',
     'checkout_card_number' => 'Numéro de carte (16 chiffres)',
     'checkout_card_expiry' => 'Expiration (MM/AA)',
-    'checkout_card_ack' =>
-        'Je comprends qu’aucun paiement n’est prélevé et j’utilise une carte de test.',
     'checkout_card_invalid' =>
         'Saisissez un numéro de carte de 16 chiffres, une expiration MM/AA actuelle ou future et un CVV de 3–4 chiffres. Saisissez de nouveau la carte après correction.',
     'checkout_address_search' => 'Rechercher une adresse canadienne',
@@ -496,8 +471,6 @@ Les réservations durent 2 heures, pour 1 à 6 personnes, jusqu’à 90 jours à
     'email_skipped' => 'Ignoré — accès administrateur retiré',
     'email_customer' => 'Client',
     'email_admin' => 'Administrateur',
-    'orders_admin_note' =>
-        'Les 200 dernières commandes. Vérifiez les articles et mettez à jour la préparation.',
     'checkout_google_notice' =>
         'Saisissez votre adresse ci-dessous ou utilisez la recherche lorsqu’elle est disponible. Les recherches sont envoyées à Google Maps.',
     'checkout_gst' => 'TPS (5 %)',

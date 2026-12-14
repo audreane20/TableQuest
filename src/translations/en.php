@@ -192,11 +192,7 @@ return [
     'reservation_notes_optional' => 'Reservation notes (optional)',
     'requests_hint' => 'Allergies, accessibility needs, or something we should know (optional).',
     'reserve' => 'Reserve my table',
-    'booking_note' =>
-        'Sample reservations last 2 hours, for 1–6 guests, up to 90 days ahead. Every sample location opens daily, 12:00–22:00. Confirmation is shown here; email delivery is not connected.',
     'weather' => 'Patio weather',
-    'weather_note' =>
-        'Live weather is planned. No forecast is available in this starter; weather cannot be guaranteed for a future reservation.',
     'invalid_booking' =>
         'Please check all fields. Choose a future slot within 90 days, 1–6 guests, and a location with a patio if booking outside.',
     'fully_booked' => 'That slot is full. Please choose another time or location.',
@@ -212,30 +208,19 @@ return [
     'no_patio' => 'Indoor tables only',
     'patio' => 'Patio',
     'accessible' => 'Accessible entrance',
-    'sample_address' => 'Fictional address for the prototype',
     'hours' => 'Daily · 12:00–22:00',
     'location_intro' => 'A neighbourhood table, a new favourite game.',
     'menus_intro' => 'Good company deserves good food.',
     'menu_note' =>
-        'Sample menu · Tell the team about allergies before ordering. Ingredient and allergen details will be added before launch.',
+        'Sample menu · Please mention any allergies when booking. The descriptions list only the main ingredients.',
     'lunch' => 'Lunch',
     'dinner' => 'Dinner',
     'drinks' => 'Drinks',
     'about_text' =>
         'TableQuest brings a board game café and an online game shop together. Created by Kiara Bartuccio and Audréane Deschênes, this bilingual student project takes inspiration from the social experience of Randolph, with its own identity.',
-    'roadmap' => 'What’s coming next',
-    'roadmap_text' =>
-        'Secure hosted checkout, email confirmations, live weather, inventory management and an admin dashboard.',
     'faq' => 'FAQs',
-    'faq_q' => 'Can I buy a game or book a real restaurant?',
-    'faq_a' =>
-        'This is a working student prototype using sample data. Cart items, favorites and sample reservations are saved to your account in the database.',
     'policies' => 'Policies',
-    'policies_text' =>
-        'This student prototype accepts orders without payment collection. Use test contact and card details. No real payment or shipment occurs.',
     'contact' => 'Contact',
-    'contact_text' =>
-        'Customer support contact details and the contact form will be added before launch.',
     'not_found' => 'This table hasn’t been set yet.',
     'not_found_text' => 'We couldn’t find that page. Let’s get you back to the games.',
     'error' => 'Something went wrong. Please try again shortly.',
@@ -259,7 +244,6 @@ return [
     'auth_register_intro' => 'Create your TableQuest account and keep your reservations together.',
     'password' => 'Password',
     'password_confirmation' => 'Confirm password',
-    'auth_password_rule' => 'Use a password between 12 and 72 bytes (usually 12–72 characters).',
     'auth_password_mismatch' => 'The passwords do not match.',
     'auth_invalid_fields' => 'Enter your name and a valid email address.',
     'auth_invalid_login' => 'The email address or password is incorrect.',
@@ -275,10 +259,7 @@ return [
         'Your next game night starts here. Manage your reservations and explore something new.',
     'auth_reservations_note' =>
         'Reservations made while signed in are saved to your account, including bookings attached from this browser when you logged in.',
-    'auth_session_cart' =>
-        'Your cart and wishlist are saved to your account and remain available after you log out.',
     'auth_member_since' => 'Member since',
-    'auth_email_note' => 'Email verification and password reset by email are not available yet.',
     'login_required' =>
         'Please log in or create an account to save your cart, favorites and reservations. After signing in, choose your game or table to continue.',
     'profile_saved' =>
@@ -336,16 +317,14 @@ Reservations last 2 hours, for 1–6 guests, up to 90 days ahead.',
     'hours_weekdays' => 'Monday–Thursday · 12:00–22:00',
     'hours_weekend' => 'Friday–Saturday · 12:00–23:00',
     'hours_sunday' => 'Sunday · 12:00–22:00',
-    'sample_hours' => 'Illustrative hours for this student project.',
     'menu_photo_alt' => 'Illustrative café table with a sandwich, garden bowl, nachos and drinks',
-    'menu_photo_note' => 'Illustrative image; dishes may differ from the sample menu.',
     'alcoholic_drinks' => 'Alcoholic drinks',
     'about_cafe_title' => 'A table for everyone',
     'about_cafe_text' =>
         'Choose a sample Montréal or Québec location, reserve a two-hour game session, and tell us if you prefer a quieter spot, a window, or a seat near the game library. The café experience is a prototype.',
     'about_shop_title' => 'Games to discover',
     'about_shop_text' =>
-        'Browse strategy, family, and party games. Save favorites and build a cart with your account. Orders and payments are not available in this version.',
+        'Browse strategy, family and party games, save your favourites and place a test order. You can follow its status in your account. Checkout uses a simulated payment.',
     'about_project_title' => 'About this project',
     'about_project_text' =>
         'Kiara Bartuccio and Audréane Deschênes created TableQuest as a bilingual student project. Locations, availability, prices, and menu items are examples; no real restaurant is represented.',
@@ -385,15 +364,15 @@ Reservations last 2 hours, for 1–6 guests, up to 90 days ahead.',
     'policy_title5' => 'Food and alcohol',
     'policy_text5' =>
         'Menu items, ingredients, and prices are examples. Alcoholic drink listings do not constitute an offer to sell alcohol. Allergen information must be verified before any real service.',
-    'contact_intro' => 'Here is how to get oriented in the TableQuest prototype.',
-    'contact_help_title' => 'Questions about the experience',
+    'contact_intro' =>
+        'Have a question about a booking or an order? Check the FAQs or use the form below.',
+    'contact_help_title' =>
+        'Frequently asked questions',
     'contact_help_text' =>
-        'Find answers to common booking, menu, account, and shopping questions in the FAQs. A monitored support inbox is not connected to this student project.',
+        'The FAQs cover reservations, seating, online orders and the sample menu. This student project has no dedicated support team.',
     'contact_visit_title' => 'Explore sample locations',
     'contact_visit_text' =>
         'See the fictional Montréal and Québec locations, sample opening hours, accessibility notes, and patio availability.',
-    'contact_sample_note' =>
-        'Please do not travel to the sample addresses or use this site for urgent requests.',
     'sides' => 'Sides',
     'desserts' => 'Desserts',
     'signature_dish' => 'Signature dish',
@@ -460,7 +439,6 @@ Reservations last 2 hours, for 1–6 guests, up to 90 days ahead.',
     'checkout_card_hint' => 'Card details are not saved.',
     'checkout_card_number' => 'Card number (16 digits)',
     'checkout_card_expiry' => 'Expiry (MM/YY)',
-    'checkout_card_ack' => 'I understand no payment is collected and I am using test card details.',
     'checkout_card_invalid' =>
         'Enter a 16-digit card number, a current or future MM/YY expiry and a 3–4 digit CVV. Re-enter card details after correcting the form.',
     'checkout_address_search' => 'Search for a Canadian street address',
@@ -485,7 +463,6 @@ Reservations last 2 hours, for 1–6 guests, up to 90 days ahead.',
     'email_skipped' => 'Skipped — admin access removed',
     'email_customer' => 'Customer',
     'email_admin' => 'Administrator',
-    'orders_admin_note' => 'Latest 200 orders. Review items and update fulfilment status.',
     'checkout_google_notice' =>
         'Enter your address below, or use search when available. Address searches are sent to Google Maps.',
     'checkout_gst' => 'GST (5%)',

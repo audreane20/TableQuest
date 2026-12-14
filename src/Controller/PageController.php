@@ -136,9 +136,15 @@ final class PageController
         if (!in_array($page, ['locations', 'menus', 'about', 'faq', 'policies', 'contact'], true)) {
             return $this->render($response->withStatus(404), 'error', ['message' => 'not_found']);
         }
+        if ($page === 'menus') {
+            return $this->render($response, 'menus', [
+                'page' => $page,
+                'menu' => require __DIR__ . '/../menu.php',
+            ]);
+        }
         return $this->render(
             $response,
-            $page === 'locations' || $page === 'menus' ? $page : 'info',
+            $page === 'locations' ? 'locations' : 'info',
             ['page' => $page],
         );
     }

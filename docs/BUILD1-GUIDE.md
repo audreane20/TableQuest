@@ -17,6 +17,8 @@ The saved Postman collection also passed **all 4 requests and 12 assertions** us
 
 Browser verification: six game buttons displayed; Catan selected and displayed with 200; unknown ID displayed 404 and a useful message; isolated empty page displayed 200 and “No games available.” Both endpoints reflected a temporary fixture-only name change, proving database-backed reads. The original fixture was restored in a `finally` block, checked against the original rows, and fetched again. The configured application database was not changed. MySQL execution is not part of this verification.
 
+The [empty MySQL schema](../db/tablequest-build1-empty.sql) reproduces the original Build 1 empty-list case. The two-server demo below uses SQLite.
+
 ## Start reproducible demo servers
 
 From the repository root, initialize **dedicated, disposable** databases. This resets only `var/build1/populated.sqlite` and `var/build1/empty.sqlite`; never use these fixtures for real accounts or purchases.

@@ -1,6 +1,5 @@
--- TableQuest: the single schema for reservations, accounts, carts, favorites and email security.
--- Import this file directly in phpMyAdmin. Existing rows are preserved.
--- The local SQLite connection adapts this same schema automatically.
+-- Build 1 fixture for GET /api/v1/games with an empty catalogue.
+-- For the full application, import tablequest-phpmyadmin.sql.
 CREATE DATABASE IF NOT EXISTS tablequest_build1_empty CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE tablequest_build1_empty;
 CREATE TABLE IF NOT EXISTS reservations (

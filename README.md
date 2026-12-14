@@ -226,3 +226,4 @@ Games now use separate columns and a game_locations membership table. Existing d
 Read [the representation matrix](docs/REPRESENTATIONS.md), [the security plan](docs/SECURITY-PLAN.md) and [the current test record](docs/BUILD2-VERIFICATION.md). The Word demonstration guide is supplied separately. Email setup remains available in [EMAIL_SETUP.md](docs/EMAIL_SETUP.md) and [BREVO_SETUP.md](docs/BREVO_SETUP.md); the editable templates remain in docs/email-templates.
 
 Run composer install after pulling these changes because Symfony YAML is now a locked dependency. Do not install development changes directly over a submitted build. Commit the new model/controller files together with their updated callers when preparing the reviewed release.
+

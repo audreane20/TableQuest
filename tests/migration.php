@@ -1,11 +1,22 @@
 <?php
+// The MySQL setup should still work if we change or remove the SQL comments.
+$schemaSql = file_get_contents(__DIR__ . '/../db/tablequest-phpmyadmin.sql');
+$checkoutSql = \App\Model\Database::mysqlCheckoutSchema(preg_replace('/^[ \t]*--.*$/m', '', $schemaSql));
+check(
+    str_starts_with($checkoutSql, 'CREATE TABLE IF NOT EXISTS locations') &&
+    str_contains($checkoutSql, 'CREATE TABLE IF NOT EXISTS orders') &&
+    str_contains($checkoutSql, 'CREATE TABLE IF NOT EXISTS checkout_holds') &&
+    !preg_match('/^\s*(CREATE DATABASE|USE)\b/im', $checkoutSql),
+    'MySQL checkout setup should start at locations and stay in the configured database',
+);
+
 // Start with the old SQLite layout and make sure adding phone numbers keeps the existing rows.
 $migrationFile = tempnam(sys_get_temp_dir(), 'tq-phone-');
 $oldDatabase = new \PDO('sqlite:' . $migrationFile);
 $oldSchema = preg_replace(
     "/^ phone VARCHAR\\(30\\) NOT NULL DEFAULT '',\\r?\\n/m",
     '',
-    file_get_contents(__DIR__ . '/../db/tablequest-phpmyadmin.sql'),
+    $schemaSql,
 );
 $oldSchema = preg_replace('/^ contact_\w+ (?:LONGTEXT|TEXT),\r?\n/m', '', $oldSchema);
 $oldDatabase->exec(\App\Model\Database::sqliteSchema($oldSchema));

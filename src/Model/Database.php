@@ -33,7 +33,10 @@ final class Database
         self::ensurePhoneColumns($pdo);
         if ($pdo->getAttribute(PDO::ATTR_DRIVER_NAME) === 'mysql') {
             $schema = file_get_contents(__DIR__ . '/../../db/tablequest-phpmyadmin.sql');
-            $pdo->exec(explode('-- CHECKOUT TABLES', $schema, 2)[1]);
+            if ($schema === false) {
+                throw new \RuntimeException('Could not read db/tablequest-phpmyadmin.sql.');
+            }
+            $pdo->exec(self::mysqlCheckoutSchema($schema));
         }
         PayloadSchema::requireNormalized($pdo);
         $locationColumns = $pdo->query(
@@ -137,6 +140,16 @@ final class Database
                 );
             }
         }
+    }
+
+    // Start at locations so we skip the demo database name and keep the configured connection.
+    public static function mysqlCheckoutSchema(string $sql): string
+    {
+        $start = '/^[ \t]*CREATE\s+TABLE\s+IF\s+NOT\s+EXISTS\s+`?locations`?\s*\(/im';
+        if (!preg_match($start, $sql, $match, PREG_OFFSET_CAPTURE)) {
+            throw new \RuntimeException('Missing locations table definition in db/tablequest-phpmyadmin.sql.');
+        }
+        return substr($sql, $match[0][1]);
     }
 
     // The local tests use the same table definitions with a few changes for SQLite.

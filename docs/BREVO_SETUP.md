@@ -1,6 +1,6 @@
-# Brevo saved-template connection
+# Brevo email templates
 
-The application supports `mail.transport = brevo`. It uses the sender and subject saved in each Brevo template, sending one recipient per request. The default template IDs are in `config.example.php`:
+Set `mail.transport` to `brevo` to send one message per recipient. Brevo uses the sender and subject from each saved template. These are the default template IDs in `config.example.php`.
 
 | Type | English | French |
 | --- | --- | --- |

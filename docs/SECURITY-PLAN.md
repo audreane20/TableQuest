@@ -2,9 +2,9 @@
 
 ## Roles and ownership
 
-Guests may read public games, locations and outing forecasts. Customers sign in with the existing cookie session and manage their own account, cart, wishlist, orders and reservations. Administrators additionally manage catalogue records. The API obtains administrator membership from the current server-side user; it does not trust a role sent in the body.
+Guests can browse games, look up cafés and check the patio forecast. Once customers sign in, their session identifies which cart, wishlist, bookings and orders they can use.
 
-Games and locations are shared catalogue resources rather than customer-owned records. Their writes and game editor reads require administrator access. Existing customer order and reservation operations keep their ownership checks. The [QA evidence](D4-EVIDENCE.md) covers ownership and concurrent updates.
+Only staff can open the game editor or change games and locations. We check the account on the server, so adding an admin role to a request won’t grant access. We tested ownership with two customer accounts and also checked simultaneous edits. The results are in [D4 QA evidence](D4-EVIDENCE.md).
 
 ## Route policy
 

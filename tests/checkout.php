@@ -247,9 +247,15 @@ check(
         str_contains((string) $response->getBody(), 'Place order'),
     'Review page failed',
 );
+// A random checkout token can contain 4242. Check the actual fields and card number.
+$sessionData = serialize($_SESSION);
+foreach (array_keys($card) as $field) {
+    check(!str_contains($sessionData, $field), "Checkout kept $field in the session");
+}
 check(
-    !str_contains(serialize($_SESSION), '4242') && !str_contains(serialize($_SESSION), 'card_cvv'),
-    'Card saved in session',
+    !str_contains(str_replace([' ', '-'], '', $sessionData), str_replace(' ', '', $card['card_number'])) &&
+    !str_contains($sessionData, serialize('4242')),
+    'Checkout kept the demo card number in the session',
 );
 $confirm = [
     'csrf' => 'checkout-csrf',
@@ -517,11 +523,11 @@ foreach (['en', 'fr'] as $locale) {
             'Wrong order template',
         );
         check(
-            !isset($params['card_number'], $params['card_cvv']) &&
+            array_intersect_key($params, $card) === [] &&
                 ($isAdmin
                     ? !isset($params['total']) && !isset($params['items'][0]['unit_price'])
                     : isset($params['total'], $params['items'][0]['unit_price'])),
-            'Brevo financial parameter scope incorrect',
+            'Check which payment and price fields each order email receives',
         );
     }
 }

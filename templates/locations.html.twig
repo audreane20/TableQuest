@@ -1,10 +1,9 @@
 {% extends 'base.html.twig' %}
-{% block title %}{{ t('locations') }}{% endblock %}
+{% block title %}{{ lang == 'en' ? t('locations')|title : t('locations') }}{% endblock %}
 {% block content %}<section class="container section">
   <div class="eyebrow">{{ t('locations') }}</div>
   <h1 class="page-title">{{ t('location_intro') }}</h1>
   <p class="lead">{{ t('visit_text') }}</p>
-  {# Each café links to the shop with its own location filter already selected. #}
   <div class="locations-grid">{% for location in locations %}<article class="location-card"
       id="location-{{ location.id }}">
       <div class="location-art {{ location.color }}">
@@ -18,7 +17,7 @@
         <div class="chips">
           <span>{{ location.patio ? t('patio') : t('no_patio') }}</span><span>{{ t('accessible') }}</span>
         </div><a class="underlined"
-          href="{{ url('/shop') }}?location={{ location.id }}">{{ t('available_at') }} →</a>
+          href="{{ url('/shop') }}?location={{ location.id }}">{{ t('available_at') }}</a>
       </div>
     </article>{% endfor %}</div>
 </section>{% endblock %}

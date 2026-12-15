@@ -35,6 +35,7 @@ final class GameSchema
             $sqlite ? 'name' : 'Field',
         );
     }
+
     public static function migrate(PDO $db): int
     {
         $columns = self::columns($db);

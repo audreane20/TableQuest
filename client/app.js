@@ -324,8 +324,8 @@ async function loadCollection(resource) {
 
     document.getElementById(`${resource}-page`).textContent =
       `Page ${metadata.current_page} of ` +
-      `${Math.max(1, metadata.total_pages)} ` +
-      `— Total: ${metadata.total_items}`;
+      `${Math.max(1, metadata.total_pages)}. ` +
+      `Total: ${metadata.total_items}`;
 
     previous.disabled = metadata.current_page <= 1;
 

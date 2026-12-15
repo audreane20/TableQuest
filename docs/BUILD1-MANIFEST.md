@@ -1,6 +1,6 @@
 # Build 1 release manifest
 
-Based on the course guide supplied on 2026-10-12. Build 1 is due **2026-10-14**; Build 2 **2026-10-29**; Build 3 **2026-11-19**. Implementation is cumulative.
+Each build added to the previous one. The October 12 course guide gave us three deadlines in 2026. Build 1 was due October 14, Build 2 on October 29 and Build 3 on November 19.
 
 ## Snapshot and submission
 

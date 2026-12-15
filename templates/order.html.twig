@@ -1,5 +1,5 @@
 {% extends 'base.html.twig' %}
-{% block title %}{{ t('checkout_confirmation') }}{% endblock %}
+{% block title %}{{ lang == 'en' ? 'Your Order Is Confirmed' : (t('checkout_confirmation')) }}{% endblock %}
 {% block content %}
 {# The same order page opens from My Orders and from the staff dashboard. #}
 {% if admin_orders %}
@@ -15,7 +15,7 @@
   <div class="cart-layout order-detail-layout">
     <div class="panel">
       <h2>{{ t('checkout_details') }}</h2>
-      <p>{{ order.details.name }}<br>{{ order.details.email }}; {{ order.details.phone }}</p>
+      <p>{{ order.details.name }}<br>{{ order.details.email }}<br>{{ order.details.phone }}</p>
       <p>{{ order.details.address }} {{ order.details.apartment }}<br>{{ order.details.city }},
         {{ order.details.province }} {{ order.details.postal }}<br>Canada</p>
       <p>{{ t('checkout_' ~ order.details.method) }}</p>

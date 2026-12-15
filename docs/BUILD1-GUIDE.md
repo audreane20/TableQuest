@@ -1,12 +1,12 @@
 # Build 1 demonstration guide
 
-Course deadline: **October 14, 2026**. See [release manifest](BUILD1-MANIFEST.md) for requirement mapping, ownership gaps, named later-build tasks, teacher access and LEA submission steps.
+Build 1 was due October 14, 2026. The [release manifest](BUILD1-MANIFEST.md) covers the requirements, team responsibilities, later builds, teacher access and LEA submission.
 
-## Verification — 2026-10-12
+## What we checked on October 12, 2026
 
-The local changes were tested on PHP 8.5.1 with SQLite. Existing regression suite: **234 checks passed**. Build 1 HTTP suite: **38 checks passed**. [Saved actual HTTP responses](responses/build1-current.json) include timestamps, expected/actual statuses, response bodies, and a matching database row.
+We ran the project with PHP 8.5.1 and SQLite. All 234 regression checks and 38 HTTP checks passed. The [saved responses](responses/build1-current.json) include the time, expected and actual status codes, response bodies and a matching database row.
 
-The saved Postman collection also passed **all 4 requests and 12 assertions** using Postman's Newman runner (zero failures). `swagger-cli validate docs/openapi.yaml` reported the OpenAPI description valid. PHP and JavaScript syntax checks and `git diff --check` passed.
+Newman passed all 4 Postman requests and 12 assertions. We also checked PHP and JavaScript syntax, ran `git diff --check` and validated the API with `swagger-cli validate docs/openapi.yaml`.
 
 | Case | Expected | Actual |
 |---|---|---|
@@ -15,13 +15,13 @@ The saved Postman collection also passed **all 4 requests and 12 assertions** us
 | Populated collection | 200 JSON array | 200; six games |
 | Empty collection | 200 JSON array | 200; [] |
 
-Browser verification: six game buttons displayed; Catan selected and displayed with 200; unknown ID displayed 404 and a useful message; isolated empty page displayed 200 and “No games available.” Both endpoints reflected a temporary fixture-only name change, proving database-backed reads. The original fixture was restored in a `finally` block, checked against the original rows, and fetched again. The configured application database was not changed. MySQL execution is not part of this verification.
+In the browser we saw six games, selected Catan, tried an unknown ID and checked the empty list. We temporarily renamed a game in the SQLite demo and saw the change in both the list and the individual result. The test restored the row in `finally` and checked it again. This run used only the demo databases.
 
 The [empty MySQL schema](../db/tablequest-build1-empty.sql) reproduces the original Build 1 empty-list case. The two-server demo below uses SQLite.
 
-## Start reproducible demo servers
+## Run the two demo servers
 
-From the repository root, initialize **dedicated, disposable** databases. This resets only `var/build1/populated.sqlite` and `var/build1/empty.sqlite`; never use these fixtures for real accounts or purchases.
+Run these commands from the project folder. They reset `var/build1/populated.sqlite` and `var/build1/empty.sqlite`. Use these databases for sample data only.
 
 ```powershell
 $php = 'E:/eCommerce/Wampoon/apps/php/php.exe'
@@ -61,7 +61,7 @@ Open [Swagger Editor](https://editor.swagger.io/), import `docs/openapi.yaml`, a
 
 ## Explain the data flow
 
-The demo script calls the collection or item URL. Slim routes the collection to `CatalogApiController::index()` and the item to `GameApiController::show()`. Both use `GameModel` to read active games. The page displays the JSON using `textContent`. [Schema and keys](SCHEMA.md)
+The demo script calls the collection or item URL. Slim routes the collection to `CatalogApiController::index()` and the item to `CatalogApiController::show()`. Both use `GameModel` to read active games. The page displays the JSON using `textContent`. [Schema and keys](SCHEMA.md)
 
 ## Project records
 

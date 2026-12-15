@@ -8,7 +8,7 @@ async function request(suffix, kind) {
     headers: { Accept: 'application/json' },
   });
   const data = await response.json();
-  el(kind + '-status').textContent = `${response.status}; ${response.headers.get('content-type')}`;
+  el(kind + '-status').textContent = `HTTP ${response.status} (${response.headers.get('content-type')?.split(';')[0]})`;
   el(kind + '-json').textContent = JSON.stringify(data, null, 2);
   return { response, data };
 }
@@ -17,7 +17,7 @@ async function show(id) {
   try {
     const { response, data } = await request('/' + encodeURIComponent(id), 'item');
     el('detail').textContent = response.ok
-      ? `${data.name}; #${data.id}; ${(data.priceCents / 100).toFixed(2)} CAD; ${data.genre}; Stock: ${data.stock}`
+      ? `${data.name} (#${data.id}) - ${(data.priceCents / 100).toFixed(2)} CAD, ${data.genre}, ${fr ? 'stock : ' : 'stock: '}${data.stock}`
       : fr
         ? 'Jeu introuvable. Essayez un autre identifiant.'
         : 'Game not found. Try another ID.';
@@ -34,7 +34,7 @@ async function list() {
     if (!response.ok || !Array.isArray(data)) throw new Error('Invalid list');
     // An empty list is a successful request too. Show the message without adding any rows.
     if (!data.length)
-      el('list-status').textContent += fr ? ' — Aucun jeu disponible.' : ' — No games available.';
+      el('list-status').textContent += fr ? ' - Aucun jeu disponible.' : ' - No games available.';
     for (const game of data) {
       const row = document.createElement('li');
       const button = document.createElement('button');

@@ -1,6 +1,6 @@
 # API request and response formats
 
-The same versioned resources return JSON, typed XML or YAML. Send `Accept: application/json`, `application/xml` or `application/yaml`. An absent Accept header defaults to JSON. Quality weights and wildcards are supported; unsupported responses return 406. Responses include `Vary: Accept` and `X-Request-ID`. DELETE success is 204 with no body in every format.
+Use `Accept` to choose the response format and `Content-Type` to tell the API what you sent. For example, you can send a stock change in XML and get the updated game back in JSON. If you leave out `Accept`, the API returns JSON. It also understands wildcards and preference weights. Responses include `Vary: Accept` and `X-Request-ID`.
 
 | Route group | Output | Input |
 |---|---|---|
@@ -11,15 +11,25 @@ The same versioned resources return JSON, typed XML or YAML. Send `Accept: appli
 | Game image POST | JSON XML YAML | multipart form data |
 | Games and locations DELETE | No success body | No request body |
 
-POST, PUT and PATCH use Content-Type independently from Accept. Canonical media types are application/json, application/xml and application/yaml. Charset parameters are accepted. Other body types return 415, malformed bodies return 400, bodies over 64 KiB return 413 and invalid resource fields return 422. Administrators must supply their session cookie and X-CSRF-Token for writes regardless of format.
+For a catalogue edit, send your admin session cookie and `X-CSRF-Token`. The supported formats are `application/json`, `application/xml` and `application/yaml`. You can include a charset.
 
-JSON stock example: `{"stock":7}`. YAML example:
+| Status | What to check |
+| --- | --- |
+| 400 | The API couldn’t parse the request. Check the syntax. |
+| 406 | The requested response format isn’t available. The error comes back as JSON. |
+| 413 | The body exceeds 64 KiB. |
+| 415 | The request uses an unsupported content type. |
+| 422 | The API could read the body, but a field failed validation. |
+
+## Set stock to seven
+
+In JSON, send `{"stock":7}`. In YAML, use the following field.
 
 ```yaml
 stock: 7
 ```
 
-XML uses an explicit type attribute to preserve integers, strings, booleans, arrays, objects and null. Requests have a `request` root; responses have a `response` root. Array children use `item`.
+In XML, the `type` attribute tells us whether a value is an integer, string, boolean, array, object or null. Use `request` for the outer tag when sending data. The API replies with `response` and uses `item` for each entry in an array.
 
 ```xml
 <request type="object">
@@ -29,16 +39,19 @@ XML uses an explicit type attribute to preserve integers, strings, booleans, arr
 
 A patio PATCH uses `<patio type="boolean">false</patio>`. A locations list inside game details uses `<locations type="array"><item type="integer">1</item></locations>`. All enclosing containers also need their type attribute. Duplicate XML fields, DTDs, entities and namespaces are rejected. YAML maps become objects; aliases and custom object tags are rejected. Keep YAML text quoted when a value should remain a string.
 
-Game price is CAD cents, from 0 through 10000000. Stock is from 0 through 100000. These limits also apply to the complete website editor. Fields are validated after decoding, so a quoted stock value is invalid in any format.
+We store prices in Canadian cents. The shop editor and API accept prices from 0 to 10,000,000 cents and stock from 0 to 100,000. The stock value must be an integer. For example, `"7"` is a string and fails validation.
 
-Unversioned website endpoints keep their existing contracts. The implemented endpoints are listed in [OpenAPI](openapi.yaml).
+## Where the checks happen
 
-Implementation: ApiPolicy negotiates and encodes output. Representation decodes bounded request bodies. CatalogApiController validates fields and calls the models. Symfony YAML handles YAML syntax without enabling PHP object deserialization. Reference: https://symfony.com/doc/7.4/components/yaml.html
+`Representation` reads the request body, `CatalogApiController` checks the fields and calls the models, and `ApiPolicy` formats the reply. We use [Symfony YAML](https://symfony.com/doc/7.4/components/yaml.html) with PHP object deserialization disabled. The [OpenAPI file](openapi.yaml) lists the versioned endpoints. Website routes outside the API keep their own formats.
 
-## Build 3 additions
+## Customer requests in Build 3
 
-Member session GET, own reservation/order collections and item GET, cart GET and location-games GET support all three outputs. Reservation POST/PUT, cart PUT, order quote POST and order confirmation POST support all nine independent input/output pairs. Reservation DELETE returns bodyless 204; cancelled rows remain readable in owned history. The member session endpoint is `/api/v1/session`; existing administrator `/client-session` is retained. Order confirmation accepts only a quote token from the same session, with idempotent retries. See the implemented OpenAPI schemas and [D4 QA evidence](D4-EVIDENCE.md) for the actual test boundaries.
+- Use `/api/v1/session` for customers and `/api/v1/client-session` for the admin client. Session details, orders, reservations, the cart and games at a café can come back in all three formats.
+- Creating or editing reservations, replacing a cart, requesting a quote and confirming an order support all nine input and output combinations. Confirm with the quote token from the same session. Sending the same token again returns the same order.
+- Cancelling a booking returns 204 with an empty body. The customer can still see the cancellation in their history.
+- Dates must be real calendar dates in `YYYY-MM-DD` format. A malformed query date, including a null byte, returns 400. A bad date in a valid body returns 422. Broken XML returns 400.
 
-XML now retains empty object/array distinctions; OPTIONS preflight and 204/304 responses skip representation serialization. Unacceptable Accept produces a safe JSON 406 fallback. Request logs redact versioned API path identifiers; no-store prevents caching session/member responses. Generated Postman requests are examples, not executed evidence.
+HEAD uses the same permissions, status and response headers as GET, even for errors. It sends no body and needs no CSRF token. OPTIONS preflight, 204 and 304 also skip body formatting. XML keeps empty objects separate from empty lists.
 
-HEAD on versioned GET routes retains GET authorization, status and negotiated headers with no body, including errors; member HEAD does not require CSRF. Member reservation dates require exact `YYYY-MM-DD` calendar values before PHP date parsing: malformed query dates (including NULs) return 400, and invalid body dates return 422. Invalid XML syntax remains 400, independently of field validation. The saved member reports include an actual parsed, redacted `safeLogSample` matched to its response request ID.
+We set `no-store` on session and member responses and remove record IDs from logged paths. The saved reports include a `safeLogSample` with the same request ID as the response. See [D4 QA evidence](D4-EVIDENCE.md) for the checks we ran. Postman examples are listed separately.

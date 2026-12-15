@@ -52,8 +52,7 @@ function app2(?array $user): Slim\App
     $app->post('/api/v1/{resource:games|locations}', [$api, 'update']);
     $app->map(['PUT', 'PATCH'], '/api/v1/{resource:games|locations}/{id:[0-9]+}', [$api, 'update']);
     $app->delete('/api/v1/{resource:games|locations}/{id:[0-9]+}', [$api, 'delete']);
-    $app->get('/api/v1/games/{gameId:[0-9]+}', [new App\Controller\GameApiController($db), 'show']);
-    $app->get('/api/v1/{resource:locations}/{id:[0-9]+}', [$api, 'show']);
+    $app->get('/api/v1/{resource:games|locations}/{id:[0-9]+}', [$api, 'show']);
     $app->get('/api/v1/outing', [new App\Controller\OutingController($fake), 'show']);
     $app->addRoutingMiddleware();
     $app->add(new App\Middleware\ApiPolicy());
@@ -94,22 +93,34 @@ function req2(
     ];
 }
 $games = req2('GET', '/api/v1/games')[1];
-check2(count($games) === 6 && array_is_list($games), 'Original populated GET returns array of six');
-check2(req2('GET', '/api/v1/games/1')[1] === $games[0], 'Original item agrees with list');
-check2(req2('GET', '/api/v1/games/999999')[0] === 404, 'Missing item returns 404');
+check2(count($games) === 6 && array_is_list($games), 'The demo starts with six games');
+check2(req2('GET', '/api/v1/games/1')[1] === $games[0], 'Game 1 matches the first game in the list');
+[$status, $missing] = req2('GET', '/api/v1/games/999999');
+check2($status === 404 && $missing === ['error' => 'Game not found'], 'A missing game returns the Build 1 error');
+[$status, $missing] = req2('GET', '/api/v1/locations/999999');
+check2($status === 404 && $missing === ['error' => 'Record not found.'], 'A missing café returns the location error');
+
+$cafes = req2('GET', '/api/v1/locations?sort=name&limit=1')[1];
+$nextCafe = req2('GET', $cafes['links']['next'])[1];
+check2(
+    count($cafes['data']) === 1 && $cafes['metadata']['total_items'] === 3 &&
+    $nextCafe['metadata']['current_page'] === 2 &&
+    strcasecmp($cafes['data'][0]['name'], $nextCafe['data'][0]['name']) < 0,
+    'The next link shows the second café in alphabetical order',
+);
 $page = req2('GET', '/api/v1/games?name=a&sort=stock&direction=desc&limit=1&page=1')[1];
-check2(count($page['data']) === 1, 'Filtered sorted pagination works');
+check2(count($page['data']) === 1, 'The first page contains one matching game');
 check2(
     str_contains($page['links']['next'], 'name=a') &&
         str_contains($page['links']['next'], 'sort=stock'),
-    'Next link preserves query',
+    'Next keeps the name filter and stock sort',
 );
 check2(
     req2('GET', $page['links']['next'])[1]['data'][0]['id'] !== $page['data'][0]['id'],
-    'Next page changes record',
+    'Page 2 shows a different game',
 );
-check2(req2('GET', '/api/v1/games?name=NO_MATCH')[1]['data'] === [], 'No matches gives empty data');
-check2(req2('GET', '/api/v1/games?page=99999')[1]['data'] === [], 'Beyond end gives empty data');
+check2(req2('GET', '/api/v1/games?name=NO_MATCH')[1]['data'] === [], 'An unmatched name returns an empty list');
+check2(req2('GET', '/api/v1/games?page=99999')[1]['data'] === [], 'A page past the end is empty');
 check2(
     req2('GET', '/api/v1/games?page=3&limit=2')[1]['links']['next'] === null,
     'Last page has no next link',
@@ -270,17 +281,17 @@ check2(
         $outing['degraded'] &&
         $outing['weather'] === null &&
         isset($outing['location']),
-    'Upstream failure preserves local data with warning',
+    'The café still appears with a warning when the forecast fails',
 );
 check2(req2('GET', '/api/v1/outing?location[]=1')[0] === 422, 'Invalid composite input rejected');
-check2(Catalog::seedLocations($db) === 0, 'Migration seed preserves existing locations');
+check2(Catalog::seedLocations($db) === 0, 'Seeding a second time leaves the cafés alone');
 $db->exec('DELETE FROM games');
 check2(req2('GET', '/api/v1/games')[1] === [], 'Original empty list stays []');
 $report = [
     'testedAt' => date(DATE_ATOM),
     'php' => PHP_VERSION,
     'database' => 'isolated SQLite in memory',
-    'mode' => 'Slim dispatch; deterministic weather fake, not live provider',
+    'mode' => 'Slim requests with a fixed weather response',
     'passed' => count($checks),
     'checks' => $checks,
 ];

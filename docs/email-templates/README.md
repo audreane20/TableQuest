@@ -5,7 +5,7 @@
 This folder contains English and French templates for orders, account links and reservation changes. The [Brevo setup guide](../BREVO_SETUP.md) lists the template IDs and recipients.
 
 1. Use sender name **TableQuest** and a sender address you have verified in Brevo.
-2. Name this template **TableQuest Order Confirmation — EN**.
+2. Name this template `TableQuest Order Confirmation - EN`.
 3. Subject: `Your TableQuest order {{ params.confirmation }}`
 4. Preview text: **Your order summary and delivery details.**
 5. Select **Add content → Start from scratch → HTML custom code**.

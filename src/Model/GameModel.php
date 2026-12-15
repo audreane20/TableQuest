@@ -37,6 +37,7 @@ final class GameModel
         $game['symbol'] = $symbols[hexdec($hash[1]) % count($symbols)];
         return $game;
     }
+
     public static function hydrate(PDO $db, array $row): array
     {
         foreach (['id', 'price', 'stock', 'age', 'deleted'] as $key) {
@@ -84,6 +85,7 @@ final class GameModel
         }
         return $games;
     }
+
     public static function find(PDO $db, int $id, bool $lock = false): ?array
     {
         $query = $db->prepare(
@@ -203,13 +205,6 @@ final class GameModel
         $count = $db->prepare('SELECT COUNT(*) FROM games WHERE ' . $condition);
         $count->execute($values);
         return ['rows' => $rows, 'total' => (int) $count->fetchColumn()];
-    }
-
-    public static function publicRows(PDO $db): array
-    {
-        return $db
-            ->query('SELECT id,name,price,genre,stock FROM games WHERE deleted=0 ORDER BY id')
-            ->fetchAll(PDO::FETCH_ASSOC);
     }
 
     public static function updateStock(PDO $db, int $id, int $stock): void

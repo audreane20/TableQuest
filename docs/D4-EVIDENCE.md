@@ -3,7 +3,7 @@
 - [QA plan](TableQuest_QA_Plan_.docx)
 - [QA report](TableQuest_QA_Report.docx)
 
-The Word report records the November 22 manual run and the later QA-32 weather fallback result. The automated runs below supplement that record. Their counts come from separate suites with overlapping coverage.
+We recorded the November 22 manual tests and the later QA-32 weather check in the Word report. The automated suites below share some tests, so adding their totals would count those checks twice.
 
 | QA plan coverage | Evidence included in this folder |
 | --- | --- |

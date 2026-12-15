@@ -36,12 +36,12 @@
             const button = document.createElement('button');
             button.type = 'button';
             button.className = 'button outline small';
-            button.textContent = `${customer.name}; ${customer.email}; ${customer.phone || ''}`;
+            button.textContent = [customer.name, customer.email, customer.phone].filter(Boolean).join(' - ');
             button.addEventListener('click', () => {
               ++customerVersion;
               for (const key of ['name', 'email', 'phone']) field(key).value = customer[key] || '';
               field('user_id').value = customer.id;
-              results.textContent = `${customer.name}; ${customer.email} ✓`;
+              results.textContent = `${customer.name} (${customer.email}) ✓`;
             });
             results.append(button);
           }

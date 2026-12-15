@@ -303,7 +303,7 @@ try {
     } catch (InvalidArgumentException $e) {
         b3($e->getMessage() === 'not_found', 'Transactional reservation writer independently rejects another owner');
     }
-    b3($db->query('SELECT * FROM reservations ORDER BY id')->fetchAll() === $beforeRows && $db->query('SELECT * FROM reservation_slots ORDER BY reservation_id')->fetchAll() === $beforeSlots, 'Transactional ownership rejection preserves rows and capacity');
+    b3($db->query('SELECT * FROM reservations ORDER BY id')->fetchAll() === $beforeRows && $db->query('SELECT * FROM reservation_slots ORDER BY reservation_id')->fetchAll() === $beforeSlots, 'A rejected edit leaves the bookings and tables unchanged');
     // Move the booking to another account after the first lookup but before PUT saves it.
     b3($guard->reservation($move, $alice['owner_token']) !== null, 'Race fixture starts with Alice owning the reservation');
     $reassignedRows = $reassignedSlots = null;
@@ -322,7 +322,7 @@ try {
         });
     b3($reassigned, 'Ownership reassignment commits before reservation PUT transaction');
     b3($race[0] === 404, 'PUT rejects stale owner after reassignment instead of editing by ID');
-    b3($db->query('SELECT * FROM reservations ORDER BY id')->fetchAll() === $reassignedRows && $db->query('SELECT * FROM reservation_slots ORDER BY reservation_id')->fetchAll() === $reassignedSlots, 'Stale-owner PUT preserves reassigned row and reservation slots exactly');
+    b3($db->query('SELECT * FROM reservations ORDER BY id')->fetchAll() === $reassignedRows && $db->query('SELECT * FROM reservation_slots ORDER BY reservation_id')->fetchAll() === $reassignedSlots, 'The previous owner cannot change a reassigned booking or its table');
     b3($guard->reservation($move, $bob['owner_token']) !== null && $guard->reservation($move, $alice['owner_token']) === null, 'Reassignment remains owned exclusively by the new owner');
     b3(call3($other, 'PUT', '/api/v1/reservations/' . $move, $raceInput)[0] === 200, 'New owner can update after stale-owner denial');
     if ($mysql) {
@@ -505,8 +505,8 @@ if ($mysql) {
         b3(call3($app, 'POST', '/api/v1/orders', ['token' => $quote['token']])[0] === 500, 'Injected database failure produces safe structured 500');
     } finally { $db->exec('DROP TRIGGER build3_fail'); }
     b3((int) $db->query('SELECT COUNT(*) FROM orders')->fetchColumn() === $beforeOrders && (int) $db->query('SELECT stock FROM games WHERE id=1')->fetchColumn() === $beforeStock, 'Failed order rolls back inserted order and stock mutation');
-    b3(call3($app, 'GET', '/api/v1/cart')[1] === [['game_id' => 1, 'quantity' => 1]], 'Failed order preserves customer cart');
-    b3(call3($app, 'POST', '/api/v1/orders', ['token' => $quote['token']])[0] === 201, 'Retry succeeds after synthetic database failure is removed');
+    b3(call3($app, 'GET', '/api/v1/cart')[1] === [['game_id' => 1, 'quantity' => 1]], 'The cart keeps its items if the order fails');
+    b3(call3($app, 'POST', '/api/v1/orders', ['token' => $quote['token']])[0] === 201, 'The order goes through after the test database recovers');
     b3($contractMessages > 180, 'Actual success and error messages match OpenAPI schemas across JSON XML YAML');
     $report = [
         'testedAt' => date(DATE_ATOM),

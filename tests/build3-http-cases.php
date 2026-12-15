@@ -62,7 +62,7 @@ try {
     [$status, $html] = send2('GET', '/register');
     preg_match('/name="csrf"\s+value="([^"]+)"/', $html, $m);
     [$status] = send2('POST', '/register', http_build_query(['csrf' => $m[1], 'name' => 'Synthetic Other', 'email' => 'other-' . bin2hex(random_bytes(4)) . '@example.test', 'password' => 'SyntheticPassword123', 'password_confirmation' => 'SyntheticPassword123']), ['Content-Type: application/x-www-form-urlencoded']);
-    httpCheck($status === 303, 'Real synthetic customer registration succeeds');
+    httpCheck($status === 303, 'A test customer can register through the website');
     [$status, $body] = send2('GET', '/api/v1/session');
     $session = json_decode($body, true);
     httpCheck($status === 200 && ($session['role'] ?? '') === 'customer', 'Real customer session has no administrator role');

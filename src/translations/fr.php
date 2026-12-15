@@ -4,7 +4,7 @@ return [
     'weather_choose' => 'Choisissez une date pour voir la météo à l’heure de votre réservation.',
     'weather_title' => 'Météo pour votre réservation',
     'weather_explanation' =>
-        'Météo pour la ville; Peut changer; Jusqu’à 15 jours à l’avance. Par',
+        'Les prévisions pour la ville sont disponibles jusqu’à 15 jours à l’avance et peuvent changer. Données fournies par',
     'weather_loading' => 'Chargement des prévisions…',
     'weather_outside' =>
         'Les prévisions ne sont pas encore disponibles pour cette date. Revenez dans les 15 jours précédant votre réservation.',
@@ -89,10 +89,10 @@ return [
     'admin_languages' => 'Langues',
     'admin_age' => 'Âge minimum',
     'admin_genre' => 'Catégorie',
-    'admin_description_en' => 'Description — anglais',
-    'admin_description_fr' => 'Description — français',
-    'admin_contents_en' => 'Contenu — anglais',
-    'admin_contents_fr' => 'Contenu — français',
+    'admin_description_en' => 'Description (anglais)',
+    'admin_description_fr' => 'Description (français)',
+    'admin_contents_en' => 'Contenu (anglais)',
+    'admin_contents_fr' => 'Contenu (français)',
     'admin_owner_help' =>
         'Entrez le numéro du compte client dans le répertoire. La réservation appartiendra à ce compte. La date doit être dans les 90 prochains jours.',
     'admin_user_id' => 'Numéro du compte client',
@@ -102,12 +102,12 @@ return [
     'admin_save' => 'Enregistrer',
     'admin_delete' => 'Supprimer définitivement',
     'admin_delete_help' =>
-        'La suppression est irréversible. Supprimer une réservation libère la table; supprimer un jeu le retire des paniers et des favoris.',
+        'La suppression est irréversible. Supprimer une réservation libère la table. Supprimer un jeu le retire des paniers et des favoris.',
     'admin_forbidden' => 'Un accès administrateur est requis.',
     'admin_saved' => 'Modifications enregistrées.',
-    'admin_cancelled' => 'Réservation annulée; la table est de nouveau disponible.',
+    'admin_cancelled' => 'Réservation annulée. La table est de nouveau disponible.',
     'admin_invalid' =>
-        'Vérifiez les champs et le numéro du compte client. Le prix doit être en cents entiers; le stock et l’âge doivent être des entiers positifs ou nuls.',
+        'Vérifiez les champs et le numéro du compte client. Le prix doit être en cents entiers. Le stock et l’âge doivent être des entiers positifs ou nuls.',
     'tagline' => 'BIEN MANGER. BIEN JOUER. SE RETROUVER.',
     'home' => 'Accueil',
     'shop' => 'Boutique',
@@ -119,7 +119,7 @@ return [
     'history' => 'Mes réservations',
     'about' => 'À propos',
     'demo' =>
-        'Projet étudiant; Adresses, menus et prix fictifs; Aucun achat ni réservation de restaurant réels',
+        'Ce site est un projet étudiant. Les adresses, les menus et les prix sont fictifs. Les achats et les réservations sont simulés.',
     'hero_line1' => 'Venez pour jouer.',
     'hero_line2' => 'Restez pour les',
     'hero_line3' => 'bons moments.',
@@ -213,11 +213,11 @@ return [
     'no_patio' => 'Tables à l’intérieur seulement',
     'patio' => 'Terrasse',
     'accessible' => 'Entrée accessible',
-    'hours' => 'Tous les jours; 12 h–22 h',
+    'hours' => 'Tous les jours : 12 h–22 h',
     'location_intro' => 'Une table de quartier, un nouveau jeu préféré.',
     'menus_intro' => 'La bonne compagnie mérite de bons plats.',
     'menu_note' =>
-        'Menu fictif; Signalez vos allergies lors de la réservation. Les descriptions indiquent seulement les principaux ingrédients.',
+        'Menu fictif. Signalez vos allergies lors de la réservation. Les descriptions indiquent seulement les principaux ingrédients.',
     'lunch' => 'Dîner',
     'dinner' => 'Souper',
     'drinks' => 'Boissons',
@@ -321,11 +321,11 @@ Les réservations durent 2 heures, pour 1 à 6 personnes, jusqu’à 90 jours à
     'seat_window' => 'Près d’une fenêtre',
     'seat_near_games' => 'Près de la bibliothèque de jeux',
     'seating_preference_note' =>
-        'Nous ferons de notre mieux; aucune table précise ne peut être garantie.',
+        'Nous ferons de notre mieux pour respecter votre préférence, mais nous ne pouvons pas garantir une table précise.',
     'hours_title' => 'Heures d’ouverture fictives',
-    'hours_weekdays' => 'Lundi–jeudi; 12 h–22 h',
-    'hours_weekend' => 'Vendredi–samedi; 12 h–23 h',
-    'hours_sunday' => 'Dimanche; 12 h–22 h',
+    'hours_weekdays' => 'Lundi–jeudi : 12 h–22 h',
+    'hours_weekend' => 'Vendredi–samedi : 12 h–23 h',
+    'hours_sunday' => 'Dimanche : 12 h–22 h',
     'menu_photo_alt' =>
         'Table de café illustrative avec sandwich, bol du jardin, nachos et boissons',
     'alcoholic_drinks' => 'Boissons alcoolisées',
@@ -337,7 +337,7 @@ Les réservations durent 2 heures, pour 1 à 6 personnes, jusqu’à 90 jours à
         'Parcourez les jeux de stratégie, de famille et d’ambiance. Ajoutez vos favoris, passez une commande d’essai et suivez son état dans votre compte. Le paiement est simulé.',
     'about_project_title' => 'À propos du projet',
     'about_project_text' =>
-        'Kiara Bartuccio et Audréane Deschênes ont créé TableQuest comme projet étudiant bilingue. Les adresses, disponibilités, prix et plats sont des exemples; aucun restaurant réel n’est représenté.',
+        'Kiara Bartuccio et Audréane Deschênes ont créé TableQuest comme projet étudiant bilingue. Les adresses, disponibilités, prix et plats sont des exemples. Les cafés sont fictifs.',
     'faq_intro' => 'Des réponses sur ce prototype étudiant et ses services fictifs.',
     'faq_q1' => 'Puis-je visiter ou réserver un vrai café TableQuest?',
     'faq_a1' =>
@@ -367,7 +367,7 @@ Les réservations durent 2 heures, pour 1 à 6 personnes, jusqu’à 90 jours à
         'Le prototype conserve les données du compte, des empreintes de mots de passe, les jeux favoris, le panier et les réservations fictives. Les liens de réinitialisation et de vérification expirent. Utilisez seulement des données de test.',
     'policy_title3' => 'Achats et paiements',
     'policy_text3' =>
-        'Les champs de carte vérifient uniquement le format; aucun paiement n’est prélevé. Le numéro, l’expiration et le CVV ne sont pas conservés. La commande et les adresses sont enregistrées dans votre compte.',
+        'Seul le format des données de la carte est vérifié. Aucun paiement n’est prélevé. Le numéro, l’expiration et le CVV ne sont pas conservés. La commande et les adresses sont enregistrées dans votre compte.',
     'policy_title4' => 'Livraison et retours',
     'policy_text4' =>
         'La livraison et le ramassage sont simulés. Des frais de livraison, la TPS et la TVQ sont affichés. Le suivi est géré par les administrateurs. Aucun envoi ni retour réel.',
@@ -388,7 +388,7 @@ Les réservations durent 2 heures, pour 1 à 6 personnes, jusqu’à 90 jours à
     'signature_dish' => 'Plat signature',
     'signature_drink' => 'Boisson signature',
     'phone' => 'Numéro de téléphone',
-    'phone_optional' => 'Facultatif. Incluez l’indicatif régional; 7 à 15 chiffres.',
+    'phone_optional' => 'Facultatif. Entrez de 7 à 15 chiffres, y compris l’indicatif régional.',
     'profile_edit' => 'Modifier le compte',
     'profile_save' => 'Enregistrer les coordonnées',
     'profile_updated' => 'Coordonnées enregistrées.',
@@ -414,8 +414,8 @@ Les réservations durent 2 heures, pour 1 à 6 personnes, jusqu’à 90 jours à
     'checkout_country' =>
         'Livraison et ramassage : Québec, Canada. La facturation peut être ailleurs au Canada.',
     'checkout_method' => 'Mode de livraison',
-    'checkout_pickup' => 'Ramassage — gratuit',
-    'checkout_delivery' => 'Livraison — 9,95 $',
+    'checkout_pickup' => 'Ramassage (gratuit)',
+    'checkout_delivery' => 'Livraison (9,95 $)',
     'checkout_promo' => 'Code promotionnel (facultatif)',
     'checkout_promo_hint' => 'Utilisez TABLE10 pour 10 % de réduction sur les articles.',
     'checkout_comments' => 'Notes de commande (facultatif)',
@@ -465,11 +465,11 @@ Les réservations durent 2 heures, pour 1 à 6 personnes, jusqu’à 90 jours à
     'order_email' => 'Envoi des courriels',
     'order_email_retry' => 'Réessayer les courriels en échec',
     'email_pending' => 'En attente',
-    'email_sending' => 'En cours — vérifier avant de réessayer',
+    'email_sending' => 'Envoi en cours. Vérifiez avant de réessayer.',
     'email_sent' => 'Envoyé',
     'email_failed' => 'Échec / non configuré',
     'email_preview' => 'Aperçu local du courriel seulement',
-    'email_skipped' => 'Ignoré — accès administrateur retiré',
+    'email_skipped' => 'Envoi ignoré après le retrait des droits d’administration',
     'email_customer' => 'Client',
     'email_admin' => 'Administrateur',
     'checkout_google_notice' =>

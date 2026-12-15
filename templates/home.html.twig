@@ -5,8 +5,8 @@
     <div class="eyebrow"><span class="tiny-dice">✥</span> {{ t('eyebrow') }}</div>
     <h1>{{ t('hero_line1') }}<br>{{ t('hero_line2') }}<br><em>{{ t('hero_line3') }}</em></h1>
     <p>{{ t('hero_text') }}</p>
-    <div class="hero-buttons"><a class="button" href="{{ url('/book') }}">{{ t('book') }} ↗</a><a
-        class="button outline" href="{{ url('/shop') }}">{{ t('explore') }} →</a></div>
+    <div class="hero-buttons"><a class="button" href="{{ url('/book') }}">{{ t('book') }}</a><a
+        class="button outline" href="{{ url('/shop') }}">{{ t('explore') }}</a></div>
     <div class="hero-note"><span
         class="mini-avatars"><i>♟</i><i>♞</i><i>♜</i></span>{{ t('hero_note') }}</div>
   </div>
@@ -37,10 +37,9 @@
       <div class="eyebrow">{{ lang == 'fr' ? 'LES FAVORIS DE LA TABLE' : 'TABLE FAVOURITES' }}</div>
       <h2>{{ t('featured') }}</h2>
       <p>{{ t('featured_text') }}</p>
-    </div><a class="underlined" href="{{ url('/shop') }}">{{ t('view_all') }} ↗</a>
+    </div><a class="underlined" href="{{ url('/shop') }}">{{ t('view_all') }}</a>
   </div>
   <div class="games-grid">
-    {# Use the same cards as the shop and limit the home page to four games. #}
     {% for game in games|slice(0,4) %}{% include 'partials/game-card.html.twig' %}{% endfor %}</div>
   <p class="muted fineprint">{{ t('currency') }}</p>
 </section>
@@ -51,13 +50,11 @@
   <div class="visit-copy">
     <div class="eyebrow">MONTRÉAL & QUÉBEC</div>
     <h2>{{ t('visit') }}</h2>
-    <p>{{ t('visit_text') }}</p><a class="button" href="{{ url('/locations') }}">{{ t('discover') }}
-      ↗</a>
+    <p>{{ t('visit_text') }}</p><a class="button" href="{{ url('/locations') }}">{{ t('discover') }}</a>
   </div>
 </section>
 <section class="container closing"><span aria-hidden="true">✧</span>
   <h2>{{ t('newsletter_title') }}</h2>
-  <p>{{ t('newsletter_text') }}</p><a class="underlined" href="{{ url('/book') }}">{{ t('book') }}
-    ↗</a>
+  <p>{{ t('newsletter_text') }}</p><a class="underlined" href="{{ url('/book') }}">{{ t('book') }}</a>
 </section>
 {% endblock %}

@@ -47,7 +47,7 @@ $item = getJson($base . '/api/v1/games/1', 200);
 $missing = getJson($base . '/api/v1/games/999999', 404);
 $list = getJson($base . '/api/v1/games', 200);
 $emptyList = getJson($empty . '/api/v1/games', 200);
-verify(count($list['body']) === 6, 'Expected six synthetic games');
+verify(count($list['body']) === 6, 'Expected six sample games');
 verify($emptyList['body'] === [], 'Expected an empty array');
 verify($missing['body'] === ['error' => 'Game not found'], 'Wrong missing-item response');
 $row = $before[0];

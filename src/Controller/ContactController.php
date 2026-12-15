@@ -69,7 +69,7 @@ final class ContactController
             return $error('contact_failed', 503);
         }
         $body =
-            "TableQuest — Contact\n\nName / Nom: " .
+            "TableQuest - Contact\n\nName / Nom: " .
             $values['name'] .
             "\nEmail / Courriel: " .
             $values['email'] .
@@ -82,7 +82,7 @@ final class ContactController
             if (
                 !$this->mailer->message(
                     $email,
-                    'TableQuest — Contact: ' . $values['subject'],
+                    'TableQuest - Contact: ' . $values['subject'],
                     $body,
                     $values['email'],
                 )

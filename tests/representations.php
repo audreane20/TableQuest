@@ -8,7 +8,7 @@ $before = count($checks);
 $json = req2('GET', '/api/v1/games')[1];
 [$status, $yaml] = req2('GET', '/api/v1/games', null, ['Accept' => 'application/yaml']);
 check2($status === 200 && Symfony\Component\Yaml\Yaml::parse($yaml) === $json,
-    'YAML collection preserves JSON values and integer types');
+    'YAML and JSON return the same games and numbers');
 foreach (['application/json', 'application/xml', 'application/yaml'] as $type) {
     $body = match ($type) {
         'application/json' => '{"stock":7}',
@@ -16,7 +16,7 @@ foreach (['application/json', 'application/xml', 'application/yaml'] as $type) {
         'application/yaml' => "stock: 7\n",
     };
     $result = req2('PATCH', '/api/v1/games/1', $body, ['Content-Type' => $type]);
-    check2($result[0] === 200 && $result[1]['stock'] === 7, "$type input persists stock");
+    check2($result[0] === 200 && $result[1]['stock'] === 7, "$type saves the new stock count");
 }
 foreach ([
     ['application/xml', '<request type="object"><stock type="string">7</stock></request>', 422],
@@ -39,7 +39,7 @@ $details = array_intersect_key($original, array_flip(['players', 'duration', 'pu
 $payload = ['name' => 'Format test', 'genre' => 'family', 'priceCents' => 10000000,
     'stock' => 100000, 'details' => $details];
 check2(req2('POST', '/api/v1/games', json_encode($payload))[0] === 201,
-    'Full editor accepts the shared upper price and stock limits');
+    'The editor accepts the maximum price and stock');
 $payload['stock']++;
 $result = req2('POST', '/api/v1/games', json_encode($payload));
 check2($result[0] === 422 && isset($result[1]['details']['stock']),

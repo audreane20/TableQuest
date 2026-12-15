@@ -1,9 +1,8 @@
 {% extends 'base.html.twig' %}
-{% block title %}{{ t(page) }}{% endblock %}
+{% block title %}{{ lang == 'en' and page != 'faq' ? (t(page))|title : (t(page)) }}{% endblock %}
 {% block content %}<section class="container section prose">
   <div class="eyebrow">TABLEQUEST</div>
   <h1 class="page-title">{{ t(page) }}</h1>
-  {# These pages share a layout. The route decides which section to show. #}
   {% if page == 'about' %}
   <p class="lead">{{ t('about_text') }}</p>
   <div class="info-grid">
@@ -28,7 +27,7 @@
   </details>{% endfor %}
   {% elseif page == 'policies' %}
   <p>{{ t('checkout_google_notice') }} <a href="https://maps.google.com/help/terms_maps/">Google
-      Maps — {{ t('policies') }}</a>; <a href="https://policies.google.com/privacy">Google —
+      Maps - {{ t('policies') }}</a> | <a href="https://policies.google.com/privacy">Google -
       Privacy / Confidentialité</a></p>
   <p class="lead">{{ t('policies_intro') }}</p>{% for id in 1..5 %}<article
     class="panel policy-item">
@@ -40,13 +39,13 @@
   <div class="panel">
     <h2>{{ t('contact_help_title') }}</h2>
     <p>{{ t('contact_help_text') }}</p>
-    <p><a class="underlined" href="{{ url('/faq') }}">{{ t('faq') }} →</a></p>
+    <p><a class="underlined" href="{{ url('/faq') }}">{{ t('faq') }}</a></p>
   </div>
   <div class="panel">
     <h2>{{ t('contact_visit_title') }}</h2>
     <p>{{ t('contact_visit_text') }}</p><a class="underlined"
-      href="{{ url('/locations') }}">{{ t('locations') }} →</a>
+      href="{{ url('/locations') }}">{{ t('locations') }}</a>
   </div>{% include 'contact-form.html.twig' %}
   {% endif %}
-  <a class="button" href="{{ url('/shop') }}">{{ t('explore') }} →</a>
+  <a class="button" href="{{ url('/shop') }}">{{ t('explore') }}</a>
 </section>{% endblock %}

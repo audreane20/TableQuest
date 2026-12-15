@@ -1,12 +1,12 @@
 {% extends 'base.html.twig' %}
-{% block title %}{{ t('book') }}{% endblock %}
+{% block title %}{{ lang == 'en' ? 'Book a Table' : (t('book')) }}{% endblock %}
 {% block content %}
 <section class="container section">
   <div class="eyebrow">{{ t('eyebrow') }}</div>
   <h1 class="page-title">{{ t('booking_title') }}</h1>
   <p class="lead">{{ t('booking_text') }}</p>
   <div class="booking-main">
-    {# Keep the values from the last attempt so a full time slot doesn't clear the whole form. #}
+    {# Reuse the last answers if the time slot fills up. #}
     <form class="booking-form panel" action="{{ url('/actions/book') }}" method="post"
       id="booking-form" data-api="{{ url('/api/availability') }}"
       data-available="{{ t('availability') }}" data-invalid="{{ t('invalid_booking') }}"
@@ -26,7 +26,7 @@
           <label>{{ t('location') }}<select name="location_id"
               required>{% for location in locations %}<option value="{{ location.id }}"
                 data-patio="{{ location.patio ? '1' : '0' }}"
-                {{ old.location_id == location.id ? 'selected' }}>{{ location.name }} —
+                {{ old.location_id == location.id ? 'selected' }}>{{ location.name }} -
                 {{ location.area }}</option>{% endfor %}</select></label>
           <label>{{ t('date') }}<input type="date" name="date" value="{{ old.date }}"
               min="{{ today }}" max="{{ max_date }}" required></label>
@@ -66,9 +66,9 @@
           <div id="weather-days" class="weather-days" role="list" hidden></div>
           <p class="fineprint muted">{{ t('weather_explanation') }} <a
               href="https://open-meteo.com/" target="_blank"
-              rel="noopener noreferrer">Open-Meteo</a>; <a
+              rel="noopener noreferrer">Open-Meteo</a> (<a
               href="https://creativecommons.org/licenses/by/4.0/" target="_blank"
-              rel="noopener noreferrer">CC BY 4.0</a></p>
+              rel="noopener noreferrer">CC BY 4.0</a>)</p>
           <noscript>{{ t('weather_nojs') }}</noscript>
         </section>
         <label>{{ t('name') }}<input name="name" autocomplete="name" maxlength="100"

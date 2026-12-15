@@ -159,7 +159,7 @@
         for (const game of low) {
           const link = node(
             'a',
-            `${game.name} — ${game.stock === 0 ? words.out : words.low} (${game.stock})`,
+            `${game.name} - ${game.stock === 0 ? words.out : words.low} (${game.stock})`,
             'stock-warning ' + (game.stock === 0 ? 'stock-out' : 'stock-low')
           );
           link.href = admin + '/games/' + game.id;
@@ -209,7 +209,7 @@
           stockCell.append(
             node(
               'span',
-              `${game.stock}; ${game.stock === 0 ? words.out : game.stock < 5 ? words.low : words.good}`,
+              `${game.stock} (${game.stock === 0 ? words.out : game.stock < 5 ? words.low : words.good})`,
               'stock-warning ' +
                 (game.stock === 0 ? 'stock-out' : game.stock < 5 ? 'stock-low' : 'stock-good')
             )
@@ -222,7 +222,7 @@
           input.step = '1';
           input.value = game.stock;
           input.required = true;
-          input.setAttribute('aria-label', words.stock + '; ' + game.name);
+          input.setAttribute('aria-label', words.stock + ' - ' + game.name);
           const save = node('button', words.save, 'button small outline');
           save.type = 'submit';
           update.append(input, save);
@@ -269,7 +269,7 @@
         pages.append(
           node(
             'span',
-            `${words.page} ${result.metadata.current_page} / ${Math.max(1, result.metadata.total_pages)}; ${result.metadata.total_items} ${words.games}`
+            `${words.page} ${result.metadata.current_page} / ${Math.max(1, result.metadata.total_pages)} (${result.metadata.total_items} ${words.games})`
           )
         );
         if (result.links.next) pages.append(pageLink(words.next + ' →', result.links.next));

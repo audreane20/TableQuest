@@ -104,12 +104,12 @@ final class PageController
         $filters = array_filter($filters, 'is_scalar');
         $games = array_filter(
             Catalog::games(true),
-            static fn($g) => (empty($filters['q']) ||
-                mb_stripos($g['name'], (string) $filters['q']) !== false) &&
-                (empty($filters['genre']) || $g['genre'] === $filters['genre']) &&
+            static fn(array $game): bool => (empty($filters['q']) ||
+                mb_stripos($game['name'], (string) $filters['q']) !== false) &&
+                (empty($filters['genre']) || $game['genre'] === $filters['genre']) &&
                 (empty($filters['location']) ||
-                    in_array((int) $filters['location'], $g['locations'], true)) &&
-                (empty($filters['stock']) || $g['stock'] > 0),
+                    in_array((int) $filters['location'], $game['locations'], true)) &&
+                (empty($filters['stock']) || $game['stock'] > 0),
         );
         uasort(
             $games,

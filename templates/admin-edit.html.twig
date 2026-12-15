@@ -1,11 +1,10 @@
 {% extends 'base.html.twig' %}
-{% block title %}{{ t('admin') }}; {{ t('admin_' ~ kind) }}{% endblock %}
+{% block title %}{{ t('admin') }} - {{ t('admin_' ~ kind) }}{% endblock %}
 {% block content %}
 <section class="container admin-area">
   <a href="{{ url('/admin') }}?tab={{ kind }}">← {{ t('admin_dashboard') }}</a>
-  <h1>{{ t(record_id == 'new' ? 'admin_create' : 'admin_edit') }}; {{ t('admin_' ~ kind) }}</h1>
+  <h1>{{ t(record_id == 'new' ? 'admin_create' : 'admin_edit') }} - {{ t('admin_' ~ kind) }}</h1>
   {% if admin_error %}<p class="flash" role="alert">{{ t(admin_error) }}</p>{% endif %}
-  {# The reservation editor uses these URLs to look up customers and open times without reloading the page. #}
   <form {% if kind == 'reservations' %}data-admin-booking
     id="booking-form" data-api="{{ url('/api/availability') }}"
     data-available="{{ t('availability') }}" data-invalid="{{ t('invalid_booking') }}"

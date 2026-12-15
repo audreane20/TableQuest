@@ -17,6 +17,7 @@ final class ProfileModel
         $query->execute([$user]);
         return array_map('intval', $query->fetchAll(PDO::FETCH_KEY_PAIR));
     }
+
     public function favorites(int $user): array
     {
         $query = $this->db->prepare(
@@ -25,6 +26,7 @@ final class ProfileModel
         $query->execute([$user]);
         return array_fill_keys($query->fetchAll(PDO::FETCH_COLUMN), true);
     }
+
     private function locked(int $user, callable $action): void
     {
         $sqlite = $this->db->getAttribute(PDO::ATTR_DRIVER_NAME) === 'sqlite';
@@ -56,6 +58,7 @@ final class ProfileModel
             throw $e;
         }
     }
+
     public function changeCart(int $user, int $gameId, int $quantity, bool $add = false): void
     {
         $this->locked($user, function () use ($user, $gameId, $quantity, $add) {
@@ -78,6 +81,7 @@ final class ProfileModel
             $this->db->prepare('DELETE FROM checkout_holds WHERE user_id=?')->execute([$user]);
         });
     }
+
     public function toggleFavorite(int $user, int $gameId): void
     {
         if (!isset(Catalog::games()[$gameId])) {

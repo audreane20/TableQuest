@@ -1,18 +1,20 @@
 # TableQuest
 
-**Kiara Bartuccio and Audréane Deschênes; Web Services; Fall 2026**
+Kiara Bartuccio and Audréane Deschênes | Web Services | Fall 2026
 
-We built TableQuest for a board game café. Customers can browse and buy games, see café locations and menus, and book a table. Their account keeps track of reservations and orders. Staff can edit games and stock and manage reservations and orders. The site is available in English and French.
+We built TableQuest for our Web Services project. We started with a list of board games and a page that could look up a game by ID. By the last build, we were using that same catalogue in the shop, on the café pages and in the staff dashboard.
 
-We used PHP with Slim 4, Twig templates, JavaScript, and MySQL/MariaDB. SQLite works for local demos and automated tests.
+Customers can book a table, check the patio forecast and order games in English or French. Staff can update stock and manage bookings and orders. Checkout uses a demo card and never charges anyone.
+
+We used PHP, Slim 4, Twig and JavaScript. We ran the site on Wampoon with MySQL or MariaDB and used SQLite for the quick demo and most tests.
 
 ## Run it locally
 
-Use PHP 8.2 or newer in the PHP 8 series and Composer 2. Enable PDO with `pdo_sqlite` or `pdo_mysql`, plus cURL, mbstring, and SimpleXML. PHP needs write access to `var/` for sessions and local data.
+You’ll need PHP 8.2 or later in the 8.x series, Composer 2, cURL, mbstring and SimpleXML. Enable `pdo_sqlite` for the demo or `pdo_mysql` for Wampoon. PHP writes sessions and local data to `var/`.
 
 ### Quick demo with SQLite
 
-Run these commands from the project folder on a fresh checkout.
+Run these commands from the project folder on a fresh checkout. If you already have a `config.local.php`, check its database settings first. Both setup scripts use the database selected there.
 
 ```powershell
 composer install
@@ -21,14 +23,14 @@ php bin/seed-games.php
 php -S 127.0.0.1:8085 -t public public/router.php
 ```
 
-Open [TableQuest](http://127.0.0.1:8085/). The two scripts add three café locations and six games when their respective tables are empty. Both use the database selected in `config.local.php` if that file exists. Use a fresh checkout for a separate SQLite demo.
+Open [TableQuest](http://127.0.0.1:8085/). The scripts add three cafés and six games if their tables are empty.
 
-To try email verification or password reset locally, create `config.local.php` from `config.example.php`, set `app_url` to `http://127.0.0.1:8085`, and set `mail.transport` to `file` in the nested `mail` array. Open the test message in `var/mail/` to follow its link. For SMTP or Brevo, see the [email setup](docs/EMAIL_SETUP.md) and [Brevo instructions](docs/BREVO_SETUP.md).
+To try verification and password reset emails locally, copy `config.example.php` to `config.local.php`. Set `app_url` to `http://127.0.0.1:8085` and set `transport` to `file` inside `mail`. Open the message in `var/mail/` to follow the link. See [email setup](docs/EMAIL_SETUP.md) or [Brevo setup](docs/BREVO_SETUP.md) for other options.
 
 ### Wampoon with MySQL or MariaDB
 
 1. Start Apache and MySQL in Wampoon. In phpMyAdmin, import [the schema](db/tablequest-phpmyadmin.sql) for a fresh installation. For an existing database, back it up and follow the [migration instructions](docs/SCHEMA.md).
-2. Copy `config.example.php` to `config.local.php`. Set the MySQL DSN, database username and password, and `app_url` to match your installation. With the project in `htdocs/TableQuest`, the usual URL is `http://localhost/TableQuest/public/`.
+2. If `config.local.php` doesn’t exist yet, copy `config.example.php` to that name. Set `dsn`, `db_user`, `db_password` and `app_url`. Our project folder was `htdocs/TableQuest`, so we used `http://localhost/TableQuest/public/`.
 3. Install dependencies and seed the demo catalogue. If you use the portable Wampoon installation, adjust the first line to point to your Wampoon folder.
 
 ```powershell
@@ -42,12 +44,12 @@ $phpFlags = @('-d', "extension_dir=$wampoon/apps/php/ext", '-d', 'browscap=')
 
 Keep local configuration and credentials out of Git. Use `public/` as the web document root when setting up a separate virtual host.
 
-## Try the site and API
+## What to try first
 
-- Open `/shop` to browse the catalogue and `/book` to reserve a table. Patio bookings display the forecast when it is available. If the forecast fails, you can still book a table. [Weather integration](docs/WEATHER.md)
-- Register at `/register` to try order and reservation history. Checkout uses a simulated payment and holds stock for 15 minutes. [Checkout details](docs/CHECKOUT.md)
-- To try staff tools, register a separate demo account, then run `php bin/admin.php grant admin@example.test` using that account's email. Sign in and open `/admin?tab=games`.
-- Open `/build1` for the original game API demo or `/client` for the JavaScript client. Try `GET /api/v1/games` and `GET /api/v1/games/1` after seeding. Catalogue collections support filters, sorting, and pagination. The versioned API supports JSON, XML, and YAML.
+1. Open `/build1` and select the first game. Compare the result with `GET /api/v1/games/1` for the first sample game. The [JavaScript client](client/app.js) at `/client` also lets you filter, sort and page through the catalogue.
+2. Register at `/register` and sign in. Go to `/book`, choose a café with a patio and pick tomorrow’s date. You can still book if the [forecast](docs/WEATHER.md) is unavailable.
+3. Add a game from `/shop` to the cart and start [checkout](docs/CHECKOUT.md). Refresh the page to see that the 15-minute timer keeps counting down. Check My Orders and My Reservations from your account.
+4. To try the staff dashboard, register a separate demo account. Run `php bin/admin.php grant admin@example.test` with that account’s email, then sign in and open `/admin?tab=games`.
 
 ## Course deliverables
 
@@ -95,11 +97,13 @@ Each suite that writes a JSON report replaces its previous copy in `var/test-res
 | `docs/` | Course documents, API contracts, Postman collections and saved QA evidence |
 | `var/` | Local sessions, SQLite databases, test results and email previews |
 
-## Where to follow a request
+## How the pages get their data
 
-[public/index.php](public/index.php) loads the [configuration](src/config.php) and maps URLs to controllers. [ApiPolicy](src/Middleware/ApiPolicy.php) handles response formats, request IDs and error logging for the versioned API.
+[public/index.php](public/index.php) loads the [settings](src/config.php) and connects each URL to a controller. For the versioned API, [ApiPolicy](src/Middleware/ApiPolicy.php) handles formats, request IDs and error logs.
 
-- **Café menu** — [Menu data](src/menu.php) keeps both languages, the price and the photo together for each item. [The menu template](templates/menus.html.twig) displays the selected language.
-- **Game editing** — [admin-games.js](public/assets/admin-games.js) sends staff edits to [CatalogApiController](src/Controller/CatalogApiController.php). [GameModel](src/Model/GameModel.php) saves the game and its café locations.
-- **Patio forecasts** — [OutingController](src/Controller/OutingController.php) combines a stored location with the forecast from [Weather](src/Service/Weather.php).
-- **Customer requests** — [MemberApiController](src/Controller/MemberApiController.php) handles the signed-in customer's reservations, cart and orders. See the [access rules](docs/SECURITY-PLAN.md).
+| Feature | Files to follow |
+| --- | --- |
+| Menu | [Menu data](src/menu.php) holds both languages, the price and the photo. [Twig](templates/menus.html.twig) picks the current language. |
+| Game editor | [admin-games.js](public/assets/admin-games.js) sends changes to [CatalogApiController](src/Controller/CatalogApiController.php). [GameModel](src/Model/GameModel.php) saves the game and its locations. |
+| Patio bookings | [OutingController](src/Controller/OutingController.php) combines the café details with the forecast from [Weather](src/Service/Weather.php). |
+| Customer accounts | [MemberApiController](src/Controller/MemberApiController.php) handles reservations, the cart and orders. See the [access rules](docs/SECURITY-PLAN.md). |

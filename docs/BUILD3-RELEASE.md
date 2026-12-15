@@ -1,6 +1,6 @@
 # Build 3 setup and demonstration
 
-Start with the [installation instructions](../README.md). The original test environment used PHP 8.5.1, MariaDB 11.8.5 and SQLite 3.49.2. For a repeatable run, check out the commit being evaluated in a separate folder and record its SHA with `git rev-parse HEAD`.
+Follow the [setup instructions](../README.md) first. We used PHP 8.5.1, MariaDB 11.8.5 and SQLite 3.49.2. To repeat a run, check out the version in a separate folder and save its commit ID with `git rev-parse HEAD`.
 
 For the portable Wampoon setup, adjust the installation path in these commands.
 
@@ -14,7 +14,7 @@ The local Wampoon site runs at `http://localhost/TableQuest/public/`. Update the
 
 ## Configuration and schema
 
-Copy `config.example.php` to ignored `config.local.php` for a fresh installation only. Configure `dsn`, `db_user`, `db_password`, `app_url`, timezone and optional mail/provider settings locally. Do not display or export the file. Disable mail for synthetic testing. Existing installations still require the documented [game-column migration](SCHEMA.md); never import a fresh schema over an existing application database.
+For a new installation, copy `config.example.php` to `config.local.php`. Set `dsn`, `db_user`, `db_password`, `app_url` and the time zone. Keep this file private and disable email for sample accounts. If you already have data, back it up and follow the [migration steps](SCHEMA.md) before changing the schema.
 
 The combined build uses relational location and order fields. Existing
 databases with JSON location or order payloads require the
@@ -67,13 +67,14 @@ The MariaDB ownership test starts a second PHP process and checks for a lock wai
 
 To regenerate the two OpenAPI copies and the Build 3 Postman collection, run `php bin/update-build3-contract.php`. Keep credentials and tokens in local Postman variables. Run the format matrix against disposable data because it creates and cancels reservations.
 
-## Demonstration sequence
+## How to demo Build 3
 
-1. From the reviewed commit, install locked dependencies and prepare the isolated synthetic database. Record exact SHA/runtime and check that configured live data was not touched.
-2. Log in through `/login`, GET `/api/v1/session`, set your cart, POST `/api/v1/orders/quote`, review the returned totals, then POST `/api/v1/orders` with only that token. Read the resulting order. This is course/demo checkout; it does not charge real payment.
-3. POST a reservation using the documented fields and tomorrow's date. Use a separate customer cookie jar to attempt GET/PUT/DELETE of the original ID; expect 404, then verify the original owner can still read it. Show customer catalogue writes denied with 403 and missing session denied with 401.
-4. Show bounded/filter-preserving collections, the nine format pairs, location games and outing. Label forced weather failure as synthetic. Demonstrate full-capacity 409 or injected rollback via the test suite and inspect the retained synthetic SQL rows.
-5. Run suites and attach the reports. Record independent peer results against the chosen SHA. Do not present the generated Postman collection as an executed run.
+1. Run `composer install` and prepare a separate test database. Record the commit and PHP version. Check the database name before adding sample data.
+2. Sign in at `/login`, call `GET /api/v1/session` and add a game to the cart. Send `POST /api/v1/orders/quote`, check the total and send only the returned token to `POST /api/v1/orders`. Look up the order by its confirmation code. No money changes hands.
+3. Book a table for tomorrow. Use a second customer session to try to read, edit and cancel the first customer’s booking. All three requests should return 404. Check that the first customer can still see the booking.
+4. Try to edit a game as a customer and expect 403. Sign out and repeat the request to check for 401.
+5. Follow a page link and check that the filters stay in place. Try the [nine format combinations](REPRESENTATIONS.md), list the games at one café and show the patio forecast. Explain when the test simulates a weather outage.
+6. Show a full booking slot returning 409 or a failed transaction rolling back. Check the test rows afterwards. Attach the run reports and the peer results for the same commit. The Postman collection on its own only shows the requests.
 
 ## Deployment checklist
 

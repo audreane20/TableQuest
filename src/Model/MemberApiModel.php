@@ -74,6 +74,7 @@ final class MemberApiModel
             throw $e;
         }
     }
+
     public function collection(string $resource, array $user, array $query, int $page, int $limit): array
     {
         if (!in_array($resource, ['reservations', 'orders'], true)) {

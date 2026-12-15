@@ -3,7 +3,7 @@
 {% block content %}
 <section class="container admin-area">
   {% include 'admin-heading.html.twig' %}
-  {# The games tab loads its rows from the API. Twig builds the other tables below. #}
+  {# The games tab has its own filters and stock editor. #}
   {% if tab == 'games' %}{% include 'admin-games.html.twig' %}{% else %}
   {% if tab == 'customers' %}<form class="admin-filters" method="get" action="{{ url('/admin') }}">
     <input type="hidden" name="tab" value="customers"><label>{{ t('admin_customer_search') }}<input
@@ -50,14 +50,14 @@
       </thead>
       <tbody>{% for r in rows %}<tr>
           {% if tab == 'reservations' %}<td>
-            <strong>{{ r.confirmation }}</strong><br>{{ r.booking_date }};
+            <strong>{{ r.confirmation }}</strong><br>{{ r.booking_date }} {{ lang == 'fr' ? 'à' : 'at' }}
             {{ r.booking_time }}<br>{{ r.guests }} {{ t('admin_guests') }}</td>
           <td>
             {{ r.name }}<br>{{ r.email }}{% if r.phone %}<br>{{ r.phone }}{% endif %}{% if r.requests %}
             <details>
               <summary>{{ t('admin_requests') }}</summary>{{ r.requests }}
             </details>{% endif %}</td>
-          <td>{{ locations[r.location_id].name }}<br>{{ t('admin_' ~ r.seating) }};
+          <td>{{ locations[r.location_id].name }}<br>{{ t('admin_' ~ r.seating) }},
             #{{ r.table_number }}</td>
           <td>{{ t('admin_' ~ r.status) }}</td>
           <td><a class="button small outline"

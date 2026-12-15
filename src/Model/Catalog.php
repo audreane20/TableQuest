@@ -18,13 +18,13 @@ final class Catalog
             return self::samples();
         }
         $games = GameModel::all(self::$db);
-        // Hide copies held by other shoppers. The current customer can still buy their own held copies.
+        // Subtract other shoppers' holds, but keep this customer's copies available.
         if ($availableOnly) {
-            $q = self::$db->prepare(
+            $holds = self::$db->prepare(
                 'SELECT game_id,SUM(quantity) AS held FROM checkout_holds WHERE expires_at>? AND user_id<>? GROUP BY game_id',
             );
-            $q->execute([time(), (int) ($_SESSION['user_id'] ?? 0)]);
-            foreach ($q as $row) {
+            $holds->execute([time(), (int) ($_SESSION['user_id'] ?? 0)]);
+            foreach ($holds as $row) {
                 if (isset($games[$row['game_id']])) {
                     $games[$row['game_id']]['stock'] = max(
                         0,
@@ -36,9 +36,13 @@ final class Catalog
         return $games;
     }
 
+    public static function lowStock(array $games): array
+    {
+        return array_filter($games, static fn(array $game): bool => $game['stock'] < 5);
+    }
+
     public static function genres(): array
     {
-        $genres = [];
         if (!self::$db) {
             return [
                 'strategy' => ['name_en' => 'Strategy', 'name_fr' => 'Stratégie'],

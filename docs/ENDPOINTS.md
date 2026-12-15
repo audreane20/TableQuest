@@ -1,10 +1,10 @@
 # TableQuest API endpoints
 
-Base path is `/api/v1`. See [OpenAPI](openapi.yaml), the [Build 3 demo](BUILD3-RELEASE.md), and the [Build 3 Postman collection](TableQuest-Build3.postman_collection.json).
+All paths below start with `/api/v1`. The [OpenAPI file](openapi.yaml) lists the fields. To try a request, follow the [Build 3 demo](BUILD3-RELEASE.md) or import the [Postman collection](TableQuest-Build3.postman_collection.json).
 
 | Method | Path | Behavior |
 |---|---|---|
-| GET | /games | Original Build 1 array when no query; controlled collections use data/metadata/links |
+| GET | /games | Returns the Build 1 list by default. With query parameters, the response includes `data`, `metadata` and `links`. |
 | GET | /games/{gameId} | 200 game or 404 |
 | POST | /games | Admin + CSRF, JSON/XML/YAML body; 201 and Location |
 | PUT | /games/{gameId} | Admin + CSRF; all editable public fields, preserve template fields |

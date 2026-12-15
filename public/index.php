@@ -204,7 +204,6 @@ $app->get('/api/availability', [$controller, 'availability']);
 $weather = new \App\Controller\WeatherController(new \App\Service\Weather());
 $app->get('/api/weather', [$weather, 'forecast']);
 $app->post('/actions/{action}', [$controller, 'action']);
-$gameApi = new \App\Controller\GameApiController($database);
 $catalogApi = new \App\Controller\CatalogApiController($database, $currentUser);
 
 $app->get('/api/v1/locations/{id:[0-9]+}/games', [$catalogApi, 'locationGames']);
@@ -227,13 +226,12 @@ $app->post('/api/v1/{resource:games|locations}', [$catalogApi, 'update']);
 $app->get('/api/v1/games/{id:[0-9]+}/editor', [$catalogApi, 'editor']);
 $app->post('/api/v1/games/{id:[0-9]+}/image', [$catalogApi, 'image']);
 $app->delete('/api/v1/{resource:games|locations}/{id:[0-9]+}', [$catalogApi, 'delete']);
-$app->get('/api/v1/{resource:locations}/{id:[0-9]+}', [$catalogApi, 'show']);
+$app->get('/api/v1/{resource:games|locations}/{id:[0-9]+}', [$catalogApi, 'show']);
 $outing = new \App\Controller\OutingController(new \App\Service\Weather());
 $app->get('/api/v1/outing', [$outing, 'show']);
 $app->get('/build1', function ($request, $response) use ($view) {
     return $view->render($response, 'build1.twig');
 });
-$app->get('/api/v1/games/{gameId:[0-9]+}', [$gameApi, 'show']);
 // Serve only the demo page and its two assets from outside public/.
 $app->get('/client', function ($request, $response) {
     $response->getBody()->write(file_get_contents(__DIR__ . '/../client/index.html'));

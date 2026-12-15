@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
+use App\Model\Catalog;
 use App\Model\OrderModel;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
@@ -269,23 +270,21 @@ final class CheckoutController
         }
         return null;
     }
+
     public function adminHistory(Request $request, Response $response): Response
     {
         if ($denied = $this->admin($response)) {
             return $denied;
         }
-        $stockWarnings = array_filter(
-            \App\Model\Catalog::games(),
-            fn(array $game): bool => $game['stock'] < 5,
-        );
         return $this->pages->render($response, 'admin-orders', [
-            'stock_warnings' => $stockWarnings,
+            'stock_warnings' => Catalog::lowStock(Catalog::games()),
             'orders' => $this->orders->adminHistory(),
             'stats' => $this->orders->adminOverview(),
             'admin_orders' => true,
             'tab' => 'orders',
         ]);
     }
+
     public function adminDetail(Request $request, Response $response, array $args): Response
     {
         if ($denied = $this->admin($response)) {
@@ -296,6 +295,7 @@ final class CheckoutController
             ? $this->pages->render($response, 'order', ['order' => $order, 'admin_orders' => true])
             : $this->pages->render($response->withStatus(404), 'error', ['message' => 'not_found']);
     }
+
     public function retry(Request $request, Response $response, array $args): Response
     {
         if ($denied = $this->admin($response)) {
@@ -312,6 +312,7 @@ final class CheckoutController
             ->withStatus(303)
             ->withHeader('Location', $this->base . '/admin/orders/' . $args['code']);
     }
+
     public function tracking(Request $request, Response $response, array $args): Response
     {
         if ($denied = $this->admin($response)) {

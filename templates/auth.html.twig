@@ -1,17 +1,16 @@
 {% extends 'base.html.twig' %}
-{% block title %}{{ t(mode) }}{% endblock %}
+{% block title %}{{ lang == 'en' ? (t(mode))|title : (t(mode)) }}{% endblock %}
 {% block content %}
 <section class="container section auth-layout">
   <div class="auth-intro">
-    <div class="eyebrow">TABLEQUEST; {{ t(mode) }}</div>
+    <div class="eyebrow">TABLEQUEST / {{ t(mode) }}</div>
     <h1 class="page-title">{{ t(mode == 'register' ? 'auth_register_title' : 'auth_title') }}</h1>
     <p class="lead">{{ t(mode == 'register' ? 'auth_register_intro' : 'auth_intro') }}</p>
-    <div class="auth-emblem" aria-hidden="true">✦ <span>♟</span> ✦</div>
+    <div class="auth-emblem" aria-hidden="true"><span>♟</span></div>
   </div>
   <div class="panel auth-panel">
     <h2>{{ t(mode) }}</h2>
     {% if auth_error %}<div class="auth-error" role="alert">{{ t(auth_error) }}</div>{% endif %}
-    {# Login and registration share this form. The mode also decides where to send it. #}
     <form method="post" action="{{ url('/' ~ mode) }}" class="auth-form">
       <input type="hidden" name="csrf" value="{{ csrf }}">
       {% if mode == 'register' %}<label>{{ t('name') }}<input name="name" autocomplete="name"
@@ -30,7 +29,7 @@
         {{ t('auth_password_rule') }}</p><label>{{ t('password_confirmation') }}<input
           name="password_confirmation" type="password" autocomplete="new-password"
           required></label>{% endif %}
-      <button class="button">{{ t(mode) }} →</button>
+      <button class="button">{{ t(mode) }}</button>
     </form>
     <p class="auth-switch">{{ t(mode == 'register' ? 'auth_have_account' : 'auth_no_account') }} <a
         class="underlined"

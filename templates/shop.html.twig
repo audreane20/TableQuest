@@ -1,11 +1,10 @@
 {% extends 'base.html.twig' %}
-{% block title %}{{ is_wishlist ? t('wishlist') : t('shop') }}{% endblock %}
+{% block title %}{{ lang == 'en' ? (is_wishlist ? t('wishlist') : t('shop'))|title : (is_wishlist ? t('wishlist') : t('shop')) }}{% endblock %}
 {% block content %}
 <section class="container section">
-  <div class="eyebrow">TABLEQUEST; {{ is_wishlist ? t('wishlist') : t('shop') }}</div>
+  <div class="eyebrow">TABLEQUEST / {{ is_wishlist ? t('wishlist') : t('shop') }}</div>
   <h1 class="page-title">{{ is_wishlist ? t('wishlist_title') : t('featured') }}</h1>
   <p class="lead">{{ t('featured_text') }}</p>
-  {# The wishlist reuses the shop cards but skips the catalogue filters. #}
   {% if not is_wishlist %}<form class="filters" action="{{ url('/shop') }}" method="get"><label
       class="search-field">{{ t('search') }}<input type="search" name="q" value="{{ filters.q }}"
         placeholder="{{ t('search_placeholder') }}"
@@ -26,7 +25,7 @@
   <div class="games-grid catalog-grid">
     {% for game in games %}{% include 'partials/game-card.html.twig' %}{% else %}<div class="empty">
       <h2>{{ is_wishlist ? t('empty') : t('empty_shop') }}</h2><a class="button"
-        href="{{ url('/shop') }}">{{ t('all') }} →</a>
+        href="{{ url('/shop') }}">{{ t('all') }}</a>
     </div>{% endfor %}</div>
   <p class="muted fineprint">{{ t('currency') }}</p>
   {% if is_wishlist %}

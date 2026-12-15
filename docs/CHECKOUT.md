@@ -48,7 +48,7 @@ For a new transfer, pause writes and verify a backup. The source file is `var/ta
 
 ## Sources
 
-- [Revenu Québec — calculating GST and QST](https://www.revenuquebec.ca/en/businesses/consumption-taxes/gsthst-and-qst/collecting-gst-and-qst/calculating-the-taxes/)
+- [Calculating GST and QST (Revenu Québec)](https://www.revenuquebec.ca/en/businesses/consumption-taxes/gsthst-and-qst/collecting-gst-and-qst/calculating-the-taxes/)
 - [Google Places Autocomplete (New)](https://developers.google.com/maps/documentation/places/web-service/place-autocomplete)
 - [Google Place Details (New)](https://developers.google.com/maps/documentation/places/web-service/place-details)
 - [Google Places attribution and usage policies](https://developers.google.com/maps/documentation/places/web-service/policies)

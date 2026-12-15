@@ -1,5 +1,5 @@
 {% extends 'base.html.twig' %}
-{% block title %}{{ t('history') }}{% endblock %}
+{% block title %}{{ lang == 'en' ? (t('history'))|title : (t('history')) }}{% endblock %}
 {% block content %}<section class="container section">
   <h1 class="page-title">{{ t('history') }}</h1>
   <p class="lead">{{ t(current_user ? 'auth_reservations_note' : 'session_note') }}</p>
@@ -7,8 +7,8 @@
       class="panel reservation">
       <div><span class="eyebrow">{{ reservation.confirmation }}</span>
         <h2>{{ locations[reservation.location_id].name }}</h2>
-        <p>{{ reservation.booking_date }}; {{ reservation.booking_time }};
-          {{ reservation.guests }} {{ t('guests') }}; {{ t(reservation.seating) }}</p>
+        <p>{{ reservation.booking_date }} {{ lang == 'fr' ? 'à' : 'at' }} {{ reservation.booking_time }}<br>
+          {{ reservation.guests }} {{ t('guests') }}, {{ t(reservation.seating) }}</p>
         {% if reservation.phone %}<p>{{ t('phone') }}: <a
             href="tel:{{ reservation.phone|replace({' ': '', '-': '', '(': '', ')': '', '.': ''}) }}">{{ reservation.phone }}</a>
         </p>{% endif %}{% if reservation.requests %}<p class="muted reservation-requests">
@@ -19,7 +19,7 @@
           value="{{ csrf }}"><input type="hidden" name="id" value="{{ reservation.id }}"><button
           class="button outline small">{{ t('cancel') }}</button></form>{% endif %}
     </article>{% else %}<div class="empty">
-      <h2>{{ t('empty') }}</h2><a class="button" href="{{ url('/book') }}">{{ t('book') }} ↗</a>
+      <h2>{{ t('empty') }}</h2><a class="button" href="{{ url('/book') }}">{{ t('book') }}</a>
     </div>{% endfor %}</div>
   {# Guests can see their bookings too, but only signed-in customers have an account page. #}
   {% if current_user %}

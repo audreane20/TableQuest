@@ -1,6 +1,6 @@
 # Database schema
 
-The main fresh-install SQL schema is `db/tablequest-phpmyadmin.sql`. MySQL imports it directly; `Database::sqliteSchema()` adapts the same definitions for SQLite. Build 1 checks use isolated SQLite databases.
+For a new MySQL database, import `db/tablequest-phpmyadmin.sql`. We use the same table definitions for SQLite through `Database::sqliteSchema()`. The Build 1 demo runs on separate SQLite databases.
 
 ```mermaid
 erDiagram

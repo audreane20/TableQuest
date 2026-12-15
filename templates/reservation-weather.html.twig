@@ -1,4 +1,4 @@
-{# Pass the translated messages to app.js so it can update the forecast in the current language. #}
+{# app.js gets the translated forecast labels here. #}
 <section class="full admin-wide weather" aria-labelledby="weather-title"
   data-api="{{ url('/api/v1/outing') }}" data-language="{{ lang }}"
   data-choose="{{ t('weather_choose') }}" data-loading="{{ t('weather_loading') }}"
@@ -9,7 +9,6 @@
   <p id="weather-result" role="status" aria-live="polite">{{ t('weather_choose') }}</p>
   <div id="weather-days" class="weather-days" role="list" hidden></div>
   <p class="fineprint muted">{{ t('weather_explanation') }}
-    <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a>;
-    <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a></p>
+    <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a> (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>)</p>
   <noscript>{{ t('weather_nojs') }}</noscript>
 </section>

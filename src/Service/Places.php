@@ -10,6 +10,7 @@ class Places
     {
         return $this->key !== '' && function_exists('curl_init');
     }
+
     protected function request(string $path, ?array $body, string $fields): array
     {
         if (!$this->ready()) {
@@ -42,6 +43,7 @@ class Places
         }
         return $result;
     }
+
     public function search(string $input, string $token): array
     {
         $result = $this->request(
@@ -58,6 +60,7 @@ class Places
         }
         return $items;
     }
+
     public function address(string $id, string $token): array
     {
         if (!preg_match('/^[A-Za-z0-9_-]{1,255}$/D', $id)) {

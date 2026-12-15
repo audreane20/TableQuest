@@ -89,44 +89,27 @@ final class CatalogApiController
                 return $this->json($response, $items);
             }
             $total = $result['total'];
-            $pages = (int) ceil($total / $limit);
-            $link = static fn(int $number): string => $request->getUri()->getPath() .
-                '?' .
-                http_build_query(array_replace($query, ['page' => $number, 'limit' => $limit]));
-            return $this->json($response, [
-                'metadata' => [
-                    'total_items' => $total,
-                    'total_pages' => $pages,
-                    'current_page' => $page,
-                    'per_page' => $limit,
-                ],
-                'data' => $items,
-                'links' => [
-                    'self' => $link($page),
-                    'first' => $link(1),
-                    'previous' => $page > 1 ? $link($page - 1) : null,
-                    'next' => $page < $pages ? $link($page + 1) : null,
-                ],
-            ]);
-        }
-        $rows = LocationModel::all($this->database);
-        $items = [];
-        foreach ($rows as $row) {
-            $item = $this->publicItem($row, $resource);
-            if (isset($query['name']) && stripos($item['name'], trim($query['name'])) === false) {
-                continue;
+        } else {
+            // SQL pages the games. The café list is small enough to filter here.
+            $items = [];
+            $name = trim($query['name'] ?? '');
+            foreach (LocationModel::all($this->database) as $row) {
+                if ($name === '' || stripos($row['name'], $name) !== false) {
+                    $items[] = $this->publicItem($row, 'locations');
+                }
             }
-            $items[] = $item;
+            usort($items, static function (array $left, array $right) use ($sort, $direction): int {
+                $comparison = is_string($left[$sort])
+                    ? strcasecmp($left[$sort], $right[$sort])
+                    : $left[$sort] <=> $right[$sort];
+                // Break ties by ID so locations stay on the same page.
+                $comparison = $comparison ?: $left['id'] <=> $right['id'];
+                return $direction === 'asc' ? $comparison : -$comparison;
+            });
+            $total = count($items);
+            $items = array_slice($items, ($page - 1) * $limit, $limit);
         }
-        usort($items, static function ($a, $b) use ($sort, $direction) {
-            $comparison = is_string($a[$sort])
-                ? strcasecmp($a[$sort], $b[$sort])
-                : $a[$sort] <=> $b[$sort];
-            // Break ties by location ID so rows don't jump between pages.
-            $comparison = $comparison ?: $a['id'] <=> $b['id'];
-            return $direction === 'asc' ? $comparison : -$comparison;
-        });
-        $total = count($items);
+
         $pages = (int) ceil($total / $limit);
         $link = static function (int $number) use ($request, $query, $limit): string {
             return $request->getUri()->getPath() .
@@ -140,7 +123,7 @@ final class CatalogApiController
                 'current_page' => $page,
                 'per_page' => $limit,
             ],
-            'data' => array_slice($items, ($page - 1) * $limit, $limit),
+            'data' => $items,
             'links' => [
                 'self' => $link($page),
                 'first' => $link(1),
@@ -512,6 +495,7 @@ final class CatalogApiController
         }
         return $this->json($response, $items);
     }
+
     public function show(Request $request, Response $response, array $args): Response
     {
         $resource = $args['resource'];
@@ -522,9 +506,12 @@ final class CatalogApiController
             $resource === 'games'
                 ? GameModel::find($this->database, (int) $args['id'])
                 : LocationModel::find($this->database, (int) $args['id']);
-        return $row === null
-            ? $this->json($response, ['error' => 'Record not found.'], 404)
-            : $this->json($response, $this->publicItem($row, $resource));
+        if ($row === null) {
+            // The original Build 1 client expects this exact game error.
+            $message = $resource === 'games' ? 'Game not found' : 'Record not found.';
+            return $this->json($response, ['error' => $message], 404);
+        }
+        return $this->json($response, $this->publicItem($row, $resource));
     }
 
     public function editor(Request $request, Response $response, array $args): Response
@@ -614,30 +601,24 @@ final class CatalogApiController
 
     private function publicItem(array $row, string $resource): array
     {
-        $data = $row;
-
         if ($resource === 'games') {
             return [
                 'id' => (int) $row['id'],
-                'name' => $data['name'],
-                'priceCents' => (int) $data['price'],
-                'genre' => $data['genre'],
-                'stock' => (int) $data['stock'],
+                'name' => $row['name'],
+                'priceCents' => (int) $row['price'],
+                'genre' => $row['genre'],
+                'stock' => (int) $row['stock'],
             ];
         }
 
         return [
             'id' => (int) $row['id'],
-            'name' => $data['name'],
-            'area' => $data['area'],
-            'address' => $data['address'],
-            'patio' => (bool) $data['patio'],
-            'latitude' => isset($data['latitude'])
-            ? (float) $data['latitude']
-            : null,
-        'longitude' => isset($data['longitude'])
-            ? (float) $data['longitude']
-            : null,
+            'name' => $row['name'],
+            'area' => $row['area'],
+            'address' => $row['address'],
+            'patio' => (bool) $row['patio'],
+            'latitude' => isset($row['latitude']) ? (float) $row['latitude'] : null,
+            'longitude' => isset($row['longitude']) ? (float) $row['longitude'] : null,
         ];
     }
 

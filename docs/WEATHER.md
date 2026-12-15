@@ -1,35 +1,28 @@
 # Patio forecasts
 
-The normal booking page uses `GET /api/v1/outing?location=1&date=YYYY-MM-DD&time=18:00`. This combines a location from the database with an Open-Meteo forecast.
+When a customer picks a café, date and time, the booking page calls `GET /api/v1/outing?location=1&date=YYYY-MM-DD&time=18:00`. We use the same request for the café details and the forecast so the page can still show the address if Open-Meteo is down.
 
-## Files
+## What the customer sees
 
-- `templates/booking.html.twig`: booking form and weather panel.
-- `public/assets/app.js`: requests the composite and displays the forecast.
-- `src/Controller/OutingController.php`: combines the local location and weather response.
-- `src/Service/Weather.php`: calls the external provider and processes its forecast.
-- `docs/openapi.yaml`: current composite contract.
+The forecast shows the selected day and two days on either side. The rain chart covers the day. The temperature uses the two hours of the booking. For a 6 pm booking, we use the 6 pm and 7 pm readings. The page works in English and French.
 
-## Behaviour
+| Situation | API result |
+| --- | --- |
+| Forecast available | The response includes the café, the forecast and `degraded: false`. |
+| Date too far ahead | The forecast status is `outside_forecast`. The customer can still book. |
+| Weather service unavailable | The API keeps the café details and returns `weather: null`, `degraded: true` and a warning. The booking form still works. |
 
-Any active positive location ID is accepted. Weather uses the location's stored
-latitude/longitude pair; both values must be numeric and within geographic
-ranges. Original IDs 1-3 retain their historical city-coordinate fallback when
-both stored coordinates are absent. A new location without usable coordinates
-degrades to unavailable weather rather than receiving another city's forecast.
-Dates beyond the provider's forecast horizon are reported as outside_forecast;
-this is separate from a provider outage.
+## How we find the café
 
-Administrator location POST/PUT accepts optional nullable numeric latitude and
-longitude together; invalid or incomplete pairs return 422 before saving.
-Omitting both on PUT clears the stored pair. Patio-only PATCH preserves the
-existing coordinates. Location reads expose the coordinates as numbers or null.
-Column-based installations gain missing nullable coordinate columns on startup;
-For older JSON-based installations, follow the [schema migration steps](SCHEMA.md#location-and-order-payload-migration).
+We look up the active location by its positive ID and use its latitude and longitude. The first three locations have default coordinates if both fields are missing. For a new café without usable coordinates we show that the forecast is unavailable.
 
-The display includes hourly precipitation probabilities for the day and the temperature range for the selected reservation window. Missing values are shown as unavailable. Both English and French are supported.
+When staff add or edit a location, the API accepts both coordinates together as numbers in range or both as null. An incomplete or invalid pair returns 422. Leaving both out of a PUT clears the coordinates. A PATCH that only changes patio availability keeps them.
 
-A successful composite has local location data, weather and degraded:false. If weather fails, the response keeps the location, sets weather:null and degraded:true, and includes a warning. The booking form remains usable.
+The app adds missing coordinate columns at startup. Older databases that still store locations as JSON need the [schema migration](SCHEMA.md#location-and-order-payload-migration) first.
+
+## Where to find the code
+
+[The booking form](../templates/booking.html.twig) passes the date and time to [app.js](../public/assets/app.js). [OutingController](../src/Controller/OutingController.php) looks up the café and calls [Weather](../src/Service/Weather.php). The response fields are in [OpenAPI](openapi.yaml).
 
 On Wampoon, if PHP reports cURL error 77 for `/apps/php/extras/ssl/curl-ca-bundle.crt`, set `curl.cainfo` in the PHP configuration used by the web server to the full path of Wampoon's certificate bundle. For this installation the path is `E:/eCommerce/Wampoon/apps/php/extras/ssl/curl-ca-bundle.crt`. Restart Apache after changing its PHP configuration. For a command-line run, pass `-d 'curl.cainfo=E:/eCommerce/Wampoon/apps/php/extras/ssl/curl-ca-bundle.crt'` to PHP instead.
 

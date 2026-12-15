@@ -87,7 +87,7 @@ final class OrderNotifier
                     $item['quantity'] .
                     ' x ' .
                     $item['name'] .
-                    ' — ' .
+                    ' - ' .
                     number_format($item['unit_price'] / 100, 2) .
                     ' CAD' .
                     "\n";
@@ -139,6 +139,7 @@ final class OrderNotifier
             );
         }
     }
+
     private function finish(int $id, string $status): void
     {
         $this->db

@@ -5,21 +5,20 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="description" content="{{ t('footer') }}">
     <meta name="robots" content="noindex,nofollow">
-    <title>{% block title %}{{ t('home') }}{% endblock %}; TableQuest</title>
+    <title>{% block title %}{{ t('home') }}{% endblock %} - TableQuest</title>
     <link rel="icon" href="{{ url('/assets/tablequest-logo.png') }}" type="image/png">
     <link rel="stylesheet" href="{{ url('/assets/styles.css') }}">
     <link rel="stylesheet" href="{{ url('/assets/theme.css') }}?v=booking-errors-15">
     <link rel="stylesheet" href="{{ url('/assets/auth.css') }}">
-    {# Only load the dashboard styles for admin pages. #}
     {% if current_path starts with '/admin' %}
     <link rel="stylesheet" href="{{ url('/assets/admin.css') }}">{% endif %}
     <script src="{{ url('/assets/app.js') }}?v=booking-errors-15" defer></script>
   </head>
   <body>
     <a class="skip" href="#main">{{ lang == 'fr' ? 'Aller au contenu' : 'Skip to content' }}</a>
-    <div class="announcement">{{ t('tagline') }} <span>✦</span> MONTRÉAL & QUÉBEC</div>
+    <div class="announcement">{{ t('tagline') }} <span>/</span> MONTRÉAL & QUÉBEC</div>
     <header class="header">
-      <a class="brand" href="{{ url('/') }}" aria-label="TableQuest — {{ t('home') }}"><img
+      <a class="brand" href="{{ url('/') }}" aria-label="TableQuest - {{ t('home') }}"><img
           src="{{ url('/assets/tablequest-logo.png') }}" width="160" height="120"
           alt="TableQuest"></a>
       <nav class="nav"
@@ -47,7 +46,7 @@
             <circle cx="9" cy="20" r="1.5" />
             <circle cx="18" cy="20" r="1.5" />
           </svg><span class="count">{{ cart_count }}</span></a>
-        <a class="button small" href="{{ url('/book') }}">{{ t('book') }} <span>↗</span></a>
+        <a class="button small" href="{{ url('/book') }}">{{ t('book') }}</a>
       </div>
     </header>
     <main id="main">

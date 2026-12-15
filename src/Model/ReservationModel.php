@@ -95,6 +95,7 @@ final class ReservationModel
             ),
         );
     }
+
     public function book(array $data, string $owner): string
     {
         for ($attempt = 1; $attempt <= 3; $attempt++) {

@@ -4,7 +4,7 @@ Repository: https://github.com/audreane20/TableQuest
 
 Kiara Bartuccio and Audréane Deschênes; Branch `build2-deliverable`
 
-We used AI assistance during implementation. This table records the scope of Build 2. See the [walkthrough](BUILD2-WALKTHROUGH.md) for the browser and Postman demo.
+We used AI assistance during implementation. We grouped the Build 2 changes by requirement below. The [walkthrough](BUILD2-WALKTHROUGH.md) shows how to try each one in the browser and Postman.
 
 | ID | Requirement | Implemented and tested | Limits |
 |---|---|---|---|

@@ -6,7 +6,7 @@
     <div>{% include 'partials/game-card.html.twig' %}</div>
     <div>
       {# Use the saved category translation if it exists, then fall back to the language file. #}
-      <div class="eyebrow">{{ genres[game.genre]['name_' ~ lang]|default(t(game.genre)) }};
+      <div class="eyebrow">{{ genres[game.genre]['name_' ~ lang]|default(t(game.genre)) }} /
         {{ game.publisher }}</div>
       <h1 class="page-title">{{ game.name }}</h1>
       <p class="lead">{{ game['description_' ~ lang] }}</p>
@@ -34,8 +34,7 @@
       <p>{{ game['contents_' ~ lang] }}</p>
       <h2>{{ t('available_at') }}</h2>
       <div class="chips">{% for id in game.locations %}<a
-          href="{{ url('/locations') }}#location-{{ id }}">{{ locations[id].name }}
-          ↗</a>{% endfor %}</div>
+          href="{{ url('/locations') }}#location-{{ id }}">{{ locations[id].name }}</a>{% endfor %}</div>
       <p class="fineprint muted">{{ t('demo') }}</p>
     </div>
   </div>

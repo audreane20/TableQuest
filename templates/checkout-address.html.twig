@@ -5,9 +5,8 @@
   <p class="fineprint">{{ t('checkout_google_notice') }}</p>
   {% if places_ready %}
   <label>{{ t('checkout_address_search') }}<input type="search" class="address-search"
-      autocomplete="off" maxlength="200" {{ not places_ready ? 'disabled' }}></label>
-  <button type="button" class="button outline small address-search-button"
-    {{ not places_ready ? 'disabled' }}>{{ t('checkout_find_address') }}</button>
+      autocomplete="off" maxlength="200"></label>
+  <button type="button" class="button outline small address-search-button">{{ t('checkout_find_address') }}</button>
   <div class="address-results"></div>
   <p class="address-message" role="status"></p><small class="google-attribution"
     translate="no">Google Maps</small>

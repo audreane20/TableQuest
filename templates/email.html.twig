@@ -1,5 +1,5 @@
 {% extends 'base.html.twig' %}
-{% block title %}{{ t(mode) }}{% endblock %}
+{% block title %}{{ lang == 'en' ? (t(mode))|title : (t(mode)) }}{% endblock %}
 {% block content %}
 <section class="container section prose">
   <div class="eyebrow">TABLEQUEST</div>
@@ -7,7 +7,6 @@
   <div class="panel auth-panel">
     {% if email_error %}<div class="auth-error" role="alert">{{ t(email_error) }}</div>{% endif %}
     {% if email_notice %}<p role="status">{{ t(email_notice) }}</p>{% endif %}
-    {# Hide the form if the link has expired or the verification email was already requested. #}
     {% if not invalid_link and mode != 'resend-verification' %}
     <form method="post" action="{{ url('/' ~ mode) }}" class="auth-form">
       <input type="hidden" name="csrf" value="{{ csrf }}">
@@ -21,8 +20,7 @@
       <label>{{ t('password_confirmation') }}<input type="password" name="password_confirmation"
           autocomplete="new-password" required></label>
       {% else %}<p>{{ t('email_verify_intro') }}</p>{% endif %}
-      <button class="button">{{ t(mode == 'forgot-password' ? 'email_send_reset' : mode) }}
-        →</button>
+      <button class="button">{{ t(mode == 'forgot-password' ? 'email_send_reset' : mode) }}</button>
     </form>
     {% endif %}
     <div class="account-links"><a class="underlined"

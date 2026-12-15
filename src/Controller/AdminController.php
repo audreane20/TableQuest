@@ -66,20 +66,18 @@ final class AdminController
             $filters['status'] = '';
         }
         $filters['q'] = is_string($query['q'] ?? null) ? mb_substr(trim($query['q']), 0, 200) : '';
+        $games = Catalog::games();
+        // One extra row tells us whether to show Next.
         $rows = match ($tab) {
             'customers' => $this->admin->customers($page, $filters['q']),
-            'games' => array_slice(array_values(Catalog::games()), ($page - 1) * 25, 26),
+            'games' => array_slice(array_values($games), ($page - 1) * 25, 26),
             default => $this->admin->reservations($filters, $page),
         };
-        $link = fn(int $p): string => $this->base .
+        $link = fn(int $pageNumber): string => $this->base .
             '/admin?' .
-            http_build_query($filters + ['tab' => $tab, 'page' => $p]);
-        $stockWarnings = array_filter(
-            Catalog::games(),
-            fn(array $game): bool => $game['stock'] < 5,
-        );
+            http_build_query($filters + ['tab' => $tab, 'page' => $pageNumber]);
         return $this->pages->render($response, 'admin', [
-            'stock_warnings' => $stockWarnings,
+            'stock_warnings' => Catalog::lowStock($games),
             'stats' => $this->admin->overview(),
             'tab' => $tab,
             'rows' => array_slice($rows, 0, 25),
@@ -101,18 +99,18 @@ final class AdminController
                 return $response->withStatus(400);
             }
         }
-        // The customer search only needs enough info to tell two people with the same name apart.
+        // Only return the fields used in the customer picker.
         if ($args['option'] === 'customers') {
-            $q = mb_substr(trim($data['q'] ?? ''), 0, 200);
+            $search = mb_substr(trim($data['q'] ?? ''), 0, 200);
             $result =
-                mb_strlen($q) < 2
+                mb_strlen($search) < 2
                     ? []
                     : array_map(
-                        static fn(array $u): array => array_intersect_key(
-                            $u,
+                        static fn(array $customer): array => array_intersect_key(
+                            $customer,
                             array_flip(['id', 'name', 'email', 'phone']),
                         ),
-                        array_slice($this->admin->customers(1, $q), 0, 8),
+                        array_slice($this->admin->customers(1, $search), 0, 8),
                     );
         } else {
             $id =

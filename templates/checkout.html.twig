@@ -13,12 +13,11 @@
   <script src="{{ url('/assets/checkout-timer.js') }}" defer></script>{% endif %}
   <script src="{{ url('/assets/checkout.js') }}" defer></script>
   {% if checkout_error %}<p class="auth-error" role="alert">{{ t(checkout_error) }}</p>{% endif %}
-  {# The customer can still go back and edit the order before confirming it. #}
   {% if review %}
   <div class="cart-layout">
     <div class="panel">
       <h2>{{ t('checkout_details') }}</h2>
-      <p>{{ old.name }}<br>{{ old.email }}; {{ old.phone }}</p>
+      <p>{{ old.name }}<br>{{ old.email }}<br>{{ old.phone }}</p>
       <p>{{ old.address }} {{ old.apartment }}<br>{{ old.city }}, {{ old.province }}
         {{ old.postal }}<br>Canada</p>
       <p>{{ t('checkout_' ~ old.method) }}</p>

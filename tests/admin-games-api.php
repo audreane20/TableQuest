@@ -65,7 +65,7 @@ check2(
 check2(
     req2('GET', '/api/v1/games/' . $id . '/editor')[1]['description_en'] ===
         $details['description_en'],
-    'Stock PATCH preserves rich details',
+    'Changing stock keeps the game details',
 );
 check2(
     req2('GET', '/api/v1/games/' . $id . '/editor', null, [], app2(null))[0] === 401,
@@ -122,7 +122,7 @@ try {
     check2(
         req2('PUT', '/api/v1/games/' . $id, json_encode($payload))[0] === 200 &&
             App\Model\GameModel::find($db, $id)['image'] === $storedImage,
-        'Subsequent editor save preserves image',
+        'Editing the game keeps its cover',
     );
 } finally {
     if (is_file($picture)) {

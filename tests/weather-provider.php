@@ -2,6 +2,8 @@
 declare(strict_types=1);
 
 require __DIR__ . '/../vendor/autoload.php';
+require_once __DIR__ . '/report.php';
+require_once __DIR__ . '/php-command.php';
 
 use App\Model\{Catalog, Database, LocationModel, ReservationModel};
 use App\Controller\OutingController;
@@ -44,12 +46,11 @@ $process = null;
 $pipes = [];
 
 try {
-    $process = proc_open([
-        PHP_BINARY, '-d', 'extension_dir=' . ini_get('extension_dir'), '-d', 'browscap=',
+    $process = proc_open(testPhpCommand(
         '-S', '127.0.0.1:' . $port,
         '-t', __DIR__ . '/fixtures',
         __DIR__ . '/fixtures/weather-provider-router.php',
-    ], [0 => ['pipe', 'r'], 1 => ['file', $log, 'a'], 2 => ['file', $log, 'a']], $pipes);
+    ), [0 => ['pipe', 'r'], 1 => ['file', $log, 'a'], 2 => ['file', $log, 'a']], $pipes);
     if (!is_resource($process)) { throw new RuntimeException('Cannot start local weather fixture'); }
     fclose($pipes[0]);
 
@@ -148,12 +149,17 @@ try {
         'tests/weather-provider.php', 'tests/fixtures/weather-provider-router.php'] as $path) {
         $sources[$path] = hash_file('sha256', __DIR__ . '/../' . $path);
     }
-    file_put_contents(__DIR__ . '/../docs/responses/weather-provider.json', json_encode([
-        'testedAt' => date(DATE_ATOM), 'php' => PHP_VERSION, 'database' => 'isolated SQLite in memory',
-        'mode' => 'Real cURL to local synthetic provider; composite controller dispatch; no Open-Meteo calls',
-        'limits' => 'No live provider success, real quota exhaustion or deployed browser behavior claimed',
-        'passed' => count($checks), 'checks' => $checks, 'cases' => $results, 'sourceFilesSha256' => $sources,
-    ], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) . "\n");
+    saveTestReport('weather-provider.json', [
+        'testedAt' => date(DATE_ATOM),
+        'php' => PHP_VERSION,
+        'database' => 'isolated SQLite in memory',
+        'mode' => 'Local HTTP provider with controlled responses',
+        'limits' => 'Live Open-Meteo requests and browser rendering are outside this test.',
+        'passed' => count($checks),
+        'checks' => $checks,
+        'cases' => $results,
+        'sourceFilesSha256' => $sources,
+    ]);
     echo 'Passed ' . count($checks) . " weather-provider checks (local HTTP fixture).\n";
 } finally {
     if (is_resource($process)) {

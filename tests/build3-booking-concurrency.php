@@ -1,6 +1,8 @@
 <?php
 declare(strict_types=1);
 
+require_once __DIR__ . '/php-command.php';
+
 function concurrentBooking3(
     PDO $db,
     PDO $observer,
@@ -100,12 +102,7 @@ function concurrentBooking3(
             $errors = tempnam(sys_get_temp_dir(), 'tq-book-errors-');
             $pipes = [];
 
-            $process = proc_open([
-                PHP_BINARY,
-                '-d', 'extension_dir=' . ini_get('extension_dir'),
-                '-d', 'browscap=',
-                __DIR__ . '/build3-booking-worker.php',
-            ], [
+            $process = proc_open(testPhpCommand(__DIR__ . '/build3-booking-worker.php'), [
                 0 => ['pipe', 'r'],
                 1 => ['file', $events, 'a'],
                 2 => ['file', $errors, 'a'],

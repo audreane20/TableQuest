@@ -1,6 +1,8 @@
 <?php
 declare(strict_types=1);
 require __DIR__ . '/../vendor/autoload.php';
+require_once __DIR__ . '/report.php';
+require_once __DIR__ . '/php-command.php';
 // Dedicated fixture setup only. Never uses the configured application database.
 require __DIR__ . '/../bin/build1-fixtures.php';
 $root = dirname(__DIR__);
@@ -47,20 +49,7 @@ $env = array_replace(getenv(), [
     'TABLEQUEST_WEATHER_FAILURE' => '1',
 ]);
 $process = proc_open(
-    [
-        PHP_BINARY,
-        '-c',
-        php_ini_loaded_file() ?: '',
-        '-d',
-        'extension_dir=' . ini_get('extension_dir'),
-        '-d',
-        'browscap=',
-        '-S',
-        '127.0.0.1:' . $port,
-        '-t',
-        'public',
-        'public/router.php',
-    ],
+    testPhpCommand('-S', '127.0.0.1:' . $port, '-t', 'public', 'public/router.php'),
     [
         0 => ['pipe', 'r'],
         1 => ['file', $log, 'a'],
@@ -208,8 +197,8 @@ try {
             isset($outing['location']),
         'Real composite route has controlled upstream failure',
     );
-    $consumer = proc_open([PHP_BINARY, '-d', 'extension_dir=' . ini_get('extension_dir'),
-        '-d', 'browscap=', $root . '/bin/php-consumer.php', $base, '1'],
+    $consumer = proc_open(
+        testPhpCommand($root . '/bin/php-consumer.php', $base, '1'),
         [0 => ['pipe', 'r'], 1 => ['pipe', 'w'], 2 => ['pipe', 'w']], $consumerPipes);
     if (!is_resource($consumer)) {
         throw new RuntimeException('Could not start PHP consumer');
@@ -226,26 +215,24 @@ try {
     httpCheck($status === 204 && $body === '', 'Real DELETE returns empty 204');
     [$status] = send2('GET', '/api/v1/games/' . $gid);
     httpCheck($status === 404, 'Deleted item no longer reads');
-    if (defined('TABLEQUEST_BUILD3_HTTP')) { require __DIR__ . '/build3-http-cases.php'; }
+    $build3 = defined('TABLEQUEST_BUILD3_HTTP');
+    if ($build3) {
+        require __DIR__ . '/build3-http-cases.php';
+    }
     $report = [
         'php' => PHP_VERSION,
         'database' => 'isolated SQLite fixtures',
-        'mode' =>
-            'Full public/index.php HTTP routes, cookie login and forced weather failure; no browser rendering or live provider claim',
+        'mode' => 'Local HTTP requests with cookie login and simulated weather failure',
         'passed' => count($checks),
         'checks' => $checks,
     ];
-    if (defined('TABLEQUEST_BUILD3_HTTP')) {
+    if ($build3) {
         $report['testedAt'] = date(DATE_ATOM);
-        $report['sourceCommit'] = trim((string) shell_exec('git rev-parse HEAD'));
-        $report['sourceState'] = 'working tree changes; not a committed candidate';
-        $report['sourceFilesSha256'] = build3SourceHashes();
+        $report += build3SourceInfo();
     }
-    file_put_contents(
-        $root . '/docs/responses/' . (defined('TABLEQUEST_BUILD3_HTTP') ? 'build3-http.json' : 'build2-http.json'),
-        json_encode($report, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) . "\n",
-    );
-    echo 'Passed ' . count($checks) . (defined('TABLEQUEST_BUILD3_HTTP') ? " Build 3 HTTP checks.\n" : " Build 2 HTTP checks.\n");
+    $build = $build3 ? 3 : 2;
+    saveTestReport("build$build-http.json", $report);
+    echo 'Passed ' . count($checks) . " Build $build HTTP checks.\n";
 } finally {
     proc_terminate($process);
     proc_close($process);

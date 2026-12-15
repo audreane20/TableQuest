@@ -1,6 +1,8 @@
 <?php
 declare(strict_types=1);
 
+require_once __DIR__ . '/php-command.php';
+
 function concurrentOwnership3(PDO $db, PDO $observer, array $connection, int $id, string $oldOwner, string $newOwner, array $booking): array
 {
     $process = null;
@@ -35,10 +37,11 @@ function concurrentOwnership3(PDO $db, PDO $observer, array $connection, int $id
         b3($q->rowCount() === 1, 'Concurrent fixture holds an uncommitted ownership change');
         $expectedRows = $db->query('SELECT * FROM reservations ORDER BY id')->fetchAll();
         $expectedSlots = $db->query('SELECT * FROM reservation_slots ORDER BY reservation_id')->fetchAll();
-        $process = proc_open([
-            PHP_BINARY, '-d', 'extension_dir=' . ini_get('extension_dir'), '-d', 'browscap=',
-            __DIR__ . '/build3-ownership-worker.php',
-        ], [0 => ['pipe','r'], 1 => ['file', $eventFile, 'a'], 2 => ['pipe','w']], $pipes);
+        $process = proc_open(testPhpCommand(__DIR__ . '/build3-ownership-worker.php'), [
+            0 => ['pipe', 'r'],
+            1 => ['file', $eventFile, 'a'],
+            2 => ['pipe', 'w'],
+        ], $pipes);
         if (!is_resource($process)) { throw new RuntimeException('Cannot start ownership worker'); }
         fwrite($pipes[0], json_encode($connection + ['id' => $id, 'owner' => $oldOwner, 'booking' => $booking], JSON_THROW_ON_ERROR) . "\n");
         fclose($pipes[0]);

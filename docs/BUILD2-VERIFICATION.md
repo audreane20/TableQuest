@@ -36,7 +36,7 @@ $sessions = 'session.save_path=' + (Join-Path (Get-Location) 'var/test-sessions'
 & $php @settings tests/build2-http.php 18092
 ```
 
-Port 18092 must be free. The HTTP suite starts and stops its own server and forces a controlled weather failure. Do not confuse this with an actual provider outage. Saved evidence is overwritten when these suites run. The PHP consumer can be shown against the normal local server without creating or changing a booking:
+Port 18092 must be free. The HTTP suite starts its own server, simulates a weather outage and stops the server when it finishes. New reports go to `var/test-results/`. To read a forecast from the regular local server, run the PHP consumer.
 
 ```powershell
 & $php @settings bin/php-consumer.php http://localhost/TableQuest/public 1

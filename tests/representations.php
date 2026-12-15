@@ -110,8 +110,11 @@ foreach (['application/json','application/xml','application/yaml'] as $mediaType
     check2(req2('GET','/api/v1/games/'.$formatId)[0]===404, "$mediaType removed game is no longer returned");
 }
 
-$report = ['testedAt' => date(DATE_ATOM), 'database' => 'isolated SQLite in memory',
-    'passed' => count($checks) - $before, 'checks' => array_slice($checks, $before)];
-file_put_contents(__DIR__ . '/../docs/responses/representations-current.json',
-    json_encode($report, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) . "\n");
+$report = [
+    'testedAt' => date(DATE_ATOM),
+    'database' => 'isolated SQLite in memory',
+    'passed' => count($checks) - $before,
+    'checks' => array_slice($checks, $before),
+];
+saveTestReport('representations-current.json', $report);
 echo 'Passed ' . $report['passed'] . " representation and validation checks.\n";

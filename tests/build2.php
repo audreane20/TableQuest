@@ -1,6 +1,7 @@
 <?php
 declare(strict_types=1);
 require __DIR__ . '/../vendor/autoload.php';
+require_once __DIR__ . '/report.php';
 use App\Controller\CatalogApiController;
 use App\Model\Catalog;
 use App\Model\Database;
@@ -282,8 +283,5 @@ $report = [
     'passed' => count($checks),
     'checks' => $checks,
 ];
-file_put_contents(
-    __DIR__ . '/../docs/responses/build2-current.json',
-    json_encode($report, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) . "\n",
-);
+saveTestReport('build2-current.json', $report);
 echo 'Passed ' . count($checks) . " Build 2 checks.\n";

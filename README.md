@@ -64,14 +64,22 @@ The Build 1 collection uses separate populated and empty servers. Follow its dem
 
 ## Run the checks
 
+Run the regression, API, weather, reservation email and catalogue storage checks in sequence. The HTTP tests start a local server on port 8090. Leave that port free.
+
 ```powershell
-composer test
-composer test:api
-php tests/weather-provider.php
-php tests/reservation-email.php
+composer test:local
 ```
 
-The suites use disposable SQLite data and local test servers. Some scripts refresh the saved reports in `docs/responses/`. Run them one at a time. The [Build 3 release notes](docs/BUILD3-RELEASE.md) also explain how to run the MariaDB checks.
+For portable Wampoon, run these commands from the project folder with the `$wampoon` and `$php` variables from the setup above.
+
+```powershell
+$env:WAMPOON_ROOT_DIR = $wampoon
+& $php "$wampoon/apps/composer/composer.phar" test:local
+```
+
+For a shorter run, use `composer test` for the core regression suite or `composer test:api` for the API suites. Run them one at a time because they share SQLite fixtures. See the [Build 1 guide](docs/BUILD1-GUIDE.md) for the two-server demo and the [Build 3 release notes](docs/BUILD3-RELEASE.md) for MariaDB concurrency checks.
+
+Each suite that writes a JSON report replaces its previous copy in `var/test-results/`. The saved course evidence stays in [docs/responses](docs/responses/).
 
 ## Project folders
 
@@ -83,7 +91,9 @@ The suites use disposable SQLite data and local test servers. Some scripts refre
 | `client/` | Standalone JavaScript API demo |
 | `db/` | SQL schemas and shared catalogue data |
 | `bin/` | Database setup, migration, and demo scripts |
-| `tests/` and `docs/` | Automated checks, course documents, and saved QA evidence |
+| `tests/` | Automated checks and local weather fixtures |
+| `docs/` | Course documents, API contracts, Postman collections and saved QA evidence |
+| `var/` | Local sessions, SQLite databases, test results and email previews |
 
 ## Where to follow a request
 

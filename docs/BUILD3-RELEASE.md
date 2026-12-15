@@ -56,7 +56,7 @@ The HTTP suite starts a local server on port 8090. Pass a free port as the first
 
 ## Regression history
 
-The saved runs include the commands, exit codes and output. Compare the source hashes in the member and HTTP reports with the checkout being evaluated.
+The historical runs below include commands, exit codes and output. New reports go to `var/test-results/`. The member and HTTP reports include source hashes so you can compare the tested files with your checkout. When Git metadata is unavailable, the commit is recorded as `null` and the working tree state as `unknown`.
 
 - [November 14 regression run](responses/build3-regression.json)
 - [Reservation rollback and error handling](responses/build3-reservation-retest.json)

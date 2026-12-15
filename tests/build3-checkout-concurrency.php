@@ -1,6 +1,8 @@
 <?php
 declare(strict_types=1);
 
+require_once __DIR__ . '/php-command.php';
+
 /** Two independent customers compete for one committed unit of stock. */
 function concurrentCheckout3(PDO $db, PDO $observer, array $connection, array $address): void
 {
@@ -51,10 +53,11 @@ function concurrentCheckout3(PDO $db, PDO $observer, array $connection, array $a
             $events = tempnam(sys_get_temp_dir(), 'tq-checkout-events-');
             $errors = tempnam(sys_get_temp_dir(), 'tq-checkout-errors-');
             $pipes = [];
-            $process = proc_open([
-                PHP_BINARY, '-d', 'extension_dir=' . ini_get('extension_dir'), '-d', 'browscap=',
-                __DIR__ . '/build3-checkout-worker.php',
-            ], [0 => ['pipe', 'r'], 1 => ['file', $events, 'a'], 2 => ['file', $errors, 'a']], $pipes);
+            $process = proc_open(testPhpCommand(__DIR__ . '/build3-checkout-worker.php'), [
+                0 => ['pipe', 'r'],
+                1 => ['file', $events, 'a'],
+                2 => ['file', $errors, 'a'],
+            ], $pipes);
             $workers[] = ['process' => $process, 'pipes' => $pipes, 'events' => $events, 'errors' => $errors];
             if (!is_resource($process)) { throw new RuntimeException('Cannot start checkout worker'); }
             fwrite($pipes[0], json_encode($connection + [

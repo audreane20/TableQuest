@@ -508,12 +508,26 @@ if ($mysql) {
     b3(call3($app, 'GET', '/api/v1/cart')[1] === [['game_id' => 1, 'quantity' => 1]], 'Failed order preserves customer cart');
     b3(call3($app, 'POST', '/api/v1/orders', ['token' => $quote['token']])[0] === 201, 'Retry succeeds after synthetic database failure is removed');
     b3($contractMessages > 180, 'Actual success and error messages match OpenAPI schemas across JSON XML YAML');
-    $report = ['testedAt' => date(DATE_ATOM), 'sourceCommit' => trim((string) shell_exec('git rev-parse HEAD')), 'sourceState' => 'working tree changes; not a committed candidate', 'php' => PHP_VERSION, 'database' => $mysql ? 'MySQL/MariaDB synthetic schema ' . $testDatabase : 'isolated SQLite in memory', 'serverVersion' => $db->getAttribute(PDO::ATTR_SERVER_VERSION), 'mode' => 'Slim dispatch; not a browser or network test; no upstream calls', 'contractMessages' => $contractMessages, 'passed' => count($checks), 'checks' => $checks];
-    $report['sourceFilesSha256'] = build3SourceHashes();
-    $report['safeLogSample'] = $safeLogSample;
-    $report['concurrentOwnership'] = $concurrentOwnership;
-    $report['ownershipRegression'] = ['schedule' => 'deterministic reassignment before PUT transaction; not a simultaneous stress test', 'reassignmentConnection' => $mysql ? 'separate MariaDB connection, autocommit' : 'same isolated SQLite in-memory connection', 'expectedStatus' => 404, 'actualStatus' => $race[0], 'rowAndSlotsUnchanged' => true];
-    file_put_contents(__DIR__ . '/../docs/responses/build3-' . ($mysql ? 'mysql' : 'sqlite') . '.json', json_encode($report, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) . "\n");
+    $report = [
+        'testedAt' => date(DATE_ATOM),
+        'php' => PHP_VERSION,
+        'database' => $mysql ? 'MySQL/MariaDB synthetic schema ' . $testDatabase : 'isolated SQLite in memory',
+        'serverVersion' => $db->getAttribute(PDO::ATTR_SERVER_VERSION),
+        'mode' => 'Direct Slim requests with local database access',
+        'contractMessages' => $contractMessages,
+        'passed' => count($checks),
+        'checks' => $checks,
+        'safeLogSample' => $safeLogSample,
+        'concurrentOwnership' => $concurrentOwnership,
+        'ownershipRegression' => [
+            'schedule' => 'Ownership reassigned before the PUT transaction',
+            'reassignmentConnection' => $mysql ? 'separate MariaDB connection, autocommit' : 'same isolated SQLite in-memory connection',
+            'expectedStatus' => 404,
+            'actualStatus' => $race[0],
+            'rowAndSlotsUnchanged' => true,
+        ],
+    ] + build3SourceInfo();
+    saveTestReport($mysql ? 'build3-mysql.json' : 'build3-sqlite.json', $report);
     echo 'Passed ' . count($checks) . ' Build 3 checks (' . ($mysql ? 'MySQL/MariaDB' : 'SQLite') . ").\n";
     if ($mysql) { echo 'Synthetic schema retained for peer inspection: ' . $testDatabase . "\n"; }
 } finally {

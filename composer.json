@@ -12,13 +12,22 @@
   },
   "autoload": {"psr-4": {"App\\": "src/"}},
   "scripts": {
-    "test": "php tests/run.php",
-    "test:build3": "php tests/build3.php",
+    "test": "@php tests/run.php",
+    "test:build3": "@php tests/build3.php",
     "test:api": [
-      "php tests/representations.php",
-      "php tests/admin-games-api.php",
-      "php tests/build3.php",
-      "php tests/build3-http.php"
+      "@php tests/representations.php",
+      "@php tests/admin-games-api.php",
+      "@test:build3",
+      "@php tests/build3-http.php"
+    ],
+    "test:local": [
+      "@test",
+      "@test:api",
+      "@php tests/weather-provider.php",
+      "@php tests/reservation-email.php",
+      "@php tests/game-columns.php",
+      "@php tests/genre-codes.php",
+      "@php tests/location-storage.php"
     ]
   }
 }

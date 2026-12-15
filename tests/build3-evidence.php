@@ -1,9 +1,25 @@
 <?php
 declare(strict_types=1);
 
-// Bind results to uncommitted source contents as well as the base commit.
-function build3SourceHashes(): array
+require_once __DIR__ . '/report.php';
+
+function build3SourceInfo(): array
 {
+    $root = dirname(__DIR__);
+    $commit = null;
+    $state = 'unknown';
+    if (file_exists($root . '/.git') && function_exists('exec')) {
+        $git = 'git -C ' . escapeshellarg($root);
+        $head = exec("$git rev-parse HEAD", $output, $exitCode);
+        if ($exitCode === 0) {
+            $commit = $head;
+            exec("$git status --porcelain", $changes, $exitCode);
+            if ($exitCode === 0) {
+                $state = $changes ? 'working tree changes' : 'clean';
+            }
+        }
+    }
+
     $files = [
         'public/index.php',
         'src/config.php',
@@ -20,6 +36,8 @@ function build3SourceHashes(): array
         'tests/build3-http-cases.php',
         'tests/build2-http.php',
         'tests/build3-evidence.php',
+        'tests/report.php',
+        'tests/php-command.php',
         'tests/build3-ownership-concurrency.php',
         'tests/build3-ownership-worker.php',
         'tests/build3-booking-concurrency.php',
@@ -30,7 +48,11 @@ function build3SourceHashes(): array
     ];
     $hashes = [];
     foreach ($files as $file) {
-        $hashes[$file] = hash_file('sha256', dirname(__DIR__) . '/' . $file);
+        $hashes[$file] = hash_file('sha256', $root . '/' . $file);
     }
-    return $hashes;
+    return [
+        'sourceCommit' => $commit,
+        'sourceState' => $state,
+        'sourceFilesSha256' => $hashes,
+    ];
 }

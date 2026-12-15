@@ -1,6 +1,7 @@
 <?php
 declare(strict_types=1);
 require __DIR__ . '/../vendor/autoload.php';
+require_once __DIR__ . '/report.php';
 $base = $argv[1] ?? 'http://127.0.0.1:8086';
 $empty = $argv[2] ?? 'http://127.0.0.1:8087';
 $checks = 0;
@@ -123,8 +124,5 @@ $report = [
     'fixtureRestored' => true,
     'results' => [$item, $missing, $list, $emptyList],
 ];
-file_put_contents(
-    __DIR__ . '/../docs/responses/build1-current.json',
-    json_encode($report, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) . "\n",
-);
-echo "Passed $checks Build 1 checks; actual responses saved in docs/responses/build1-current.json\n";
+saveTestReport('build1-current.json', $report);
+echo "Passed $checks Build 1 checks. See var/test-results/build1-current.json\n";

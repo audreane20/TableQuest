@@ -8,8 +8,6 @@ use App\Service\Weather;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
 
-/** Composite: local restaurant data plus a validated external weather forecast. */
-// Combines a stored location with its weather forecast.
 final class OutingController
 {
     public function __construct(private Weather $weather) {}
@@ -40,7 +38,7 @@ final class OutingController
                 $data = ['error' => 'Invalid reservation date or time.'];
                 $response = $response->withStatus(422);
             } catch (\Throwable) {
-                // Useful local data survives an unavailable upstream; no invented forecast.
+                // The booking form can still show the café when the forecast fails.
                 $data = [
                     'location' => $locations[(int) $location],
                     'weather' => null,

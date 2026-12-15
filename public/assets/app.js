@@ -216,7 +216,7 @@ if (booking) {
       weatherDays.append(card);
     }
     weatherDays.hidden = false;
-    forecast.textContent = `${data.area} · ${french ? 'Prévisions pour la journée' : 'Daily forecast'}`;
+    forecast.textContent = `${data.area}; ${french ? 'Prévisions pour la journée' : 'Daily forecast'}`;
   }
   function condition(code) {
     const rainLabels = {
@@ -311,12 +311,12 @@ if (booking) {
       const data = result.weather;
       if (response.ok && !result.degraded && data && Array.isArray(data.days)) {
         renderDays(data);
-        forecast.textContent = `${result.location.name} · ${forecast.textContent}`;
+        forecast.textContent = `${result.location.name}; ${forecast.textContent}`;
       } else
         forecast.textContent =
           response.status === 422
             ? weather.dataset.invalid
-            : `${result.location?.name ? result.location.name + ' · ' : ''}${weather.dataset.unavailable}`;
+            : `${result.location?.name ? result.location.name + '; ' : ''}${weather.dataset.unavailable}`;
     } catch (error) {
       if (error.name !== 'AbortError' && requestVersion === weatherVersion)
         forecast.textContent = weather.dataset.unavailable;

@@ -10,7 +10,7 @@
       <h2>
         <a href="{{ url('/orders/' ~ order.confirmation) }}">{{ order.confirmation }}</a>
       </h2>
-      <p>{{ order.created_at }} · {{ t('order_status_' ~ order.status) }} · {{ money(order.total) }}</p>
+      <p>{{ order.created_at }}; {{ t('order_status_' ~ order.status) }}; {{ money(order.total) }}</p>
     </article>
   {% else %}
     <p class="empty">{{ t('orders_empty') }}</p>

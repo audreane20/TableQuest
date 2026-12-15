@@ -1,5 +1,5 @@
 {% extends 'base.html.twig' %}
-{% block title %}{{ t('admin') }} · {{ t('orders') }}{% endblock %}
+{% block title %}{{ t('admin') }}; {{ t('orders') }}{% endblock %}
 {% block content %}
 <section class="container admin-area">
   {% include 'admin-heading.html.twig' %}
@@ -9,7 +9,7 @@
   {% for order in orders %}
   <article class="panel admin-order">
     <h2><a href="{{ url('/admin/orders/' ~ order.confirmation) }}">{{ order.confirmation }}</a></h2>
-    <p>{{ order.created_at }} · <strong>{{ t('order_status_' ~ order.status) }}</strong></p>
+    <p>{{ order.created_at }}; <strong>{{ t('order_status_' ~ order.status) }}</strong></p>
     <div class="admin-order-columns">
       <div>
         <h3>{{ t('admin_customer') }}</h3>

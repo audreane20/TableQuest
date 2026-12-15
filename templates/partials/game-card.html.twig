@@ -16,14 +16,14 @@
       href="{{ url('/games/' ~ game.id) }}"><span
         class="box-publisher">{{ game.publisher }}</span><span class="box-symbol"
         aria-hidden="true">{{ game.symbol }}</span><strong>{{ game.name }}</strong><span
-        class="box-bottom">TABLEQUEST ·
+        class="box-bottom">TABLEQUEST;
         {{ lang == 'fr' ? 'DÉCOUVERTE' : 'GAME NIGHT PICK' }}</span></a>{% endif %}
   </div>
   <div class="game-card-title"><a href="{{ url('/games/' ~ game.id) }}">
       <h3>{{ game.name }}</h3>
     </a><strong>{{ money(game.price) }}</strong></div>
-  <p class="game-meta">{{ game.players }} {{ t('players') }} <span>·</span> {{ game.duration }}
-    {{ t('minutes') }} <span>·</span> {{ game.age }}+</p>
+  <p class="game-meta">{{ game.players }} {{ t('players') }} <span>;</span> {{ game.duration }}
+    {{ t('minutes') }} <span>;</span> {{ game.age }}+</p>
   <div class="game-card-bottom"><span
       class="stock {{ game.stock == 0 ? 'sold-out' }}">{% if game.stock > 0 %}{{ game.stock }}
       {{ t('stock') }}{% else %}{{ t('out_stock') }}{% endif %}</span>

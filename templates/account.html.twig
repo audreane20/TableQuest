@@ -54,7 +54,7 @@
           <div class="account-order">
             <div>
               <a class="underlined" href="{{ url('/orders/' ~ order.confirmation) }}">{{ order.confirmation }}</a>
-              <p class="muted">{{ order.created_at|date('Y-m-d') }} · {{ money(order.total) }}</p>
+              <p class="muted">{{ order.created_at|date('Y-m-d') }}; {{ money(order.total) }}</p>
             </div>
             <span class="status">{{ t('order_status_' ~ order.status) }}</span>
           </div>
@@ -72,8 +72,8 @@
     <section class="panel">
       <h2>{{ t('upcoming_reservations') }}</h2>{% for reservation in upcoming %}<div
         class="profile-item"><strong>{{ locations[reservation.location_id].name }}</strong>
-        <p>{{ reservation.booking_date }} ·
-          {{ reservation.booking_time }}<br>{{ reservation.guests }} {{ t('guests') }} ·
+        <p>{{ reservation.booking_date }};
+          {{ reservation.booking_time }}<br>{{ reservation.guests }} {{ t('guests') }};
           {{ t(reservation.seating) }}</p><small>{{ reservation.confirmation }}</small>
       </div>{% else %}<p class="muted">{{ t('profile_empty_bookings') }}</p>{% endfor %}<a
         class="underlined" href="{{ url('/reservations') }}">{{ t('history') }} →</a>
@@ -90,7 +90,7 @@
       <h2>{{ t('cart') }}</h2>{% for id,quantity in saved_cart %}{% if games[id] is defined %}<div
         class="profile-item"><a
           href="{{ url('/games/' ~ id) }}"><strong>{{ games[id].name }}</strong> ↗</a>
-        <p>{{ t('quantity') }}: {{ quantity }} · {{ money(games[id].price * quantity) }}</p>
+        <p>{{ t('quantity') }}: {{ quantity }}; {{ money(games[id].price * quantity) }}</p>
       </div>{% endif %}{% else %}<p class="muted">{{ t('profile_empty_cart') }}</p>{% endfor %}<a
         class="underlined" href="{{ url('/cart') }}">{{ t('cart') }} →</a>
     </section>

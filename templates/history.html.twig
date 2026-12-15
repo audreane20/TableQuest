@@ -7,8 +7,8 @@
       class="panel reservation">
       <div><span class="eyebrow">{{ reservation.confirmation }}</span>
         <h2>{{ locations[reservation.location_id].name }}</h2>
-        <p>{{ reservation.booking_date }} · {{ reservation.booking_time }} ·
-          {{ reservation.guests }} {{ t('guests') }} · {{ t(reservation.seating) }}</p>
+        <p>{{ reservation.booking_date }}; {{ reservation.booking_time }};
+          {{ reservation.guests }} {{ t('guests') }}; {{ t(reservation.seating) }}</p>
         {% if reservation.phone %}<p>{{ t('phone') }}: <a
             href="tel:{{ reservation.phone|replace({' ': '', '-': '', '(': '', ')': '', '.': ''}) }}">{{ reservation.phone }}</a>
         </p>{% endif %}{% if reservation.requests %}<p class="muted reservation-requests">

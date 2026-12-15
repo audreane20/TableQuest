@@ -4,7 +4,7 @@ return [
     'weather_choose' => 'Choisissez une date pour voir la météo à l’heure de votre réservation.',
     'weather_title' => 'Météo pour votre réservation',
     'weather_explanation' =>
-        'Météo pour la ville · Peut changer · Jusqu’à 15 jours à l’avance. Par',
+        'Météo pour la ville; Peut changer; Jusqu’à 15 jours à l’avance. Par',
     'weather_loading' => 'Chargement des prévisions…',
     'weather_outside' =>
         'Les prévisions ne sont pas encore disponibles pour cette date. Revenez dans les 15 jours précédant votre réservation.',
@@ -119,7 +119,7 @@ return [
     'history' => 'Mes réservations',
     'about' => 'À propos',
     'demo' =>
-        'Projet étudiant · Adresses, menus et prix fictifs · Aucun achat ni réservation de restaurant réels',
+        'Projet étudiant; Adresses, menus et prix fictifs; Aucun achat ni réservation de restaurant réels',
     'hero_line1' => 'Venez pour jouer.',
     'hero_line2' => 'Restez pour les',
     'hero_line3' => 'bons moments.',
@@ -213,11 +213,11 @@ return [
     'no_patio' => 'Tables à l’intérieur seulement',
     'patio' => 'Terrasse',
     'accessible' => 'Entrée accessible',
-    'hours' => 'Tous les jours · 12 h–22 h',
+    'hours' => 'Tous les jours; 12 h–22 h',
     'location_intro' => 'Une table de quartier, un nouveau jeu préféré.',
     'menus_intro' => 'La bonne compagnie mérite de bons plats.',
     'menu_note' =>
-        'Menu fictif · Signalez vos allergies lors de la réservation. Les descriptions indiquent seulement les principaux ingrédients.',
+        'Menu fictif; Signalez vos allergies lors de la réservation. Les descriptions indiquent seulement les principaux ingrédients.',
     'lunch' => 'Dîner',
     'dinner' => 'Souper',
     'drinks' => 'Boissons',
@@ -323,9 +323,9 @@ Les réservations durent 2 heures, pour 1 à 6 personnes, jusqu’à 90 jours à
     'seating_preference_note' =>
         'Nous ferons de notre mieux; aucune table précise ne peut être garantie.',
     'hours_title' => 'Heures d’ouverture fictives',
-    'hours_weekdays' => 'Lundi–jeudi · 12 h–22 h',
-    'hours_weekend' => 'Vendredi–samedi · 12 h–23 h',
-    'hours_sunday' => 'Dimanche · 12 h–22 h',
+    'hours_weekdays' => 'Lundi–jeudi; 12 h–22 h',
+    'hours_weekend' => 'Vendredi–samedi; 12 h–23 h',
+    'hours_sunday' => 'Dimanche; 12 h–22 h',
     'menu_photo_alt' =>
         'Table de café illustrative avec sandwich, bol du jardin, nachos et boissons',
     'alcoholic_drinks' => 'Boissons alcoolisées',

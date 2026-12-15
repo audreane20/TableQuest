@@ -123,7 +123,7 @@
   ],
   "item": [
     {
-      "name": "01 · Catalog and formats",
+      "name": "01; Catalog and formats",
       "description": "Run QA-01 and QA-02, then consult the manual QA-03 migration procedure if using a legacy database before continuing with QA-04. The normal Wampoon URL is prefilled.",
       "item": [
         {
@@ -416,7 +416,7 @@
       ]
     },
     {
-      "name": "02 · Reservations",
+      "name": "02; Reservations",
       "description": "For QA-11 start signed out. If it returns 200, remove the localhost session cookie in Postman. Use two different test customers. Set bookingDate (YYYY-MM-DD) and bookingTime to an available future slot for location 1. The booking contact uses a synthetic address.",
       "item": [
         {
@@ -1210,7 +1210,7 @@
       ]
     },
     {
-      "name": "03 · Cart and demo checkout",
+      "name": "03; Cart and demo checkout",
       "description": "Start with an empty test cart, test inventory, and known test accounts. QA-23 completes a second demo order using this same customer and session. Writes may affect stock, orders, and notifications. Use an isolated QA database with outbound mail disabled.",
       "item": [
         {
@@ -2137,7 +2137,7 @@
       ]
     },
     {
-      "name": "04 · Administrator game CRUD",
+      "name": "04; Administrator game CRUD",
       "description": "Creates and deletes a disposable game. Current game ID is captured at creation. Execute setup helpers when switching roles.",
       "item": [
         {
@@ -3108,7 +3108,7 @@
       ]
     },
     {
-      "name": "05 · Location and weather",
+      "name": "05; Location and weather",
       "description": "QA-31 uses live Open-Meteo. QA-32 uses the loopback-only fixture and simulates a provider outage.",
       "item": [
         {
@@ -3218,7 +3218,7 @@
       ]
     },
     {
-      "name": "06 · Cross-checks and manual procedures",
+      "name": "06; Cross-checks and manual procedures",
       "description": "QA-03 — On an isolated copy of an older database, follow docs/SCHEMA.md. Verify a private backup by restoring it separately before running bin/migrate-game-columns.php and bin/migrate-payload-columns.php --verified-backup <backup-file>. Record counts and verify the old payload columns are absent. Do not rerun against a current database merely for evidence.\n\nQA-32 — Run php tests/weather-provider.php using PHP with cURL and PDO SQLite enabled. Its isolated fixture generates controlled weather failures. Expect HTTP 200, local location data, weather null and degraded true. The QA-32 Postman request uses the loopback-only outage fixture.\n\nQA-33 — In phpMyAdmin locate the QA-20 confirmation in orders and compare total, GST, QST and subtotal with the API.\nQA-34 — Find its order_items rows via orders.id = order_items.order_id. Compare game ID, price and quantity with the quote.\nQA-35 — Look up the QA-13 reservation ID in reservations. Compare date, time, guests and Cancelled status to the API.\nQA-36 — In a browser sign in as Customer A, open /reservations and verify the same booking, three guests and Cancelled status.\nQA-37 — In the browser open /orders and verify the QA-20 confirmation, Processing status and $137.95 total. Use the HTTP page requests below as supplementary evidence.",
       "item": [
         {

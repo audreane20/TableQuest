@@ -8,7 +8,7 @@ async function request(suffix, kind) {
     headers: { Accept: 'application/json' },
   });
   const data = await response.json();
-  el(kind + '-status').textContent = `${response.status} · ${response.headers.get('content-type')}`;
+  el(kind + '-status').textContent = `${response.status}; ${response.headers.get('content-type')}`;
   el(kind + '-json').textContent = JSON.stringify(data, null, 2);
   return { response, data };
 }
@@ -17,7 +17,7 @@ async function show(id) {
   try {
     const { response, data } = await request('/' + encodeURIComponent(id), 'item');
     el('detail').textContent = response.ok
-      ? `${data.name} · #${data.id} · ${(data.priceCents / 100).toFixed(2)} CAD · ${data.genre} · Stock: ${data.stock}`
+      ? `${data.name}; #${data.id}; ${(data.priceCents / 100).toFixed(2)} CAD; ${data.genre}; Stock: ${data.stock}`
       : fr
         ? 'Jeu introuvable. Essayez un autre identifiant.'
         : 'Game not found. Try another ID.';

@@ -2,7 +2,7 @@
 {% block title %}{{ is_wishlist ? t('wishlist') : t('shop') }}{% endblock %}
 {% block content %}
 <section class="container section">
-  <div class="eyebrow">TABLEQUEST · {{ is_wishlist ? t('wishlist') : t('shop') }}</div>
+  <div class="eyebrow">TABLEQUEST; {{ is_wishlist ? t('wishlist') : t('shop') }}</div>
   <h1 class="page-title">{{ is_wishlist ? t('wishlist_title') : t('featured') }}</h1>
   <p class="lead">{{ t('featured_text') }}</p>
   {# The wishlist reuses the shop cards but skips the catalogue filters. #}

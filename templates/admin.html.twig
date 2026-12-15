@@ -50,14 +50,14 @@
       </thead>
       <tbody>{% for r in rows %}<tr>
           {% if tab == 'reservations' %}<td>
-            <strong>{{ r.confirmation }}</strong><br>{{ r.booking_date }} ·
+            <strong>{{ r.confirmation }}</strong><br>{{ r.booking_date }};
             {{ r.booking_time }}<br>{{ r.guests }} {{ t('admin_guests') }}</td>
           <td>
             {{ r.name }}<br>{{ r.email }}{% if r.phone %}<br>{{ r.phone }}{% endif %}{% if r.requests %}
             <details>
               <summary>{{ t('admin_requests') }}</summary>{{ r.requests }}
             </details>{% endif %}</td>
-          <td>{{ locations[r.location_id].name }}<br>{{ t('admin_' ~ r.seating) }} ·
+          <td>{{ locations[r.location_id].name }}<br>{{ t('admin_' ~ r.seating) }};
             #{{ r.table_number }}</td>
           <td>{{ t('admin_' ~ r.status) }}</td>
           <td><a class="button small outline"

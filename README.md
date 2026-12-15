@@ -1,6 +1,6 @@
 # TableQuest
 
-**Kiara Bartuccio and Audréane Deschênes · Web Services · Fall 2026**
+**Kiara Bartuccio and Audréane Deschênes; Web Services; Fall 2026**
 
 We built TableQuest for a board game café. Customers can browse and buy games, see café locations and menus, and book a table. Their account keeps track of reservations and orders. Staff can edit games and stock and manage reservations and orders. The site is available in English and French.
 

@@ -1,6 +1,6 @@
 # Build 3 manifest
 
-Kiara Bartuccio and Audréane Deschênes · [TableQuest](https://github.com/audreane20/TableQuest) · Branch `build3`
+Kiara Bartuccio and Audréane Deschênes; [TableQuest](https://github.com/audreane20/TableQuest); Branch `build3`
 
 We used AI assistance during implementation. This record covers the November 2026 work based on commit `1af0f6c6bfd6ea5db9eef2151eb5e0e2683ceeb8`. See the [Build 2 manifest](BUILD2-MANIFEST.md) for the earlier catalogue work and the [D4 evidence](D4-EVIDENCE.md) for later checks on the combined site.
 

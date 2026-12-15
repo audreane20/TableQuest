@@ -2,7 +2,7 @@
 
 Repository: https://github.com/audreane20/TableQuest
 
-Kiara Bartuccio and Audréane Deschênes · Branch `build2-deliverable`
+Kiara Bartuccio and Audréane Deschênes; Branch `build2-deliverable`
 
 We used AI assistance during implementation. This table records the scope of Build 2. See the [walkthrough](BUILD2-WALKTHROUGH.md) for the browser and Postman demo.
 

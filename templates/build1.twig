@@ -3,14 +3,14 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
-    <title>TableQuest · Build 1</title>
+    <title>TableQuest; Build 1</title>
     <link rel="stylesheet" href="{{ url('/build1.css') }}">
     <script src="{{ url('/build1.js') }}" defer></script>
   </head>
   <body>
     {# Give the demo script the API path so it also works in the Wampoon subfolder. #}
     <main id="demo" data-api="{{ url('/api/v1/games') }}" data-lang="{{ lang }}">
-      <a href="{{ url('/') }}">TableQuest</a> · <a href="{{ language_url }}">EN / FR</a>
+      <a href="{{ url('/') }}">TableQuest</a>; <a href="{{ language_url }}">EN / FR</a>
       <h1>{{ lang == 'fr' ? 'Catalogue de jeux — Build 1' : 'Game catalogue — Build 1' }}</h1>
       <button id="reload">{{ lang == 'fr' ? 'Charger les jeux' : 'Load games' }}</button>
       <p id="list-status" role="status"></p>
@@ -22,11 +22,11 @@
       <p id="item-status" role="status"></p>
       <section id="detail"></section>
       <details>
-        <summary>JSON · GET collection</summary>
+        <summary>JSON; GET collection</summary>
         <pre id="list-json"></pre>
       </details>
       <details>
-        <summary>JSON · GET item</summary>
+        <summary>JSON; GET item</summary>
         <pre id="item-json"></pre>
       </details>
     </main>

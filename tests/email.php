@@ -172,7 +172,7 @@ foreach (['en', 'fr'] as $language) {
     }
 }
 
-// Exercise the real mail composer without connecting to an external SMTP server.
+// Build the email normally, then check it without contacting an SMTP server.
 $outbox = sys_get_temp_dir() . '/tablequest-mail-test-' . bin2hex(random_bytes(8));
 $mailConfig = require __DIR__ . '/../config.example.php';
 $mailConfig['mail']['transport'] = 'file';

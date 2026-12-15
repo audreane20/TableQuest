@@ -2,6 +2,7 @@
 declare(strict_types=1);
 use Slim\Psr7\Response;
 
+// Supply our own hourly readings so the tests don't depend on today's forecast.
 $weatherFake = new class extends \App\Service\Weather {
     public bool $fail = false;
     public bool $missing = false;

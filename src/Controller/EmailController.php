@@ -59,7 +59,7 @@ final class EmailController
                 ) {
                     $_SESSION['email_token_' . $purpose] = $query['token'];
                 }
-                // Remove bearer token from the address bar before displaying forms/assets.
+                // Keep the link token in the session so it disappears from the URL.
                 return $this->redirect($response, '/' . $mode);
             }
             if (!$this->tokens->lookup($_SESSION['email_token_' . $purpose] ?? '', $purpose)) {
@@ -106,7 +106,7 @@ final class EmailController
                 if ($user) {
                     $this->deliver($user, 'reset');
                 }
-                // Same result for unknown recipients and SMTP failures: no account enumeration.
+                // Use the same reply either way so the form doesn't reveal who has an account.
                 return $this->pages->render($response, 'email', [
                     'mode' => $mode,
                     'email_notice' => 'email_request_result',

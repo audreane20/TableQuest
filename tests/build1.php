@@ -73,7 +73,7 @@ foreach ($list['body'] as $game) {
         'Unexpected field types',
     );
 }
-// Change only the isolated fixture to prove both handlers read the database.
+// Change a game in the demo database and check that both URLs return the new value.
 try {
     $changed = $stored;
     $changed['name'] = 'Database proof';

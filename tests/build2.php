@@ -8,6 +8,7 @@ use App\Model\Database;
 use Slim\Factory\AppFactory;
 use Slim\Psr7\Factory\ServerRequestFactory;
 date_default_timezone_set('America/Toronto');
+// Start with a fresh catalogue so the same filters give the same results on each run.
 $db = Database::connect(['dsn' => 'sqlite::memory:', 'db_user' => null, 'db_password' => null]);
 Catalog::seed($db);
 Catalog::seedLocations($db);

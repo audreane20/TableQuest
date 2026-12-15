@@ -1,8 +1,8 @@
 <?php
 declare(strict_types=1);
 
-// Stop website writes during transfer. Import the canonical schema into an empty
-// target first. This script never changes the website's connection settings.
+// Pause writes and import the schema into an empty MySQL database first.
+// Switch the site connection yourself after checking the copied data.
 require __DIR__ . '/../vendor/autoload.php';
 use App\Model\Database;
 use App\Model\DatabaseTransfer;

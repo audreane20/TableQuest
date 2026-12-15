@@ -21,7 +21,7 @@ final class MemberApiController
         if (!$this->user || !empty($this->user['blocked'])) {
             return $this->json($response, ['error' => 'Please log in first.'], 401);
         }
-        // HEAD has the same authorization and lookup rules as GET.
+        // Check access for HEAD just like GET. We drop the body later.
         $method = $request->getMethod() === 'HEAD' ? 'GET' : $request->getMethod();
         if ($method !== 'GET') {
             $token = $request->getHeaderLine('X-CSRF-Token');
@@ -59,7 +59,7 @@ final class MemberApiController
                 return $this->orders($request, $response, $args);
             }
             $bookings = new ReservationModel($this->db);
-            // PUT authorizes inside the writer transaction, never from this read.
+            // PUT checks ownership inside the transaction because staff can reassign a booking.
             $row = isset($args['id']) && $method !== 'PUT'
                 ? $this->records->reservation((int) $args['id'], $this->user['owner_token'])
                 : null;
@@ -170,7 +170,7 @@ final class MemberApiController
         if (!$pending || $pending['user'] !== $user || !hash_equals($pending['token'], $input['token'])) {
             return $this->json($response, ['error' => 'A quote from this session is required.'], 409);
         }
-        // Model enforces expiry, unchanged prices, stock and idempotency in its transaction.
+        // The model checks the hold, prices and stock again before it saves the order.
         $code = $orders->place($user, $pending['data'], $pending['token'], $pending['fingerprint'], true);
         $path = rtrim($request->getUri()->getPath(), '/') . '/' . $code;
         return $this->json($response->withHeader('Location', $path), ['confirmation' => $code], 201);
@@ -178,7 +178,7 @@ final class MemberApiController
 
     private static function validDate(string $value): bool
     {
-        // Reject NULs, suffixes and other malformed input before PHP's date parser.
+        // Check the whole string since PHP can accept more than just the date.
         if (!preg_match('/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/D', $value)) {
             return false;
         }

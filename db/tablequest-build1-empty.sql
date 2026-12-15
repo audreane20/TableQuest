@@ -1,4 +1,4 @@
--- Build 1 fixture for GET /api/v1/games with an empty catalogue.
+-- Leave games empty so we can check that GET /api/v1/games returns [].
 -- For the full application, import tablequest-phpmyadmin.sql.
 CREATE DATABASE IF NOT EXISTS tablequest_build1_empty CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE tablequest_build1_empty;

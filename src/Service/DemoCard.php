@@ -5,7 +5,7 @@ namespace App\Service;
 
 final class DemoCard
 {
-    // Validate and discard; callers must never persist or echo these fields.
+    // This is a demo payment. Check the fields and discard them without saving or displaying them.
     public static function validate(array $input): void
     {
         foreach (['card_number', 'card_expiry', 'card_cvv'] as $key) {

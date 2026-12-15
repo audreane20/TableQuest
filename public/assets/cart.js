@@ -1,4 +1,3 @@
-// Refreshes stock information so the cart can warn about unavailable items.
 (() => {
   const cart = document.querySelector('[data-cart-stock-url]');
   if (!cart) return;
@@ -10,6 +9,7 @@
       saving = true;
       input.form.requestSubmit();
     };
+    // Wait for the customer to finish typing before saving a quantity like 12.
     input.addEventListener('input', () => {
       clearTimeout(delay);
       delay = setTimeout(save, 600);
@@ -44,12 +44,13 @@
             : cart.dataset.stockMessage.replace('{stock}', item.stock);
       }
     } catch {
-      /* A temporary connection failure must not change the saved cart. */
+      // Leave the cart as it is and try again on the next stock check.
     } finally {
       checking = false;
     }
   }
   checkStock();
+  // Stock can change while the customer is on another tab.
   setInterval(checkStock, 15000);
   document.addEventListener('visibilitychange', checkStock);
   window.addEventListener('focus', checkStock);

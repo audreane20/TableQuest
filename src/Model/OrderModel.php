@@ -51,6 +51,7 @@ final class OrderModel
                 throw new InvalidArgumentException('checkout_expired');
             }
             $quote = $this->quote($user, ['method' => 'pickup', 'promo' => ''], true);
+            // Start the 15 minutes once. Refreshing checkout keeps the original expiry time.
             $expiry = $expiry ?: time() + 900;
             $this->db->prepare('DELETE FROM checkout_holds WHERE user_id=?')->execute([$user]);
             $insert = $this->db->prepare(
@@ -66,7 +67,7 @@ final class OrderModel
             }
             return $expiry;
         } catch (\Throwable $e) {
-            // Expired holds were deliberately committed before reporting expiration.
+            // The expired hold was already cleared and committed above.
             if ($e instanceof InvalidArgumentException && $e->getMessage() === 'checkout_expired') {
                 throw $e;
             }
@@ -229,6 +230,7 @@ final class OrderModel
         if ($subtotal > 100000000) {
             throw new InvalidArgumentException('checkout_limit');
         }
+        // Work in cents and round each tax to the nearest cent.
         $discount = $data['promo'] === 'TABLE10' ? intdiv($subtotal + 5, 10) : 0;
         $shipping = $data['method'] === 'delivery' ? 995 : 0;
         $taxable = $subtotal - $discount + $shipping;
@@ -258,8 +260,7 @@ final class OrderModel
                 if (!$retryable || $attempt === 3 || $this->db->inTransaction()) {
                     throw $e;
                 }
-                // Restart only a rolled-back operation, preserving the reviewed
-                // fingerprint and idempotency token. Recheck stock on every attempt.
+                // Keep the same token and cart fingerprint on a retry so we can spot changes since review.
                 usleep(20000 * $attempt);
             }
         }
@@ -291,6 +292,7 @@ final class OrderModel
             if (!$userQuery->fetchColumn()) {
                 throw new InvalidArgumentException('login_required');
             }
+            // If Confirm was clicked twice, return the first order number.
             $existing = $this->db->prepare(
                 'SELECT confirmation FROM orders WHERE user_id=? AND checkout_token=?',
             );
@@ -306,6 +308,7 @@ final class OrderModel
             if ($requireHold && $this->holdExpiry($user) <= time()) {
                 throw new InvalidArgumentException('checkout_expired');
             }
+            // Recalculate the cart in case a price or quantity changed after the review step.
             $quote = $this->quote($user, $data, true);
             if (!hash_equals($quote['fingerprint'], $fingerprint)) {
                 throw new InvalidArgumentException('checkout_changed');
@@ -343,7 +346,7 @@ final class OrderModel
             ) {
                 $notification->execute([$id, $admin['id'], 'admin', $admin['email']]);
             }
-            // MySQL locking reads see the latest row, not an earlier transaction snapshot.
+            // Read the latest stock under the lock, even if the transaction saw an older value earlier.
             $read = $this->db->prepare(
                 'SELECT name,price,stock FROM games WHERE id=?' . ($sqlite ? '' : ' FOR UPDATE'),
             );
@@ -378,13 +381,13 @@ final class OrderModel
         } catch (\Throwable $e) {
             try {
                 if ($sqlite) {
-                    // BEGIN IMMEDIATE is issued explicitly above.
+                    // SQLite started with BEGIN IMMEDIATE, so it also needs a manual rollback.
                     $this->db->exec('ROLLBACK');
                 } elseif ($this->db->inTransaction()) {
                     $this->db->rollBack();
                 }
             } catch (\Throwable) {
-                // Preserve the original failure, including automatic DB rollbacks.
+                // Keep the first error if the database already rolled back.
             }
             throw $e;
         }

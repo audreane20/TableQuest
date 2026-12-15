@@ -1,7 +1,7 @@
-// Shows how long the temporary checkout stock hold has left.
 (() => {
   const timer = document.querySelector('[data-checkout-timer]');
   if (!timer) return;
+  // Count down from a fixed end time because browsers slow down timers in background tabs.
   const end = Date.now() + Number(timer.dataset.seconds) * 1000;
   const tick = () => {
     const remaining = Math.max(0, Math.ceil((end - Date.now()) / 1000));

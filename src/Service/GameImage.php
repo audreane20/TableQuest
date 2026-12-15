@@ -18,6 +18,7 @@ final class GameImage
         $stream = $file->getStream();
         $stream->rewind();
         $bytes = $stream->read(5 * 1024 * 1024 + 1);
+        // Use the image contents to pick the extension, since the uploaded filename can be wrong.
         $info = @getimagesizefromstring($bytes);
         $extension = $info
             ? [IMAGETYPE_JPEG => 'jpg', IMAGETYPE_PNG => 'png', IMAGETYPE_WEBP => 'webp'][

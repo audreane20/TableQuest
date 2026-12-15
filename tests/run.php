@@ -9,7 +9,7 @@ use Slim\Psr7\Response;
 use Slim\Views\Twig;
 use Twig\TwigFunction;
 date_default_timezone_set('America/Toronto');
-// CLI tests must not depend on the machine-specific Wampoon session path.
+// Use the system temp folder so the tests can start sessions outside Wampoon.
 if (PHP_SAPI === 'cli' && session_status() === PHP_SESSION_NONE) {
     session_save_path(sys_get_temp_dir());
 }
@@ -109,7 +109,7 @@ check(
     count($model->available(1, 'indoor', $data['date'], '18:00')) === 4,
     'Indoor capacity failed',
 );
-// Simulate a competing insert after availability was read.
+// Let another customer take the table between checking availability and saving.
 $db->exec(
     "CREATE TRIGGER test_race
      BEFORE INSERT ON reservation_slots

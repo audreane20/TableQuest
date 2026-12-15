@@ -11,6 +11,7 @@ if (count($argv) !== 3 || !in_array($argv[1], ['grant', 'revoke'], true)) {
 }
 $config = require __DIR__ . '/../src/config.php';
 $db = \App\Model\Database::connect($config);
+// Look up the existing account first. Granting admin access doesn't create a new user.
 $q = $db->prepare('SELECT id FROM users WHERE email=?');
 $q->execute([\App\Model\UserModel::email($argv[2])]);
 $id = $q->fetchColumn();

@@ -28,11 +28,10 @@ final class GenreModel
             '-',
         );
         $base = rtrim(substr($base ?: 'category', 0, 54), '-');
-        // Different names can produce the same code; add a number when needed.
+        // Two names can look the same once we remove accents and punctuation.
         $candidate = $base;
         $number = 2;
         while (isset($genres[$candidate])) {
-            // Different names can produce the same code; add a number when needed.
             $candidate = $base . '-' . $number++;
         }
         return $candidate;
@@ -52,7 +51,7 @@ final class GenreModel
                     continue;
                 }
                 $newCode = self::choose($db, $genre['name_en'], $oldCode);
-                // Never discard a distinct translated category when labels collide.
+                // Keep both categories if their translations differ.
                 $categoryQuery = $db->prepare('SELECT name_en,name_fr FROM genres WHERE code=?');
                 $categoryQuery->execute([$newCode]);
                 $existing = $categoryQuery->fetch(PDO::FETCH_ASSOC);

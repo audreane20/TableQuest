@@ -898,6 +898,7 @@ select {
   border-top: 1px solid var(--line);
   margin: 24px 0;
 }
+/* Give the booking form more room than the sidebar. */
 .booking-layout {
   display: grid;
   grid-template-columns: 1.5fr 1fr;
@@ -1375,6 +1376,7 @@ summary {
   .location-art {
     height: 200px;
   }
+  /* Stack the sidebar content and hide the extra illustration here. */
   .booking-layout aside {
     display: flex;
     flex-direction: column;

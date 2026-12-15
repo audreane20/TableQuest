@@ -2,7 +2,7 @@
 use Slim\Psr7\Response;
 $dictionary = require __DIR__ . '/../src/translations/en.php';
 $twig->addGlobal('lang', 'en');
-// Included by run.php. All people, addresses, Google responses and mail are synthetic.
+// Use sample addresses and fake replies from Google and the mail service.
 $db = \App\Model\Database::connect([
     'dsn' => 'sqlite::memory:',
     'db_user' => null,
@@ -319,8 +319,8 @@ check(
         200,
     'Admin order detail failed',
 );
-// Snapshot names/prices remain intact after product edits.
-// A stock change after review must not produce a partial order or clear the cart.
+// An old receipt should keep the original name and price after a game changes.
+// If stock changes before confirmation, the customer should still have their cart.
 $profile->changeCart((int) $other['id'], 2, 1);
 $staleQuote = $orders->quote((int) $other['id'], $valid);
 $savedGame = \App\Model\GameModel::find($db, 2);
@@ -341,7 +341,7 @@ check(
     'Stock failure changed cart/orders',
 );
 \App\Model\GameModel::save($db, 2, $savedGame);
-// Force a late write failure to prove rollback includes stock, order and notification rows.
+// Fail near the end and check that stock, the order and email jobs all roll back together.
 $db->exec(
     "CREATE TRIGGER fail_order_item BEFORE INSERT ON order_items BEGIN SELECT RAISE(ABORT, 'test failure'); END",
 );
@@ -384,8 +384,8 @@ check(
     'Product changes broke receipt',
 );
 
-// Exercise the actual Google response mapping without sending network requests.
-// Manual shipping and separate billing work without a Google selection.
+// Use a sample Google reply to test the address fields offline.
+// Also try typing the shipping and billing addresses separately.
 $dictionary = require __DIR__ . '/../src/translations/en.php';
 $twig->addGlobal('lang', 'en');
 $manual = array_replace($data, [
@@ -438,7 +438,7 @@ check(
     'Manual address order failed',
 );
 
-// Two customers can have the last copy in their carts; only one can buy it.
+// Both carts can show the last copy, but only one order should go through.
 $lastGame = $savedGame;
 $lastGame['stock'] = 1;
 \App\Model\GameModel::save($db, 2, $lastGame);
@@ -578,7 +578,7 @@ check(
 array_shift($google->response['addressComponents']);
 rejects(fn() => $google->address('synthetic-id', 'session'), 'checkout_address_invalid');
 
-// Compile all real route patterns together to catch collisions and nested ID regex errors.
+// Load all the routes together to catch duplicate paths and problems with the ID patterns.
 $routeSource = file_get_contents(__DIR__ . '/../public/index.php');
 preg_match_all(
     '/\$app->(get|post)\(\x27([^\x27]+)\x27/',

@@ -14,6 +14,7 @@
           </a>
           <p>{{ money(item.game.price) }}</p>
           <p><span data-stock-count>{{ item.game.stock }}</span> {{ t('stock') }}</p>
+          {# Keep a spot for the warning so cart.js can show stock changes without reloading. #}
           <p class="cart-stock-warning" data-stock-warning role="status"
             {% if item.quantity <= item.game.stock %}hidden{% endif %}>
             {{ item.game.stock == 0 ? t('cart_stock_gone') : t('cart_stock_changed')|replace({'{stock}':item.game.stock}) }}

@@ -8,7 +8,6 @@ use Psr\Http\Server\RequestHandlerInterface as Handler;
 use Psr\Http\Message\ResponseInterface as Response;
 use Slim\Psr7\Response as ApiResponse;
 
-// Applies the same response formats, error handling and request logs to the API.
 final class ApiPolicy
 {
     public function __invoke(Request $request, Handler $handler): Response
@@ -27,7 +26,7 @@ final class ApiPolicy
                 );
             } else {
                 $response = $handler->handle($request->withAttribute('request_id', $id));
-                // Never expose framework HTML errors through the API.
+                // API clients expect a data response even when Slim throws an error.
                 if (
                     $response->getStatusCode() >= 400 &&
                     !str_starts_with($response->getHeaderLine('Content-Type'), 'application/json')
@@ -52,18 +51,18 @@ final class ApiPolicy
                 ->withHeader('Content-Type', 'application/xml; charset=UTF-8');
         }
         if ($format === 'yaml' && !in_array($response->getStatusCode(), [204, 304], true) && $request->getMethod() !== 'OPTIONS') {
-            // Decode the JSON object before dumping so empty objects stay distinct from arrays.
+            // Keep {} and [] separate when converting the response to YAML.
             $data = json_decode((string) $response->getBody(), false, 512, JSON_THROW_ON_ERROR);
             $yaml = \Symfony\Component\Yaml\Yaml::dump($data, 20, 2,
                 \Symfony\Component\Yaml\Yaml::DUMP_OBJECT_AS_MAP);
             $response = $response->withBody((new \Slim\Psr7\Factory\StreamFactory())->createStream($yaml))
                 ->withHeader('Content-Type', 'application/yaml; charset=UTF-8');
         }
-        // Negotiate the GET representation first, retaining its headers for HEAD.
+        // HEAD needs the same headers as GET, so remove the body after we choose the format.
         if ($request->getMethod() === 'HEAD') {
             $response = $response->withBody((new \Slim\Psr7\Factory\StreamFactory())->createStream(''));
         }
-        // No cookies, bodies, credentials or query values go into request logs.
+        // Leave cookies, form data and query values out of the logs.
         error_log(
             json_encode(
                 [
@@ -138,7 +137,7 @@ final class ApiPolicy
         return $best;
     }
 
-    // Explicit scalar types make JSON and XML semantically comparable (including null and []).
+    // XML needs a type to tell an empty list apart from a blank string or null.
     private function node(string $name, mixed $value): string
     {
         $type = is_object($value) ? 'object' : (is_array($value)

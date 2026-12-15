@@ -98,6 +98,7 @@ final class ProfileModel
 
     public function importLegacy(int $user, array $cart, array $favorites): void
     {
+        // Keep the larger cart quantity instead of adding the same items twice. Stay within stock.
         foreach ($cart as $id => $quantity) {
             $game = Catalog::games()[$id] ?? null;
             if ($game && $game['stock'] > 0) {

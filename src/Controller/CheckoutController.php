@@ -71,6 +71,7 @@ final class CheckoutController
             if ($this->orders->holdExpiry($user) <= time()) {
                 throw new \InvalidArgumentException('checkout_expired');
             }
+            // Use the details from the review step so the order matches what the customer saw.
             if (($input['step'] ?? '') === 'confirm') {
                 $pending = $_SESSION['checkout'] ?? null;
                 if (
@@ -89,6 +90,7 @@ final class CheckoutController
                     true,
                 );
                 unset($_SESSION['checkout_expires']);
+                // The order is already saved. Staff can retry a failed email without placing it again.
                 try {
                     $this->notifier->dispatch($code);
                 } catch (\Throwable) {

@@ -23,6 +23,7 @@ for (const picker of document.querySelectorAll('.address-picker')) {
   const results = picker.querySelector('.address-results');
   const message = picker.querySelector('.address-message');
   let version = 0;
+  // Once the search changes, the previous address and place ID no longer match.
   const clear = () => {
     version++;
     results.replaceChildren();
@@ -30,6 +31,7 @@ for (const picker of document.querySelectorAll('.address-picker')) {
       picker.querySelector(`[name="${picker.dataset.prefix}${key}"]`).value = '';
   };
   search.addEventListener('input', clear);
+  // Enter should look up the address before it submits the whole checkout form.
   search.addEventListener('keydown', (event) => {
     if (event.key === 'Enter') {
       event.preventDefault();

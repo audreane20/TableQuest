@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-// Prices are in Canadian cents.
+// Prices are in cents. For example, 995 means $9.95 CAD.
 return [
     'lunch' => [
         [

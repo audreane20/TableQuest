@@ -1,4 +1,5 @@
 <h2>{{ t('checkout_summary') }}</h2>
+{# Use the prices from the summary so a later catalogue edit doesn't change an old receipt. #}
 {% for item in summary.items %}
   <div class="profile-item">
     <strong>{{ item.name }}</strong>

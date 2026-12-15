@@ -5,10 +5,9 @@ namespace App\Model;
 
 use PDO;
 
-// Reads and saves games, including their available locations.
 final class GameModel
 {
-    // Prices are CAD cents. Share these limits with the API and website editor.
+    // Store prices in cents and use the same limits in the editor and API.
     public const MAX_PRICE = 10000000;
     public const MAX_STOCK = 100000;
 
@@ -298,7 +297,7 @@ final class GameModel
         $db->beginTransaction();
         try {
             if ($newGenre !== '') {
-                // Readable, stable category words; suffixes distinguish slug collisions.
+                // Add a number if two category names turn into the same code.
                 $code = GenreModel::choose($db, $newGenre);
                 $insert =
                     $db->getAttribute(PDO::ATTR_DRIVER_NAME) === 'mysql'

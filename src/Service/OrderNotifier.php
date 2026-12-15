@@ -26,6 +26,7 @@ final class OrderNotifier
             if (!in_array($job['status'], $allowed, true)) {
                 continue;
             }
+            // Only the request that changes the status to sending should send this email.
             $claim = $this->db->prepare(
                 "UPDATE order_notifications SET status='sending',attempts=attempts+1 WHERE id=? AND status=?",
             );
@@ -33,6 +34,7 @@ final class OrderNotifier
             if (!$claim->rowCount()) {
                 continue;
             }
+            // Someone might have lost admin access since the order was placed.
             if ($job['kind'] === 'admin') {
                 $check = $this->db->prepare(
                     'SELECT u.email FROM users u INNER JOIN admin_users a ON a.user_id=u.id WHERE u.id=?',

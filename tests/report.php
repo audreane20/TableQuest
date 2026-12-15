@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-// Keep local test runs separate from the course evidence in docs/responses.
+// Save each new run locally so it doesn't overwrite the results we submitted for class.
 function saveTestReport(string $filename, array $report): void
 {
     $directory = __DIR__ . '/../var/test-results';

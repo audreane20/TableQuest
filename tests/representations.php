@@ -2,7 +2,7 @@
 declare(strict_types=1);
 require __DIR__ . '/build2.php';
 
-// Use the same in-memory database as Build 2; never load config.local.php.
+// Reuse the Build 2 test data so each format gets the same games.
 App\Model\Catalog::seed($db);
 $before = count($checks);
 $json = req2('GET', '/api/v1/games')[1];
@@ -54,7 +54,7 @@ unset($payload['details']['age']);
 $result = req2('POST', '/api/v1/games', json_encode($payload));
 check2($result[0] === 422 && isset($result[1]['details']['age']), 'Missing rich detail is named');
 
-// Check booleans and null as well as the simple game fields.
+// Check that false and null survive the conversion too.
 $query = http_build_query(['location' => '1', 'date' => date('Y-m-d', strtotime('+1 day')), 'time' => '18:00']);
 $fake->fail = true;
 $expected = req2('GET', '/api/v1/outing?' . $query)[1];
@@ -69,7 +69,7 @@ $xml = '<request type="object"><patio type="boolean">true</patio></request>';
 check2(req2('PATCH', '/api/v1/locations/1', $xml,
     ['Content-Type' => 'application/xml'])[1]['patio'] === true, 'XML preserves true patio');
 
-// Run the same complete game workflow in every supported request format.
+// Repeat the game edits in JSON, XML and YAML.
 function formatTestXml(mixed $value, string $name = 'request'): string
 {
     $type = is_array($value) ? (array_is_list($value) ? 'array' : 'object')

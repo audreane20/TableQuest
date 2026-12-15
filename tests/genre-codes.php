@@ -17,6 +17,7 @@ function genreCheck(bool $ok, string $message): void
     }
     $count++;
 }
+// Give a game an old category code and check that it still belongs to that category after migration.
 $old = 'genre-' . str_repeat('a', 40);
 $db->prepare('INSERT INTO genres VALUES(?,?,?)')->execute([
     $old,

@@ -13,6 +13,7 @@ final class WeatherController
 
     public function forecast(Request $request, Response $response): Response
     {
+        // The form needs to tell a bad booking date apart from a weather service outage.
         try {
             $data = $this->weather->forecast($request->getQueryParams());
         } catch (\InvalidArgumentException) {

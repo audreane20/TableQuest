@@ -1,4 +1,3 @@
-// Shared page interactions, including booking availability and weather.
 const booking = document.querySelector('#booking-form');
 if (booking) {
   const location = booking.elements.location_id;
@@ -8,6 +7,7 @@ if (booking) {
   let version = 0;
   function refresh() {
     version++;
+    // Switch back to indoor seating when the new location has no patio.
     const patio = location.selectedOptions[0].dataset.patio === '1';
     seating.querySelector('[value="outdoor"]').disabled = !patio;
     if (!patio) seating.value = 'indoor';
@@ -104,6 +104,7 @@ if (booking) {
           });
         const endTime = `${String(Number(data.time.slice(0, 2)) + 2).padStart(2, '0')}:00`;
         add('span', `${formatTime(data.time)}–${formatTime(endTime)}`, 'weather-day-condition');
+        // Use the temperatures during the two-hour booking instead of the whole day's high and low.
         if (Number.isFinite(day.reservationLowC) && Number.isFinite(day.reservationHighC)) {
           const average = (day.reservationLowC + day.reservationHighC) / 2;
           add('strong', `${Math.round(average)} °C`, 'weather-day-temperature');
@@ -147,6 +148,7 @@ if (booking) {
           const y = 112 - percent * 0.8;
           draw('line', { x1: 30, x2: 176, y1: y, y2: y, class: 'weather-graph-grid' });
         }
+        // Each hour gets six pixels. A 100% chance of rain fills the 80-pixel chart.
         hours.forEach((hour) => {
           const startHour = Number(hour.time.slice(0, 2));
           const x = 32 + startHour * 6;
@@ -287,6 +289,7 @@ if (booking) {
       date: date.value,
       time: booking.elements.time.value,
     });
+    // Changing the guest count doesn't affect the forecast.
     if (query.toString() === weatherKey) return;
     weatherKey = query.toString();
     const requestVersion = ++weatherVersion;
@@ -303,6 +306,7 @@ if (booking) {
         signal: weatherRequest.signal,
       });
       const result = await response.json();
+      // Ignore an older reply if the customer changed dates while it was loading.
       if (requestVersion !== weatherVersion) return;
       const data = result.weather;
       if (response.ok && !result.degraded && data && Array.isArray(data.days)) {
@@ -334,6 +338,7 @@ if (booking) {
     try {
       const response = await fetch(`${booking.dataset.api}?${query}`);
       const data = await response.json();
+      // Only show the count if the form still matches the request.
       if (requestVersion === version) {
         result.classList.toggle('is-error', !response.ok || Number(data.available) === 0);
         result.textContent = response.ok

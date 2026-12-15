@@ -53,7 +53,7 @@ final class AdminModel
         if (!in_array($data['status'] ?? '', ['Confirmed', 'Cancelled'], true)) {
             throw new \InvalidArgumentException('admin_invalid');
         }
-        // An explicit account selection controls ownership; contact email never grants access.
+        // Changing the contact email alone should never transfer a booking to another account.
         $userId = filter_var($data['user_id'] ?? '', FILTER_VALIDATE_INT, [
             'options' => ['min_range' => 1],
         ]);

@@ -1,5 +1,5 @@
 <?php
-// Included immediately after checkout.php: migrate real synthetic checkout records.
+// Reuse the sample orders from checkout.php so there are items and accounts to copy.
 $transferTarget = \App\Model\Database::connect([
     'dsn' => 'sqlite::memory:',
     'db_user' => null,
@@ -43,7 +43,7 @@ check(
     !$transferTarget->inTransaction() && !$db->inTransaction(),
     'Rejected transfer left transaction open',
 );
-// A late insert error must roll back accounts and orders copied earlier.
+// Fail near the end to make sure the earlier account and order inserts roll back too.
 $failedTarget = \App\Model\Database::connect([
     'dsn' => 'sqlite::memory:',
     'db_user' => null,

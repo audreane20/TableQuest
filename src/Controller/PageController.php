@@ -230,6 +230,7 @@ final class PageController
     public function availability(Request $request, Response $response): Response
     {
         $query = $request->getQueryParams();
+        // Fill in the required contact fields so we can reuse the booking checks without saving anything.
         $data = [
             'location_id' => $query['location'] ?? '',
             'seating' => $query['seating'] ?? '',

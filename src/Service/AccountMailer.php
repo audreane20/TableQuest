@@ -127,7 +127,7 @@ class AccountMailer
             $mailer->Body = $body;
             return $mailer->send();
         } catch (\Throwable) {
-            // Never put credentials, recipient addresses or bearer links into the error log.
+            // Keep email addresses, passwords and account links out of the error log.
             error_log(
                 'TableQuest account email delivery failed. Check the private SMTP configuration.',
             );
@@ -153,7 +153,7 @@ class AccountMailer
             return false;
         }
         try {
-            // Use the sender and subject saved in Brevo. Never log credentials, tokens or payloads.
+            // Brevo already has the sender and subject for this template. Keep the request details private.
             return $this->brevoRequest([
                 'to' => [['email' => $email]],
                 'templateId' => $id,

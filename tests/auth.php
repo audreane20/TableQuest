@@ -1,5 +1,5 @@
 <?php
-// Loaded by run.php before any output. This database is isolated from the website.
+// Run before any output so PHP can still change the session ID.
 use App\Model\UserModel;
 use App\Controller\AuthController;
 use Slim\Psr7\Response;

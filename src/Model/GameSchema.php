@@ -45,7 +45,7 @@ final class GameSchema
                 ->fetchAll(PDO::FETCH_ASSOC)
             : [];
         $decoded = [];
-        // Decode and validate the complete legacy snapshot before changing any schema.
+        // Check every old game before we start changing columns.
         foreach ($rows as $row) {
             $game = json_decode($row['data'], true, 512, JSON_THROW_ON_ERROR);
             if (!is_array($game) || !isset($game['name']) || !is_string($game['name'])) {
@@ -130,7 +130,7 @@ final class GameSchema
             }
             throw $error;
         }
-        // IDs and the table itself remain intact, preserving cart and order references.
+        // Keep the game IDs so existing carts and orders still work.
         $db->exec('ALTER TABLE games DROP COLUMN data');
         return count($decoded);
     }

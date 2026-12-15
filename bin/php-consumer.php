@@ -25,6 +25,7 @@ if ($body === false || $status !== 200) {
 }
 $outing = json_decode($body, true, 32, JSON_THROW_ON_ERROR);
 echo $outing['location']['name'] . ' on ' . $date . "\n";
+// An HTTP 200 can still mean we got the café but no forecast.
 echo !empty($outing['degraded'])
     ? "Weather unavailable; the local location is still available.\n"
     : 'Weather status: ' . $outing['weather']['status'] . "\n";

@@ -52,7 +52,7 @@ final class ReservationModel
 
     public static function withinHours(\DateTimeImmutable $date, string $time): bool
     {
-        // Each booking occupies two hours; Friday and Saturday close at 23:00.
+        // Bookings last two hours. On Fridays and Saturdays the café closes at 11 pm.
         $closingHour = in_array((int) $date->format('w'), [5, 6], true) ? 23 : 22;
 
         return in_array($time, self::TIMES, true) &&
@@ -74,6 +74,7 @@ final class ReservationModel
             return [];
         }
 
+        // When editing, leave out the current booking so it can keep its own table.
         $query = $this->db->prepare(
             'SELECT table_number FROM reservation_slots WHERE location_id=? AND seating=? AND booking_date=? AND booking_time=?' .
                 ($excludeReservation ? ' AND reservation_id<>?' : ''),
@@ -112,7 +113,7 @@ final class ReservationModel
                     throw $e;
                 }
 
-                // Retry the whole booking only after its transaction rolled back.
+                // Start over only after the previous booking attempt rolled back.
                 usleep(20000 * $attempt);
             }
         }
@@ -199,7 +200,7 @@ final class ReservationModel
                         $this->db->rollBack();
                     }
                 } catch (\Throwable) {
-                    // Preserve the original failure if cleanup also fails.
+                    // Keep the original booking error if the rollback also fails.
                 }
 
                 $duplicateSlot = false;
@@ -222,7 +223,7 @@ final class ReservationModel
                     throw $e;
                 }
 
-                // Another booking claimed this slot. Try the next table.
+                // Someone just took this table. Try the next one.
             }
         }
 
@@ -266,7 +267,7 @@ final class ReservationModel
                     $this->db->rollBack();
                 }
             } catch (\Throwable) {
-                // Preserve the original failure if cleanup also fails.
+                // Keep the original cancellation error.
             }
 
             throw $e;

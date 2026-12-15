@@ -1,5 +1,5 @@
 <?php
-// Account persistence and access control, in the same isolated in-memory database.
+// Read Bob's data again with a fresh model and check that Alice can't see it.
 $bobId = (int) $_SESSION['user_id'];
 $profile->changeCart($bobId, 2, 2);
 $profile->toggleFavorite($bobId, 3);

@@ -28,7 +28,7 @@ try {
     $orders = new App\Model\OrderModel($db);
     $data = $orders->validate($input['address']);
 
-    // Both customers review a quote before competing for stock.
+    // Both customers need to see the last copy as available at review time.
     $quote = $orders->quote((int) $input['customerId'], $data);
 
     echo json_encode([
@@ -46,8 +46,7 @@ try {
     echo json_encode(['stage' => 'checkout_started']) . "\n";
     flush();
 
-    // Exercise the order transaction's stock protection directly,
-    // without an earlier checkout hold reserving the item.
+    // Skip the earlier cart hold so we can test the stock check inside place() itself.
     $confirmation = $orders->place(
         (int) $input['customerId'],
         $input['address'],

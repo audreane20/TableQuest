@@ -3,6 +3,7 @@
 {% block content %}<section class="container section empty error-page"><span class="error-symbol"
     aria-hidden="true">⚄</span>{% if message == 'not_found' %}<span class="eyebrow">404 ·
     TABLEQUEST</span>{% endif %}<h1 class="page-title">{{ t(message) }}</h1>
+  {# Offer the shop and contact links when someone follows a missing page. #}
   {% if message == 'not_found' %}<p>{{ t('not_found_text') }}</p><a class="underlined"
     href="{{ url('/shop') }}">{{ t('shop') }} →</a> <a class="underlined"
     href="{{ url('/contact') }}">{{ t('contact') }} →</a>{% endif %}<div><a class="button"

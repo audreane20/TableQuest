@@ -1,4 +1,5 @@
 <?php
+// Capture what the contact form sends so we can check it without emailing anyone.
 $mail = new class ([]) extends \App\Service\AccountMailer {
     public array $sent = [];
     public bool $success = true;

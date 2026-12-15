@@ -4,7 +4,7 @@ namespace App\Model;
 
 use PDO;
 
-// Ownership is part of each database predicate, never a client-supplied identity.
+// Use the signed-in account ID in the query so customers only see their own records.
 final class MemberApiModel
 {
     public function __construct(private PDO $db) {}
@@ -24,7 +24,7 @@ final class MemberApiModel
         return $this->reservation((int) $q->fetchColumn(), $owner);
     }
 
-    // Lock and recheck ownership in the same transaction that changes the slot.
+    // Check the owner again after locking the booking, in case staff reassigned it.
     public function replaceReservation(int $id, string $owner, array $input): void
     {
         $bookings = new ReservationModel($this->db);
@@ -51,7 +51,7 @@ final class MemberApiModel
             try {
                 $this->db->prepare('INSERT INTO reservation_slots (location_id,table_number,seating,booking_date,booking_time,reservation_id) VALUES (?,?,?,?,?,?)')->execute([$input['location_id'], $tables[0], $input['seating'], $input['date'], $input['time'], $id]);
             } catch (\PDOException $e) {
-                // Only a duplicate slot claim means capacity was taken concurrently.
+                // Only a duplicate slot means someone else got the table first.
                 $driver = $this->db->getAttribute(PDO::ATTR_DRIVER_NAME);
                 $duplicate = $driver === 'mysql'
                     ? (int) ($e->errorInfo[1] ?? 0) === 1062
@@ -69,7 +69,7 @@ final class MemberApiModel
                     $this->db->rollBack();
                 }
             } catch (\Throwable) {
-                // A cleanup failure must not replace the original operation error.
+                // Keep the error that caused the rollback.
             }
             throw $e;
         }

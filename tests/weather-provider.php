@@ -23,7 +23,7 @@ $check = static function (bool $ok, string $message) use (&$checks): void {
     $checks[] = $message;
 };
 
-// Use an isolated in-memory database, never config.local.php.
+// Keep this sample café in memory so it never shows up on the website.
 $db = Database::connect(['dsn' => 'sqlite::memory:', 'db_user' => null, 'db_password' => null]);
 Catalog::seedLocations($db);
 Catalog::useDatabase($db);
@@ -34,7 +34,7 @@ $locationId = LocationModel::save($db, null, [
 ]);
 $check($locationId > 3, 'Fixture uses a stored location beyond IDs 1-3');
 
-// Ask the OS for a free loopback port, then start our own restricted fixture.
+// Let the OS pick a free port in case another local server is already running.
 $socket = stream_socket_server('tcp://127.0.0.1:0', $errno, $error);
 if ($socket === false) { throw new RuntimeException('Cannot reserve a local fixture port'); }
 $socketName = stream_socket_get_name($socket, false);
@@ -82,8 +82,7 @@ try {
         {
             $this->requestedUrl = $url;
             $this->calls++;
-            // Only the destination changes. Exercise the production cURL limits,
-            // HTTP-status rejection, JSON decoder and forecast mapping.
+            // Send the request to our local server but keep the usual timeout and response checks.
             return parent::fetch($this->origin . '/' . $this->scenario);
         }
     };
@@ -96,7 +95,7 @@ try {
         'seating' => 'indoor', 'guests' => 2, 'name' => 'Synthetic Guest',
         'email' => 'guest@example.test', 'phone' => '5145550100', 'requests' => ''];
 
-    // Timeout runs last: PHP's single-threaded fixture sleeps for nine seconds.
+    // Test the timeout last because the local server can't handle other requests while it sleeps.
     foreach (['success', 'malformed', 'missing', 'invalid-shape', 'quota', 'error', 'oversized', 'timeout'] as $scenario) {
         $weather->scenario = $scenario;
         $beforeCalls = $weather->calls;

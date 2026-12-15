@@ -11,12 +11,11 @@ final class GameApiController
 {
     public function __construct(private PDO $database) {}
 
-    // GET /api/v1/games
     public function index(Request $request, Response $response): Response
     {
         $rows = \App\Model\GameModel::publicRows($this->database);
 
-        // An empty database result becomes [].
+        // Keep an empty catalogue as [] so the client can still loop over it.
         $games = [];
 
         foreach ($rows as $row) {
@@ -26,7 +25,6 @@ final class GameApiController
         return $this->json($response, $games);
     }
 
-    // GET /api/v1/games/{gameId}
     public function show(Request $request, Response $response, array $args): Response
     {
         $row = \App\Model\GameModel::find($this->database, (int) $args['gameId']);
@@ -38,7 +36,7 @@ final class GameApiController
         return $this->json($response, $this->publicGame($row));
     }
 
-    // Convert stored data into the documented public API object.
+    // Only send the fields the Build 1 game page uses.
     private function publicGame(array $row): array
     {
         return [

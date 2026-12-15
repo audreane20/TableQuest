@@ -26,6 +26,7 @@
         </ul>
       </div>
     </div>
+    {# Staff can change the status here without opening the full order. #}
     {% include 'order-tracking.html.twig' %}
     <a class="button outline"
       href="{{ url('/admin/orders/' ~ order.confirmation) }}">{{ t('admin_order_details') }}</a>

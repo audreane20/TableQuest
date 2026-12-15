@@ -1,6 +1,7 @@
 {% extends 'base.html.twig' %}
 {% block title %}{{ t('checkout_confirmation') }}{% endblock %}
 {% block content %}
+{# The same order page opens from My Orders and from the staff dashboard. #}
 {% if admin_orders %}
   <div class="container">
     {% include 'admin-nav.html.twig' with {tab: 'orders'} %}

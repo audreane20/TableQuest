@@ -7,6 +7,7 @@
         aria-label="{{ wishlist[game.id] is defined ? t('unsave') : t('save') }} — {{ game.name }}"
         aria-pressed="{{ wishlist[game.id] is defined ? 'true' : 'false' }}">{{ wishlist[game.id] is defined ? '♥' : '♡' }}</button>
     </form>
+    {# The first six games have built-in covers. Use the uploaded photo first if there is one. #}
     {% set images = {1:'catan.png',2:'azul.jpg',3:'wingspan.jpg',4:'codenames.jpg',5:'dixit.jpg',6:'ticket-to-ride.jpg'} %}
     {% if game.image or images[game.id] is defined %}<a class="game-photo"
       href="{{ url('/games/' ~ game.id) }}" aria-label="{{ t('details') }} — {{ game.name }}"><img

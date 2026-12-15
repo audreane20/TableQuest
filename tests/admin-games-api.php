@@ -1,6 +1,7 @@
 <?php
 declare(strict_types=1);
 require __DIR__ . '/build2.php';
+// Build 2 already ran its checks. Count only the extra ones for the game editor here.
 $before = count($checks);
 App\Model\Catalog::seed($db);
 $original = App\Model\GameModel::find($db, 1);

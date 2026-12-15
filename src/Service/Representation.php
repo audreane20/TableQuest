@@ -5,14 +5,14 @@ namespace App\Service;
 
 use Symfony\Component\Yaml\Yaml;
 
-// Convert formats here so every controller uses the same validation rules.
+// Turn each request format into the same PHP structure before validation.
 final class Representation
 {
     public const TYPES = ['application/json', 'application/xml', 'application/yaml'];
 
     public static function decode(string $body, string $type): \stdClass
     {
-        // The controller reads at most this many bytes before calling us.
+        // The controller also checks the size while reading the request.
         if (strlen($body) > 65536) {
             throw new \LengthException('Request body is too large.');
         }
@@ -36,7 +36,7 @@ final class Representation
 
     private static function readXml(string $body): mixed
     {
-        // No DTDs, entities or network access are needed for a game or location.
+        // Our XML only needs the submitted fields. Block external files and entity definitions.
         if (preg_match('/<!DOCTYPE|<!ENTITY/i', $body)) {
             throw new \InvalidArgumentException('XML declarations are not allowed.');
         }

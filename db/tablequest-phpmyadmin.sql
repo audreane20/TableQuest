@@ -1,4 +1,4 @@
--- TableQuest: the single schema for reservations, accounts, carts, favorites and email security.
+-- TableQuest uses this schema for both the website and the API.
 -- Import this file directly in phpMyAdmin. Existing rows are preserved.
 -- The local SQLite connection adapts this same schema automatically.
 CREATE DATABASE IF NOT EXISTS tablequest CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
@@ -20,6 +20,7 @@ CREATE TABLE IF NOT EXISTS reservations (
  status VARCHAR(12) NOT NULL DEFAULT 'Confirmed',
  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB;
+-- The key below stops two bookings from taking the same table at the same time.
 CREATE TABLE IF NOT EXISTS reservation_slots (
  location_id INTEGER NOT NULL,
  table_number INTEGER NOT NULL,
@@ -109,7 +110,7 @@ CREATE TABLE IF NOT EXISTS game_locations (
  FOREIGN KEY (game_id) REFERENCES games(id) ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
--- CHECKOUT TABLES
+-- The patio forecast uses the latitude and longitude saved for each café.
 CREATE TABLE IF NOT EXISTS locations (
  id INTEGER PRIMARY KEY AUTO_INCREMENT,
  name TEXT,
@@ -187,6 +188,7 @@ CREATE TABLE IF NOT EXISTS genres (
  name_en VARCHAR(80) NOT NULL,
  name_fr VARCHAR(80) NOT NULL
 ) ENGINE=InnoDB;
+-- Hold each game in the cart for 15 minutes while the customer checks out.
 CREATE TABLE IF NOT EXISTS checkout_holds (
  user_id INTEGER NOT NULL,
  game_id INTEGER NOT NULL,

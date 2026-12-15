@@ -15,7 +15,7 @@ final class CatalogApiController
 {
     public function __construct(private PDO $database, private ?array $user) {}
 
-    // Return the session token used to protect editing requests.
+    // The editor sends this token back when it saves a change.
     public function session(Request $request, Response $response): Response
     {
         if (!$this->user) {
@@ -35,7 +35,7 @@ final class CatalogApiController
         ]);
     }
 
-    // Keep the original bare game array; query parameters request a paginated envelope.
+    // The Build 1 client expects a plain list when there are no filters or page numbers.
     public function index(Request $request, Response $response, array $args): Response
     {
         $resource = $args['resource'];
@@ -122,7 +122,7 @@ final class CatalogApiController
             $comparison = is_string($a[$sort])
                 ? strcasecmp($a[$sort], $b[$sort])
                 : $a[$sort] <=> $b[$sort];
-            // ID breaks ties, making the ordering deterministic.
+            // Break ties by location ID so rows don't jump between pages.
             $comparison = $comparison ?: $a['id'] <=> $b['id'];
             return $direction === 'asc' ? $comparison : -$comparison;
         });
@@ -150,7 +150,7 @@ final class CatalogApiController
         ]);
     }
 
-    // PUT edits a resource; PATCH changes stock or patio availability.
+    // PUT saves the full edit form. PATCH is for quick stock or patio changes.
     public function update(Request $request, Response $response, array $args): Response
     {
         if (!$this->user) {
@@ -182,11 +182,11 @@ final class CatalogApiController
         if (!in_array($contentType, \App\Service\Representation::TYPES, true)) {
             return $this->json($response, ['error' => 'Send application/json, application/xml or application/yaml.'], 415);
         }
-        // Bound the read before parsing, including bodies without Content-Length.
+        // Check the actual size too, since a request can leave out Content-Length.
         $request->getBody()->rewind();
         $raw = '';
         $stream = $request->getBody();
-        // A stream may return fewer bytes than requested, so keep reading up to the cap.
+        // One read can stop before the end of the body.
         while (!$stream->eof() && strlen($raw) < 65537) {
             $chunk = $stream->read(65537 - strlen($raw));
             if ($chunk === '') {
@@ -373,8 +373,7 @@ final class CatalogApiController
             );
         }
 
-        // The website's full editor reuses the existing rich-game validation,
-        // custom category handling and transaction, through the versioned API.
+        // Use the same game and category checks here as in the admin form.
         if ($details !== null) {
             $id = $creating ? null : (int) $args['id'];
             if ($id) {
@@ -412,7 +411,7 @@ final class CatalogApiController
         }
 
         if ($creating) {
-            // Defaults keep the existing shop/detail templates compatible with API-created games.
+            // The shop still needs these fields when a game was added through the API.
             $stored =
                 $resource === 'games'
                     ? [
@@ -444,7 +443,6 @@ final class CatalogApiController
             }
 
             if ($resource === 'games') {
-                // The database calls this field "price".
                 $stored['price'] = $input['priceCents'];
             }
         }
@@ -497,7 +495,6 @@ final class CatalogApiController
         );
     }
 
-    // Complete the planned public location membership read without changing existing GETs.
     public function locationGames(Request $request, Response $response, array $args): Response
     {
         if ($request->getQueryParams() !== []) {
@@ -571,7 +568,7 @@ final class CatalogApiController
             if (!$path) {
                 return $this->json($response, ['error' => 'Choose an image.'], 422);
             }
-            // Update just the image so a simultaneous stock update is preserved.
+            // Save only the image in case someone changed the stock while it was uploading.
             if (!GameModel::updateImage($this->database, (int) $args['id'], $path)) {
                 unlink(__DIR__ . '/../../public' . $path);
                 return $this->json($response, ['error' => 'Game not found.'], 404);

@@ -49,6 +49,7 @@
       <section class="panel">
         <h2>{{ t('order_history') }}</h2>
         <p>{{ t('account_orders_note') }}</p>
+        {# Only active orders appear here. My Orders has the full history. #}
         {% for order in active_orders %}
           <div class="account-order">
             <div>

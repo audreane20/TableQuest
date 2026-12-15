@@ -3,7 +3,7 @@ declare(strict_types=1);
 require __DIR__ . '/../vendor/autoload.php';
 require_once __DIR__ . '/report.php';
 require_once __DIR__ . '/php-command.php';
-// Dedicated fixture setup only. Never uses the configured application database.
+// Use the demo databases so the requests can't change the café's real data.
 require __DIR__ . '/../bin/build1-fixtures.php';
 $root = dirname(__DIR__);
 $checks = [];
@@ -33,7 +33,7 @@ if (!$id) {
     $id = $u['id'];
 }
 $db->prepare('INSERT OR IGNORE INTO admin_users (user_id) VALUES (?)')->execute([$id]);
-// Release the setup query and connection before the HTTP server uses SQLite.
+// Close the setup query so the server can write to the SQLite file.
 $q->closeCursor();
 $q = null;
 $db = null;
@@ -155,7 +155,7 @@ try {
         $status === 200 && simplexml_load_string($body) !== false,
         'Public middleware returns valid XML',
     );
-    // Exercise the real routing and middleware, not only direct controller calls.
+    // Send these through Slim so routing and middleware get tested too.
     [$status, $body] = send2('GET', '/api/v1/games/' . $gid, null, ['Accept: application/yaml']);
     httpCheck($status === 200 && \Symfony\Component\Yaml\Yaml::parse($body)['id'] === $gid,
         'Public middleware returns YAML with integer ID');

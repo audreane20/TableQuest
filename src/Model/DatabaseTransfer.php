@@ -6,7 +6,7 @@ namespace App\Model;
 use PDO;
 use RuntimeException;
 
-/** Copy a snapshot without merging account IDs or overwriting existing data. */
+// Keep the original IDs so orders and reservations still belong to the right accounts.
 final class DatabaseTransfer
 {
     public const TABLES = [

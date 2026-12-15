@@ -16,6 +16,7 @@
         <span class="eyebrow">0{{ loop.index }}</span>
         <h2>{{ t(category) }}</h2>
         {% for item in items %}
+          {# The name and description change with the language. The price stays the same. #}
           {% set dish = item[lang] %}
           <div class="menu-item {{ item.signature ? 'signature-item' }}">
             <img src="{{ url('/assets/menu/' ~ item.image) }}"

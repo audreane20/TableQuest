@@ -1,4 +1,5 @@
 <?php
+// Keep the same keys in fr.php so switching languages works on every page.
 return [
     'weather_choose' => 'Choose a date to see the forecast for your reservation time.',
     'weather_title' => 'Reservation weather',

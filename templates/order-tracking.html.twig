@@ -9,6 +9,7 @@
     <p>{{ order.updated_at }}</p>
   {% endif %}
 
+  {# Customers see the status above. Staff get different choices for pickup and delivery. #}
   {% if admin_orders %}
     {% set statuses = order.details.method == 'delivery'
       ? ['Processing', 'Shipped', 'Delivered']

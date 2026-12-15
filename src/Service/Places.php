@@ -68,6 +68,7 @@ class Places
             null,
             'id,addressComponents',
         );
+        // Look up each address part by type since Google can return them in a different order.
         $parts = [];
         foreach ($result['addressComponents'] ?? [] as $component) {
             foreach ($component['types'] ?? [] as $type) {

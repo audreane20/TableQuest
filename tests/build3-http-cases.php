@@ -1,5 +1,5 @@
 <?php
-// Included inside the real-HTTP fixture harness after the original checks.
+// Reuse the server and login from the Build 2 HTTP tests.
 [$status, $body] = send2('GET', '/api/v1/session');
 httpCheck($status === 200 && json_decode($body, true)['role'] === 'administrator', 'New session route sees the real administrator cookie');
 $booking = ['location_id' => 1, 'seating' => 'indoor', 'date' => date('Y-m-d', strtotime('+1 day')), 'time' => '18:00', 'guests' => 2, 'name' => 'Synthetic HTTP', 'email' => 'http@example.test', 'phone' => '5145550100'];

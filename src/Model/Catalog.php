@@ -18,6 +18,7 @@ final class Catalog
             return self::samples();
         }
         $games = GameModel::all(self::$db);
+        // Hide copies held by other shoppers. The current customer can still buy their own held copies.
         if ($availableOnly) {
             $q = self::$db->prepare(
                 'SELECT game_id,SUM(quantity) AS held FROM checkout_holds WHERE expires_at>? AND user_id<>? GROUP BY game_id',

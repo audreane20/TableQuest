@@ -1,3 +1,4 @@
+{# Pass the translated messages to app.js so it can update the forecast in the current language. #}
 <section class="full admin-wide weather" aria-labelledby="weather-title"
   data-api="{{ url('/api/v1/outing') }}" data-language="{{ lang }}"
   data-choose="{{ t('weather_choose') }}" data-loading="{{ t('weather_loading') }}"

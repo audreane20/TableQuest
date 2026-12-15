@@ -2,7 +2,7 @@
 declare(strict_types=1);
 
 require __DIR__ . '/../vendor/autoload.php';
-// Export catalogue content only. Accounts, orders, credentials and sessions stay local.
+// Share games and stock with the team. Leave customer accounts and orders on this machine.
 $config = require __DIR__ . '/../src/config.php';
 $db = new PDO($config['dsn'], $config['db_user'], $config['db_password'], [
     PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
@@ -61,6 +61,7 @@ foreach ($games as $row) {
         if (!$extension) {
             throw new RuntimeException('Unsupported game image');
         }
+        // The same photo gets the same filename on the next export.
         $name = hash_file('sha256', $image) . '.' . $extension;
         if (!is_dir($shared) && !mkdir($shared, 0755, true) && !is_dir($shared)) {
             throw new RuntimeException('Cannot create shared image folder');

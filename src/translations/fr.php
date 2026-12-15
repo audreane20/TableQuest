@@ -1,4 +1,5 @@
 <?php
+// Les clés suivent celles de en.php pour que les deux langues utilisent les mêmes pages.
 return [
     'weather_choose' => 'Choisissez une date pour voir la météo à l’heure de votre réservation.',
     'weather_title' => 'Météo pour votre réservation',

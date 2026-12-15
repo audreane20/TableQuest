@@ -5,6 +5,7 @@
   <div class="eyebrow">TABLEQUEST · {{ is_wishlist ? t('wishlist') : t('shop') }}</div>
   <h1 class="page-title">{{ is_wishlist ? t('wishlist_title') : t('featured') }}</h1>
   <p class="lead">{{ t('featured_text') }}</p>
+  {# The wishlist reuses the shop cards but skips the catalogue filters. #}
   {% if not is_wishlist %}<form class="filters" action="{{ url('/shop') }}" method="get"><label
       class="search-field">{{ t('search') }}<input type="search" name="q" value="{{ filters.q }}"
         placeholder="{{ t('search_placeholder') }}"

@@ -27,7 +27,7 @@ foreach (['populated', 'empty'] as $name) {
         'db_user' => null,
         'db_password' => null,
     ]);
-    // Only the dedicated demonstration databases are reset, never the configured database.
+    // Only clear the two demo catalogues. One stays empty to test the [] response.
     $db->exec('DELETE FROM games');
     App\Model\Catalog::seedLocations($db);
     if ($name === 'populated') {

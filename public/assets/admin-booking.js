@@ -18,6 +18,7 @@
   };
   for (const name of ['name', 'email', 'phone']) {
     field(name).addEventListener('input', () => {
+      // Typing over the selected customer's details clears the old account link.
       field('user_id').value = '';
       const version = ++customerVersion;
       clearTimeout(timer);
@@ -27,6 +28,7 @@
       timer = setTimeout(async () => {
         try {
           const customers = await get('customers', { q });
+          // Ignore a slow search if the user has typed something else since then.
           if (version !== customerVersion) return;
           results.replaceChildren();
           if (!customers.length) results.textContent = form.dataset.noCustomers;
@@ -61,6 +63,7 @@
     message.textContent = form.dataset.loading;
     const params = {};
     for (const key of ['date', 'location_id', 'seating', 'guests']) params[key] = field(key).value;
+    // Pass the booking ID so its own table still counts as available during an edit.
     if (form.dataset.recordId !== 'new') params.id = form.dataset.recordId;
     try {
       const times = await get('times', params);

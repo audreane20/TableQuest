@@ -27,6 +27,7 @@ button {
 li {
   margin: 0.5rem 0;
 }
+/* Let long API responses scroll inside the box on small screens. */
 pre {
   overflow: auto;
   background: white;

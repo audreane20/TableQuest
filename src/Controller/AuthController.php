@@ -128,6 +128,7 @@ final class AuthController
                     throw new \InvalidArgumentException('auth_invalid_login');
                 }
             }
+            // Move the guest bookings and cart over before we replace the guest session.
             $this->users->claimReservations($_SESSION['owner'], $user['owner_token']);
             $this->profile->importLegacy(
                 (int) $user['id'],

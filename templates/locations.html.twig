@@ -4,6 +4,7 @@
   <div class="eyebrow">{{ t('locations') }}</div>
   <h1 class="page-title">{{ t('location_intro') }}</h1>
   <p class="lead">{{ t('visit_text') }}</p>
+  {# Each café links to the shop with its own location filter already selected. #}
   <div class="locations-grid">{% for location in locations %}<article class="location-card"
       id="location-{{ location.id }}">
       <div class="location-art {{ location.color }}">

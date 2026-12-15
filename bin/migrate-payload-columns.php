@@ -5,6 +5,7 @@ require __DIR__ . '/../vendor/autoload.php';
 
 use App\Model\PayloadSchema;
 
+// This checks that the backup file exists. Test a restore separately before running this.
 if ($argc !== 3 || $argv[1] !== '--verified-backup' ||
     !is_file($argv[2]) || !is_readable($argv[2]) || filesize($argv[2]) === 0) {
     fwrite(STDERR, "Stop application writes and verify a private backup by restoring it separately.\n");

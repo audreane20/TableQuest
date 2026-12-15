@@ -4,6 +4,7 @@ require __DIR__ . '/../vendor/autoload.php';
 use App\Model\{Database, Catalog, UserModel, ReservationModel};
 use App\Service\{AccountMailer, ReservationNotifier};
 date_default_timezone_set('America/Toronto');
+// Save the Brevo request here so we can check the template and booking details without sending mail.
 class ReservationMailSpy extends AccountMailer
 {
     public array $payloads = [];

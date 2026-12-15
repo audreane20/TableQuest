@@ -49,6 +49,7 @@ final class ContactController
                 return $error('contact_invalid', 422);
             }
         }
+        // The message can have several lines, but the fields used in email headers cannot.
         if (
             !filter_var($values['email'], FILTER_VALIDATE_EMAIL) ||
             preg_match('/[\r\n]/', $values['name'] . $values['email'] . $values['subject'])

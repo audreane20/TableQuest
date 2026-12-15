@@ -9,7 +9,7 @@ function concurrentOwnership3(PDO $db, PDO $observer, array $connection, int $id
     $pipes = [];
     $buffer = '';
     $events = [];
-    // Windows process pipes do not reliably support nonblocking reads.
+    // Use a file for updates because reading from a pipe can block on Windows.
     $eventFile = tempnam(sys_get_temp_dir(), 'tq-ownership-events-');
     $offset = 0;
     $readEvent = static function () use (&$buffer, &$events, $eventFile, &$offset): ?array {
@@ -24,7 +24,7 @@ function concurrentOwnership3(PDO $db, PDO $observer, array $connection, int $id
         return array_shift($events);
     };
     try {
-        // Prepare statistics in the isolated test database before taking locks.
+        // Update the test database statistics before taking the locks.
         $statistics = $db->query(
             'ANALYZE TABLE reservations, reservation_slots, locations'
         );
@@ -53,7 +53,7 @@ function concurrentOwnership3(PDO $db, PDO $observer, array $connection, int $id
             usleep(20000);
         } while (microtime(true) < $deadline);
         b3(($ready['ready'] ?? false) === true, 'Independent MariaDB PUT worker starts while reassignment is uncommitted');
-        // Observe an actual InnoDB lock wait, rather than inferring overlap from a delay.
+        // Check that the update really is waiting on the lock. A sleep alone can't tell us that.
         $wait = $observer->prepare('SELECT COUNT(*) FROM information_schema.INNODB_LOCK_WAITS w JOIN information_schema.INNODB_TRX t ON w.requesting_trx_id=t.trx_id WHERE t.trx_mysql_thread_id=?');
         $waiting = false;
             do {
@@ -61,7 +61,7 @@ function concurrentOwnership3(PDO $db, PDO $observer, array $connection, int $id
                 $waiting = (int) $wait->fetchColumn() > 0;
                 $wait->closeCursor();
                 if ($waiting) { break; }
-                // Allow the cached InnoDB monitoring snapshot to refresh.
+                // Give InnoDB time to refresh the result.
                 usleep(250000);
             } while (microtime(true) < $deadline);
                 if (!$waiting) {

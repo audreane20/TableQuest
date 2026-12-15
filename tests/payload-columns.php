@@ -20,6 +20,7 @@ $sqlite = $dsn === 'sqlite::memory:';
 if (!$sqlite && $db->query('SHOW TABLES')->fetchColumn() !== false) {
     throw new RuntimeException('The test database must be empty.');
 }
+// Work backwards from the current schema to test a database that still has JSON columns.
 $schema = file_get_contents(__DIR__ . '/../db/tablequest-phpmyadmin.sql');
 $schema = preg_replace('/^ (?:contact_\w+|name|area|address|color|patio|`accessible`) (?:LONGTEXT|TEXT|INTEGER),\R/m',
     '', $schema);

@@ -128,6 +128,7 @@ final class AccountTokenModel
             $purpose,
             $newHash,
         ) {
+            // Someone could have used the same link while we waited for the account lock.
             if (!$this->lookup($token, $purpose)) {
                 throw new InvalidArgumentException('email_invalid_link');
             }

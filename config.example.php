@@ -1,4 +1,5 @@
 <?php
+// Put local passwords and API keys in config.local.php or the environment.
 return [
     'timezone' => 'America/Toronto',
     'dsn' => 'sqlite:' . __DIR__ . '/var/tablequest.sqlite',

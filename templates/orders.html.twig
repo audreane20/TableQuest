@@ -4,6 +4,7 @@
 {% block content %}
 <section class="container section order-history">
   <h1 class="page-title">{{ t('orders') }}</h1>
+  {# The confirmation code doubles as the link to the receipt. #}
   {% for order in orders %}
     <article class="panel">
       <h2>

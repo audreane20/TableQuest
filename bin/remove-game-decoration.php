@@ -6,6 +6,7 @@ $db = new PDO($config['dsn'], $config['db_user'], $config['db_password'], [
     PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
     PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
 ]);
+// The site now picks colours and symbols from the game ID, so older tables can drop these columns.
 $columns = App\Model\GameSchema::columns($db);
 $remove = array_values(array_intersect(['color', 'symbol'], $columns));
 if (!$remove) {

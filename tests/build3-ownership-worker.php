@@ -2,7 +2,7 @@
 declare(strict_types=1);
 require __DIR__ . '/../vendor/autoload.php';
 date_default_timezone_set('America/Toronto');
-// Private connection settings arrive over stdin, never process arguments or logs.
+// Read the login details from stdin so they stay out of the process list.
 try {
     $input = json_decode((string) fgets(STDIN), true, 32, JSON_THROW_ON_ERROR);
     $db = new PDO($input['dsn'], $input['user'], $input['password'], [

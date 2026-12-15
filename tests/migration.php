@@ -1,5 +1,5 @@
 <?php
-// Verify that an existing SQLite database gains phone fields without losing rows.
+// Start with the old SQLite layout and make sure adding phone numbers keeps the existing rows.
 $migrationFile = tempnam(sys_get_temp_dir(), 'tq-phone-');
 $oldDatabase = new \PDO('sqlite:' . $migrationFile);
 $oldSchema = preg_replace(

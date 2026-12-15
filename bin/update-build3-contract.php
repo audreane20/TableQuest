@@ -1,6 +1,6 @@
 <?php
 declare(strict_types=1);
-// Rebuild synchronized implemented contracts and fake/synthetic request examples.
+// Update both OpenAPI copies and the Postman examples together.
 $root = dirname(__DIR__);
 $api = json_decode(file_get_contents($root . '/docs/openapi.yaml'), true, 512, JSON_THROW_ON_ERROR);
 $api['info']['title'] = 'TableQuest Build 3 API';
@@ -57,7 +57,7 @@ foreach (['subtotal','discount','shipping','gst','qst','tax','total'] as $field)
 $quote['fingerprint'] = $str;
 $schemas['CheckoutQuote'] = $obj(['token' => $str, 'expires_at' => $int, 'quote' => $obj($quote)]);
 $schemas['OrderConfirmation'] = $obj(['confirmation' => $str]);
-// PDO detail reads retain database scalar types: numeric columns may be strings on MySQL.
+// MySQL can return numbers as strings when PDO reads a row.
 $dbNumber = ['oneOf' => [['type' => 'integer'], ['type' => 'string', 'pattern' => '^[0-9]+$']]];
 $orderFields = ['id' => $dbNumber, 'confirmation' => $str, 'details' => ['type' => 'object', 'additionalProperties' => true], 'status' => $str, 'tracking' => $str, 'created_at' => $str, 'updated_at' => ['type' => 'string', 'nullable' => true]];
 foreach (['subtotal','discount','shipping','tax','total','gst','qst'] as $field) { $orderFields[$field] = $dbNumber; }

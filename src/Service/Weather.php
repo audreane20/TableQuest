@@ -43,6 +43,7 @@ class Weather
             'area' => $locations[(int) $location]['area'],
             'source' => 'Open-Meteo',
         ];
+        // Show two days on each side of the booking so customers can compare patio dates.
         $days = [];
         for ($offset = -2; $offset <= 2; $offset++) {
             $nearby = $day->modify(sprintf('%+d days', $offset));
@@ -52,6 +53,7 @@ class Weather
                 'status' => $nearby < $today ? 'past' : 'outside_forecast',
             ];
         }
+        // Skip the request if even the earliest day is beyond the 15-day forecast.
         if ($day->modify('-2 days') > $today->modify('+15 days')) {
             return $base + ['status' => 'outside_forecast', 'days' => $days];
         }
@@ -94,6 +96,7 @@ class Weather
             ) {
                 continue;
             }
+            // The hourly lists line up by index. Find the booking time once for all three readings.
             $index = array_search($entry['date'] . 'T' . $time, $hourly['time'] ?? [], true);
             $entry['status'] = 'unavailable';
             if ($index === false) {
@@ -143,6 +146,7 @@ class Weather
                     continue;
                 }
                 $hour = substr($timestamp, 11, 5);
+                // For a 6 pm booking, include the 6 and 7 pm readings and leave out 8 pm.
                 $endTime = sprintf('%02d:00', (int) substr($time, 0, 2) + 2);
                 $temperature = $hourly['temperature_2m'][$i] ?? null;
                 if (
@@ -175,7 +179,7 @@ class Weather
 
     protected function request(array $coordinates, string $date): array
     {
-        // Test-only failure injection is available only on isolated CLI fixture servers.
+        // Only the local test server can force a weather outage here.
         if (
             PHP_SAPI === 'cli-server' &&
             getenv('TABLEQUEST_BUILD1_FIXTURE') &&

@@ -12,6 +12,7 @@ $a = $users->register('Hold A', 'hold-a@example.test', 'Password123', 'Password1
 $b = $users->register('Hold B', 'hold-b@example.test', 'Password123', 'Password123');
 $orders = new \App\Model\OrderModel($db);
 $profile = new \App\Model\ProfileModel($db);
+// Put the stock in the first customer's cart so we can check what the second customer sees.
 $profile->changeCart((int) $a['id'], 1, 12);
 $profile->changeCart((int) $b['id'], 1, 1);
 $expiry = $orders->beginCheckout((int) $a['id']);

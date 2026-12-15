@@ -14,6 +14,7 @@ function checkLocationStorage(bool $ok): void
     $checks++;
 }
 
+// Try both versions of the locations table since older installs don't have a deleted column.
 foreach ([false, true] as $deletedColumn) {
     $db = new PDO('sqlite::memory:', null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
     $db->exec('CREATE TABLE locations(id INTEGER PRIMARY KEY, name TEXT, area TEXT, address TEXT, patio INTEGER, accessible INTEGER'

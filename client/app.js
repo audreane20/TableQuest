@@ -93,8 +93,7 @@ function createSection(resource, definition) {
 
   const section = document.createElement('section');
 
-  // Only fixed definitions are inserted as HTML.
-  // API values are rendered separately using textContent.
+  // Only the fixed layout goes into innerHTML. Values from the API go into textContent.
   section.innerHTML = `
         <h2>${definition.title}</h2>
 
@@ -240,7 +239,7 @@ async function loadCollection(resource) {
 
     const metadata = result.metadata;
 
-    // Return to a valid page if the collection became smaller.
+    // Deleting the last item on a page can make that page disappear.
     if (state.page > 1 && state.page > Math.max(1, metadata.total_pages)) {
       state.page = Math.max(1, metadata.total_pages);
       await loadCollection(resource);
@@ -387,8 +386,7 @@ async function saveRecord(resource) {
     } else {
       payload[key] = input.value.trim();
 
-      // Intentionally checks empty text only.
-      // The server also enforces a minimum of two characters.
+      // Catch blank fields here and let the API check the minimum length.
       if (payload[key] === '') {
         errors[key] = `${label} is required (Client Check).`;
       }
@@ -462,7 +460,7 @@ async function changeRecord(resource, item) {
 
     feedback(resource, `PATCH completed for ID ${item.id}.`, false);
 
-    // Refresh the form if it is editing the same record.
+    // Keep the open form in sync with the row we just changed.
     if (states[resource].selectedId === item.id) {
       selectRecord(resource, result);
 
@@ -500,7 +498,7 @@ async function start() {
 
 start();
 
-// A JavaScript consumer of the composite resource; all upstream calls stay server-side.
+// One call to our API gets both the café and its forecast.
 const outingForm = document.getElementById('outing-form');
 const dateInput = document.getElementById('outing-date');
 const tomorrow = new Date();

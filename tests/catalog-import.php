@@ -18,6 +18,7 @@ if (
 ) {
     throw new RuntimeException('Unexpected destructive statement in snapshot');
 }
+// Read the current catalogue for comparison, then test the import in a separate database.
 $test = 'tq_catalog_test_' . bin2hex(random_bytes(6));
 try {
     $db->exec("CREATE DATABASE `$test` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci");

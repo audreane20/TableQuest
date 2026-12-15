@@ -6,7 +6,7 @@ namespace App\Model;
 use PDO;
 use RuntimeException;
 
-/** Known legacy payload fields and their scalar storage. Null represents an absent legacy field. */
+// These columns replace the old JSON fields. Missing values stay null.
 final class PayloadSchema
 {
     public const LOCATION = [
@@ -84,7 +84,7 @@ final class PayloadSchema
         );
     }
 
-    /** Run with all application writers stopped, after verifying a restorable database backup. */
+    // Stop writes and test the backup before running this migration.
     public static function migrate(PDO $db): array
     {
         $sqlite = $db->getAttribute(PDO::ATTR_DRIVER_NAME) === 'sqlite';
@@ -93,7 +93,7 @@ final class PayloadSchema
             'orders' => ['details', self::ORDER, 'contact_'],
         ];
         $snapshots = [];
-        // Validate both tables before any DDL, including on MariaDB where DDL commits implicitly.
+        // Check both tables first because MariaDB can commit a column change right away.
         foreach ($tables as $table => [$legacy, $fields, $prefix]) {
             $columns = self::columns($db, $table);
             if (!in_array($legacy, $columns, true)) {
@@ -106,7 +106,7 @@ final class PayloadSchema
                     throw new RuntimeException("Expected an object in $table row " . $row['id']);
                 }
                 $payload = (array) $payload;
-                // Location IDs came from the row even when seed JSON included an ID.
+                // Use the row ID even if an old sample location has another ID in its JSON.
                 if ($table === 'locations') {
                     unset($payload['id']);
                 }
@@ -149,7 +149,7 @@ final class PayloadSchema
                     $db->beginTransaction();
                 }
                 $set = array_map(static fn($key) => "`$prefix$key`=?", array_keys($fields));
-                // Explicitly keep historical timestamps on installations with ON UPDATE defaults.
+                // Moving the fields should leave the original update dates alone.
                 if ($table === 'orders' && in_array('updated_at', $columns, true)) {
                     $set[] = 'updated_at=updated_at';
                 }

@@ -61,6 +61,7 @@ button:disabled {
   opacity: 0.5;
 }
 
+/* Let the results scroll sideways without widening the whole page. */
 .table-wrapper {
   overflow-x: auto;
 }

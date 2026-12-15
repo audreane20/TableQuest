@@ -20,6 +20,7 @@ function build3SourceInfo(): array
         }
     }
 
+    // Save file hashes too, since a commit ID alone misses local edits.
     $files = [
         'public/index.php',
         'src/config.php',

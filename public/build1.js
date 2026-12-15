@@ -32,6 +32,7 @@ async function list() {
   try {
     const { response, data } = await request('', 'list');
     if (!response.ok || !Array.isArray(data)) throw new Error('Invalid list');
+    // An empty list is a successful request too. Show the message without adding any rows.
     if (!data.length)
       el('list-status').textContent += fr ? ' — Aucun jeu disponible.' : ' — No games available.';
     for (const game of data) {

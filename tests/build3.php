@@ -14,7 +14,7 @@ date_default_timezone_set('America/Toronto');
 $mysql = in_array('--mysql', $argv, true);
 $testDatabase = null;
 if ($mysql) {
-    // Never select or reset the configured application database.
+    // Use a separate test database so the website's tables stay untouched.
     $config = require __DIR__ . '/../src/config.php';
     $dsn = preg_replace('/;dbname=[^;]*/i', '', $config['dsn']);
     if (!str_starts_with($dsn, 'mysql:')) { throw new RuntimeException('MySQL configuration required.'); }
@@ -32,7 +32,7 @@ if ($mysql) {
     if (preg_match('/\b(?:USE|DROP|TRUNCATE)\s/i', $schema)) { throw new RuntimeException('Unsafe fixture schema.'); }
     $setup->exec($schema);
     $db = Database::connect(['dsn' => $dsn . ';dbname=' . $testDatabase, 'db_user' => $config['db_user'], 'db_password' => $config['db_password']]);
-    // Keep the synthetic schema for SQL/peer inspection. No DROP or reset command is used.
+    // Leave the test database in place so we can inspect the rows afterwards.
 } else {
     $db = Database::connect(['dsn' => 'sqlite::memory:', 'db_user' => null, 'db_password' => null]);
 }
@@ -122,7 +122,7 @@ function call3(Slim\App $app, string $method, string $path, mixed $input = null,
         $raw = is_string($input) ? $input : match($in) { 'application/xml' => xmlValue('request', (object) $input), 'application/yaml' => Yaml::dump((object) $input, 20, 2, Yaml::DUMP_OBJECT_AS_MAP), default => json_encode($input, JSON_THROW_ON_ERROR) };
         $r->getBody()->write($raw);
         if ($onBodyRead !== null) {
-            // Deterministic test-only scheduling point before the writer transaction.
+            // Run the callback as PHP reads the body, just before the update starts.
             $resource = fopen('php://memory', 'r+');
             fwrite($resource, $raw);
             $r = $r->withBody(new class($resource, $onBodyRead) extends Slim\Psr7\Stream {
@@ -155,7 +155,7 @@ function call3(Slim\App $app, string $method, string $path, mixed $input = null,
         if ($s->getStatusCode() === 204 || $method === 'HEAD') {
             if ($raw !== '') { throw new RuntimeException('204 and HEAD must be empty'); }
         } else {
-            // XML is checked against its typed envelope and the same semantic schema as JSON/YAML.
+            // Check the XML types too so a list or a number means the same thing in all three formats.
             contract3($data, $documented['content']['application/json']['schema']);
             if (!str_starts_with($s->getHeaderLine('Content-Type'), $out === 'text/plain' ? 'application/json' : (str_contains($out, ';q=') ? 'application/xml' : $out))) { throw new RuntimeException('Unexpected negotiated Content-Type'); }
         }
@@ -260,7 +260,7 @@ try {
     b3(str_contains($logs, 'request_id') && str_contains($logs, 'duration_ms'), 'Safe request logs retain request IDs and timing');
     $safeLogSample = null;
     foreach (preg_split('/\R/', trim($logs)) as $line) {
-        // PHP's file logger may prepend a timestamp; parse only the JSON record.
+        // Skip any timestamp PHP added before the JSON.
         $start = strpos($line, '{');
         if ($start === false) { continue; }
         $record = json_decode(substr($line, $start), true, 16);
@@ -276,7 +276,7 @@ try {
         b3(call3($guest, 'GET', '/api/v1/locations/999999/games', out: $out)[0] === 404, "$out missing location membership gets 404");
     }
     b3(call3($guest, 'GET', '/api/v1/locations/1/games?user_id=1')[0] === 400, 'Membership endpoint rejects unknown query controls');
-    // Fill the actual scarce slots, then prove rejected writes leave both tables unchanged.
+    // Fill every table and check that a rejected booking leaves both tables unchanged.
     $booking['time'] = '16:00';
     $occupied = [];
     for ($i = 0; $i < 5; $i++) { $occupied[] = call3($app, 'POST', '/api/v1/reservations', $booking)[1]['id']; }
@@ -304,11 +304,11 @@ try {
         b3($e->getMessage() === 'not_found', 'Transactional reservation writer independently rejects another owner');
     }
     b3($db->query('SELECT * FROM reservations ORDER BY id')->fetchAll() === $beforeRows && $db->query('SELECT * FROM reservation_slots ORDER BY reservation_id')->fetchAll() === $beforeSlots, 'Transactional ownership rejection preserves rows and capacity');
-    // Reproduce reassignment between a stale ownership observation and PUT's write.
+    // Move the booking to another account after the first lookup but before PUT saves it.
     b3($guard->reservation($move, $alice['owner_token']) !== null, 'Race fixture starts with Alice owning the reservation');
     $reassignedRows = $reassignedSlots = null;
     $reassigned = false;
-    // MariaDB uses an independently committed connection; SQLite uses its in-memory connection.
+    // Use a second connection on MariaDB. The in-memory SQLite database belongs to one connection.
     $reassignDb = $mysql ? $setup : $db;
     $raceInput = array_replace($booking, ['time' => '20:00', 'guests' => 4]);
     $race = call3($app, 'PUT', '/api/v1/reservations/' . $move, $raceInput,
@@ -326,7 +326,7 @@ try {
     b3($guard->reservation($move, $bob['owner_token']) !== null && $guard->reservation($move, $alice['owner_token']) === null, 'Reassignment remains owned exclusively by the new owner');
     b3(call3($other, 'PUT', '/api/v1/reservations/' . $move, $raceInput)[0] === 200, 'New owner can update after stale-owner denial');
     if ($mysql) {
-        // Explicit fault injection, not simultaneous writers: distinguish each SQL failure.
+        // Force one SQL error at a time here. The worker tests cover simultaneous requests.
         foreach ([
             ['BEFORE UPDATE ON reservations', 1062, 500, 'Unrelated duplicate constraint is not capacity'],
             ['BEFORE INSERT ON reservation_slots', 1452, 500, 'Slot foreign-key failure is not capacity'],
@@ -495,7 +495,7 @@ if ($mysql) {
         ], $address);
     }
 
-    // Inject a database failure after stock mutation in a disposable fixture only.
+    // Make a later query fail so we can check that the stock change gets undone too.
     call3($app, 'PUT', '/api/v1/cart', ['game_id' => 1, 'quantity' => 1]);
     $quote = call3($app, 'POST', '/api/v1/orders/quote', $address)[1];
     $beforeOrders = (int) $db->query('SELECT COUNT(*) FROM orders')->fetchColumn();

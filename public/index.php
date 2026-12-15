@@ -25,7 +25,7 @@ use Twig\TwigFunction;
 require __DIR__ . '/../vendor/autoload.php';
 $config = require __DIR__ . '/../src/config.php';
 date_default_timezone_set($config['timezone']);
-// Test servers can select only these isolated databases; Apache uses normal configuration.
+// The Build 1 demos need one empty catalogue and one populated catalogue.
 $fixture = null;
 if (PHP_SAPI === 'cli-server' && ($fixture = getenv('TABLEQUEST_BUILD1_FIXTURE'))) {
     if (!in_array($fixture, ['populated', 'empty'], true)) {
@@ -39,7 +39,7 @@ if (PHP_SAPI === 'cli-server' && ($fixture = getenv('TABLEQUEST_BUILD1_FIXTURE')
     $config['db_user'] = $config['db_password'] = null;
     $config['mail']['transport'] = 'disabled';
 }
-// Use a project-local folder for PHP sessions.
+// Keep local sessions in this project so Wampoon doesn't need a shared session folder.
 $sessionDirectory = __DIR__ . '/../var/sessions';
 if ($fixture) {
     $sessionDirectory = __DIR__ . '/../var/build1/sessions-' . $fixture;
@@ -92,6 +92,7 @@ $path = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH) ?: '/';
 $relativePath =
     $base !== '' && str_starts_with($path, $base) ? substr($path, strlen($base)) : $path;
 $twig->addGlobal('current_path', $relativePath ?: '/');
+// Keep the current filters and page number when switching languages.
 $languageQuery = $_GET;
 $languageQuery['lang'] = $lang === 'en' ? 'fr' : 'en';
 $twig->addGlobal(
@@ -103,6 +104,7 @@ $database = Database::connect($config);
 $users = new UserModel($database);
 $profile = new ProfileModel($database);
 $currentUser = isset($_SESSION['user_id']) ? $users->find((int) $_SESSION['user_id']) : null;
+// Sign out blocked accounts and old sessions, but remember the language.
 if (
     isset($_SESSION['user_id']) &&
     (!$currentUser ||
@@ -251,8 +253,8 @@ $app->get('/client/{file:app\.js|styles\.css}', function ($request, $response, a
 });
 $app->get('/{page}', [$controller, 'page']);
 $app->add(TwigMiddleware::create($app, $view));
-// Versioned controllers read a bounded body and decode its declared format themselves.
-// Keep Slim parsing for the existing website forms only.
+// The API reads the raw body itself to check its size and format.
+// Let Slim handle the regular website forms.
 $app->add(function ($request, $handler) {
     if (str_contains($request->getUri()->getPath(), '/api/v1/')) {
         return $handler->handle($request);
@@ -295,7 +297,7 @@ $app->add(function ($request, $handler) {
             "default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
         );
 });
-// Handle cross-origin requests from the standalone API client.
+// Set the browser permissions for the standalone API client.
 $app->add(function ($request, $handler) use ($app) {
     $path = $request->getUri()->getPath();
 
@@ -303,7 +305,7 @@ $app->add(function ($request, $handler) use ($app) {
         return $handler->handle($request);
     }
 
-    // Answer browser preflight requests before running the route.
+    // The browser can send OPTIONS before the actual request.
     if ($request->getMethod() === 'OPTIONS') {
         $response = $app->getResponseFactory()->createResponse(200);
     } else {

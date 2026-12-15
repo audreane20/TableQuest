@@ -19,7 +19,7 @@ function concurrentBooking3(
     $prefix = 'scarcity-' . bin2hex(random_bytes(5));
     $workers = [];
 
-    // Four occupied indoor tables leave exactly one available.
+    // Book four of the five indoor tables so both customers have to try for the last one.
     for ($i = 0; $i < 4; $i++) {
         $model->book($booking, "$prefix-fixture-$i");
     }
@@ -47,7 +47,7 @@ function concurrentBooking3(
         $contents = (string) file_get_contents($file);
         $lines = explode("\n", $contents);
 
-        // Ignore an incomplete final line while the worker is writing.
+        // The worker may still be writing the last line.
         array_pop($lines);
 
         foreach ($lines as $line) {
@@ -76,8 +76,8 @@ function concurrentBooking3(
 
         $db->beginTransaction();
 
-        // This uncommitted claim blocks inserts for the exact remaining slot.
-        // Other connections' availability reads cannot see the claim yet.
+        // Hold the last table without committing yet. Both workers can still see it as free.
+        // Their inserts have to wait until we release the lock.
         $claim = $db->prepare(
             'INSERT INTO reservation_slots (
                 location_id, table_number, seating,
@@ -150,7 +150,7 @@ function concurrentBooking3(
         }
         unset($worker);
 
-        // Release both workers only after both have connected.
+        // Wait for both connections before starting either booking.
         foreach ($workers as &$worker) {
             fwrite($worker['pipes'][0], "go\n");
             fflush($worker['pipes'][0]);
@@ -185,8 +185,8 @@ function concurrentBooking3(
                 break;
             }
 
-            // InnoDB's monitoring snapshot needs >100 ms idle between reads.
-            // Faster polling can keep returning the same pre-wait snapshot.
+            // Give InnoDB more than 100 ms to refresh the lock information.
+            // Polling too quickly can show the same old result.
             usleep(250000);
         } while (microtime(true) < $deadline);
 
@@ -199,7 +199,7 @@ function concurrentBooking3(
                 $state->execute([$worker['connection']]);
                 $row = $state->fetch(PDO::FETCH_ASSOC);
                 $state->closeCursor();
-                // Report only a statement/table label, never SQL values or credentials.
+                // Report the table or statement name only. The SQL can contain private values.
                 $statement = 'none';
                 if (preg_match('/^\s*(SELECT|INSERT|UPDATE|DELETE)\b/i', (string) ($row['INFO'] ?? ''), $verb)) {
                     $statement = strtoupper($verb[1]);
@@ -236,7 +236,7 @@ function concurrentBooking3(
             'InnoDB observes both booking workers waiting before lock release'
         );
 
-        // Remove the temporary claim and release both waiting workers.
+        // Give up the test booking so both customers can try for the open table.
         $db->rollBack();
 
         $outcomes = [];
@@ -293,7 +293,7 @@ function concurrentBooking3(
             'Winning booking owns exactly one table slot'
         );
     } finally {
-        // Stop workers before releasing a lock after a failed assertion.
+        // Stop both workers first so a failed test doesn't let a booking go through.
         foreach ($workers as $worker) {
             if (is_resource($worker['process'])) {
                 $status = proc_get_status($worker['process']);

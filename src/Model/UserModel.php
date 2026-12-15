@@ -219,7 +219,7 @@ final class UserModel
             ->execute([$now - 900]);
         $identity = hash('sha256', self::email($email));
         $address = hash('sha256', $ip);
-        // Record first, so parallel requests cannot all pass an empty counter.
+        // Count the attempt first so two requests arriving together both count.
         $this->db
             ->prepare('INSERT INTO auth_attempts (identity_key,ip_key,attempted_at) VALUES (?,?,?)')
             ->execute([$identity, $address, $now]);

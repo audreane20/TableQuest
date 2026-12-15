@@ -15,7 +15,7 @@ final class ReservationNotifier
         return $query->fetch(PDO::FETCH_ASSOC) ?: null;
     }
 
-    // Called only after a successful committed action. Repeated cancellations/no-op edits send nothing.
+    // Send the email after saving, and skip edits that didn't change anything.
     public function changed(?array $before, int|string $reference, string $language, bool $performedByAdmin = false): void
     {
         try {
@@ -52,7 +52,7 @@ final class ReservationNotifier
             $kind = 'reservation_' . $event . ($performedByAdmin ? '_admin' : '_client');
             $this->send($row['email'], $kind, $language, $params);
         } catch (\Throwable) {
-            // A delivery failure must never turn a committed booking into an apparent failure.
+            // An email problem shouldn't tell the customer their booking failed.
             error_log('TableQuest reservation notification failed. Check private mail settings.');
         }
     }

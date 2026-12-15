@@ -12,6 +12,7 @@ if (in_array('data', App\Model\GameSchema::columns($db), true)) {
         throw new RuntimeException('Cannot create private backup directory');
     }
     file_put_contents($folder . '/.htaccess', "Require all denied\n");
+    // Save the original table definition with the rows so we can rebuild the old layout.
     $mysql = $db->getAttribute(PDO::ATTR_DRIVER_NAME) === 'mysql';
     if ($mysql) {
         $row = $db->query('SHOW CREATE TABLE games')->fetch(PDO::FETCH_NUM);

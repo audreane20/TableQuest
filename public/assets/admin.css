@@ -97,6 +97,7 @@
 .admin-delete button {
   margin-top: 16px;
 }
+/* Stack the dashboard totals and form fields on phones. */
 @media (max-width: 650px) {
   .admin-stats,
   .admin-form {

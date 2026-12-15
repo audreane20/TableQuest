@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-// Child processes need the same PHP configuration even on portable Wampoon installs.
+// Use the same PHP settings for the test server and workers, including Wampoon's extension folder.
 function testPhpCommand(string ...$arguments): array
 {
     $command = [PHP_BINARY];

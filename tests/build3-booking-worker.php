@@ -6,7 +6,7 @@ require __DIR__ . '/../vendor/autoload.php';
 date_default_timezone_set('America/Toronto');
 
 try {
-    // Receive test connection settings privately through stdin.
+    // Read the database login from stdin so it stays out of the command line.
     $input = json_decode(
         (string) fgets(STDIN),
         true,
@@ -36,7 +36,7 @@ try {
     ]) . "\n";
     flush();
 
-    // The parent releases both workers after they are ready.
+    // Wait for the other customer to connect before trying to book.
     if (trim((string) fgets(STDIN)) !== 'go') {
         throw new RuntimeException('Missing start signal');
     }

@@ -139,7 +139,7 @@ final class Database
         }
     }
 
-    /** Adapt our canonical MySQL schema for local SQLite; not a general SQL converter. */
+    // The local tests use the same table definitions with a few changes for SQLite.
     public static function sqliteSchema(string $sql): string
     {
         $sql = preg_replace('/^\s*(?:CREATE DATABASE\b[^;]*|USE\s+\w+)\s*;\s*$/mi', '', $sql);

@@ -158,6 +158,7 @@
 .profile-grid .underlined {
   margin-top: 20px;
 }
+/* Stack the profile sections before the three columns get too narrow. */
 @media (max-width: 900px) {
   .profile-grid {
     grid-template-columns: 1fr;

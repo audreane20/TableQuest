@@ -101,6 +101,7 @@ final class AdminController
                 return $response->withStatus(400);
             }
         }
+        // The customer search only needs enough info to tell two people with the same name apart.
         if ($args['option'] === 'customers') {
             $q = mb_substr(trim($data['q'] ?? ''), 0, 200);
             $result =

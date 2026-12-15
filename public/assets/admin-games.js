@@ -1,4 +1,3 @@
-// Handles the game list, editor and stock changes through the games API.
 (() => {
   'use strict';
   const list = document.querySelector('[data-admin-games]');
@@ -96,6 +95,7 @@
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(value),
     });
+  // Remember the filters and page so Save can take staff back to the same list.
   const storageKey = 'tablequest-admin-games:' + admin;
   function remember(url) {
     try {
@@ -168,7 +168,7 @@
         section.append(links);
         box.replaceChildren(...(low.length ? [section] : []));
       } catch {
-        /* The main collection request presents connection/session errors. */
+        // The main games list already shows the connection error.
       }
     }
     function pageLink(label, target) {
@@ -236,6 +236,7 @@
             save.disabled = true;
             input.disabled = true;
             try {
+              // Send just the stock count so we don't overwrite edits to the game details.
               await jsonRequest('/games/' + game.id, 'PATCH', { stock });
               await load();
               await warnings();
@@ -373,6 +374,7 @@
           id ? 'PUT' : 'POST',
           payload
         );
+        // Keep the new ID in case the upload fails and we need to retry just the photo.
         id = game.id;
         editor.dataset.recordId = String(id);
         saved = true;

@@ -9,8 +9,7 @@ final class LocationModel
 {
     private static function readRow(array $row): array
     {
-        // Older installations store location fields in individual columns.
-        // Read those directly instead of requiring a JSON data column.
+        // Read the separate columns when the location has already been migrated.
         $location = array_key_exists('data', $row)
             ? json_decode($row['data'], true, 512, JSON_THROW_ON_ERROR)
             : $row;
@@ -66,7 +65,7 @@ final class LocationModel
 
         $names = array_column($columns, $sqlite ? 'name' : 'Field');
 
-        // Support installations that still store locations as JSON.
+        // Older databases still keep the location details together as JSON.
         if (in_array('data', $names, true)) {
             $values = [
                 'data' => json_encode(

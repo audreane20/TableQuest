@@ -17,6 +17,7 @@ $db = new PDO('sqlite::memory:', null, null, [
     PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
 ]);
 $db->exec('PRAGMA foreign_keys=ON');
+// Recreate the old games table where all the details were saved in one JSON field.
 $db->exec(
     'CREATE TABLE games(id INTEGER PRIMARY KEY AUTOINCREMENT,data TEXT NOT NULL,deleted INTEGER NOT NULL DEFAULT 0)',
 );

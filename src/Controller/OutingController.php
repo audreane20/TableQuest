@@ -38,7 +38,7 @@ final class OutingController
                 $data = ['error' => 'Invalid reservation date or time.'];
                 $response = $response->withStatus(422);
             } catch (\Throwable) {
-                // The booking form can still show the café when the forecast fails.
+                // Keep the café details on the booking page even if the forecast times out.
                 $data = [
                     'location' => $locations[(int) $location],
                     'weather' => null,

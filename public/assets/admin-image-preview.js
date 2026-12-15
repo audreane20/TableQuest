@@ -1,4 +1,3 @@
-// Preview the selected photo before it is uploaded.
 (() => {
   const input = document.querySelector('[data-image-input]');
   if (!input) return;
@@ -12,6 +11,7 @@
     preview.hidden = !image.dataset.original;
   };
   input.addEventListener('change', () => {
+    // If two files are picked quickly, only show the preview for the last one.
     const current = ++version;
     error.textContent = '';
     input.setCustomValidity('');

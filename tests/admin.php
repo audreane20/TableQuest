@@ -1,6 +1,6 @@
 <?php
 use Slim\Psr7\Response;
-// Run after existing tests so catalogue mutations remain isolated from their fixtures.
+// Give the admin tests their own catalogue since they change games and stock.
 $db = \App\Model\Database::connect([
     'dsn' => 'sqlite::memory:',
     'db_user' => null,

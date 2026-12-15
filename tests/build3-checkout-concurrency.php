@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/php-command.php';
 
-/** Two independent customers compete for one committed unit of stock. */
+// Two customers try to buy the last copy of the same game.
 function concurrentCheckout3(PDO $db, PDO $observer, array $connection, array $address): void
 {
     $prefix = 'checkout-race-' . bin2hex(random_bytes(5));
@@ -42,7 +42,7 @@ function concurrentCheckout3(PDO $db, PDO $observer, array $connection, array $a
 
     try {
         $db->beginTransaction();
-        // Quotes can read committed stock, but placing either order must wait here.
+        // Both shoppers can still see the price, but neither order can finish while we hold this lock.
         $lock = $db->prepare('SELECT stock FROM games WHERE id=? FOR UPDATE');
         $lock->execute([$game]);
         $lock->fetchAll();
@@ -101,7 +101,7 @@ function concurrentCheckout3(PDO $db, PDO $observer, array $connection, array $a
             $waiting = (int) $wait->fetchColumn();
             $wait->closeCursor();
             if ($waiting === 2) { break; }
-            // Allow InnoDB's shared monitoring snapshot to refresh.
+            // Give InnoDB time to update the list of waiting requests.
             usleep(250000);
         } while (microtime(true) < $deadline);
         if ($waiting !== 2) {

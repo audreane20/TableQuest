@@ -364,8 +364,7 @@ footer {
     letter-spacing: -1.8px;
   }
 }
-/* Checkout address results and compact Google Maps attribution. */
-/* Equal side columns keep primary navigation centered even for admin accounts. */
+/* Keep the menu centered even when the admin link takes up extra space on the right. */
 @media (min-width: 1101px) {
   .header {
     display: grid;
@@ -420,7 +419,7 @@ footer {
   max-width: 400px;
 }
 
-/* Five-day reservation forecast */
+/* The selected day sits between the two earlier and two later dates. */
 .weather-days {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
@@ -487,6 +486,7 @@ footer {
   font-size: 11px;
   line-height: 1.6;
 }
+/* On phones, swipe through the forecast instead of squeezing five cards into one row. */
 @media (max-width: 600px) {
   .weather-days {
     display: flex;

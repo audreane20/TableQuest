@@ -38,7 +38,7 @@ switch ($path) {
         return;
 
     case '/timeout':
-        // Longer than Weather's eight-second HTTP timeout.
+        // Wait longer than the eight-second limit so the client times out.
         sleep(9);
         echo '{}';
         return;

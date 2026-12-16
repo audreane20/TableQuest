@@ -52,8 +52,9 @@ $process = proc_open(
     testPhpCommand('-S', '127.0.0.1:' . $port, '-t', 'public', 'public/router.php'),
     [
         0 => ['pipe', 'r'],
-        1 => ['file', $log, 'a'],
-        2 => ['file', $log, 'a'],
+        // Keep the server output and errors together for this run.
+        1 => ['file', $log, 'w'],
+        2 => ['redirect', 1],
     ],
     $pipes,
     $root,

@@ -117,14 +117,6 @@ h2 {
 .closing > span {
   color: #b6801e;
 }
-.booking-illustration {
-  background: #123f35;
-  color: #eac16b;
-  border: 1px solid #c99333;
-}
-.booking-illustration span {
-  font-family: var(--serif);
-}
 .game-art.ochre {
   background: #f0e4c5;
 }
@@ -500,11 +492,6 @@ footer {
     scroll-snap-align: center;
   }
 }
-.weather-day-range {
-  font-size: 13px;
-  line-height: 1.7;
-  white-space: nowrap;
-}
 .weather-hourly {
   width: 100%;
   margin-top: 5px;
@@ -533,10 +520,6 @@ footer {
   margin: 0;
   text-align: right;
 }
-.weather-hour-likely {
-  font-weight: 750;
-  color: var(--green);
-}
 .weather-graph {
   display: block;
   width: 100%;
@@ -552,12 +535,6 @@ footer {
   fill: var(--muted);
   font:
     10px 'Segoe UI',
-    sans-serif;
-}
-.weather-graph-value {
-  fill: var(--green);
-  font:
-    bold 12px 'Segoe UI',
     sans-serif;
 }
 .weather-graph-bar {

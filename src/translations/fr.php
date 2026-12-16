@@ -133,9 +133,6 @@ return [
     'admin_description_fr' => 'Description (français)',
     'admin_contents_en' => 'Contenu (anglais)',
     'admin_contents_fr' => 'Contenu (français)',
-    'admin_owner_help' =>
-        'Entrez le numéro du compte client dans le répertoire. La réservation appartiendra à ce compte. La date doit être dans les 90 prochains jours.',
-    'admin_user_id' => 'Numéro du compte client',
     'admin_email' => 'Courriel',
     'admin_time' => 'Heure',
     'admin_seating' => 'Placement',
@@ -360,8 +357,6 @@ Les réservations durent 2 heures, pour 1 à 6 personnes, jusqu’à 90 jours à
     'seat_quiet' => 'Table plus tranquille',
     'seat_window' => 'Près d’une fenêtre',
     'seat_near_games' => 'Près de la bibliothèque de jeux',
-    'seating_preference_note' =>
-        'Nous ferons de notre mieux pour respecter votre préférence, mais nous ne pouvons pas garantir une table précise.',
     'hours_title' => 'Heures d’ouverture',
     'menu_photo_alt' =>
         'Table de café illustrative avec sandwich, bol du jardin, nachos et boissons',
@@ -459,7 +454,6 @@ Les réservations durent 2 heures, pour 1 à 6 personnes, jusqu’à 90 jours à
     'checkout_summary' => 'Résumé de commande',
     'checkout_discount' => 'Réduction',
     'checkout_shipping' => 'Livraison',
-    'checkout_tax' => 'Taxes',
     'checkout_total' => 'Total',
     'checkout_confirmation' => 'Votre commande est confirmée',
     'orders' => 'Commandes',

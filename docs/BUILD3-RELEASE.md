@@ -17,13 +17,7 @@ The local Wampoon site runs at `http://localhost/TableQuest/public/`. Update the
 
 For a new installation, copy `config.example.php` to `config.local.php`. Set `dsn`, `db_user`, `db_password`, `app_url` and the time zone. Keep this file private and disable email for sample accounts. If you already have data, back it up and follow the [migration steps](SCHEMA.md) before changing the schema.
 
-The combined build uses relational location and order fields. Existing
-databases with JSON location or order payloads require the
-[payload migration](SCHEMA.md#location-and-order-payload-migration) before
-startup. It retains stored coordinates and historical receipt fields. Locations
-that have individual fields without coordinates gain nullable latitude and
-longitude columns. Enter real coordinates through administrator location
-POST/PUT. The original three city-coordinate fallbacks remain.
+Older databases stored locations and orders as JSON. If yours still does, run the [migration](SCHEMA.md#location-and-order-payload-migration) before starting the site. It keeps the coordinates and receipt details. You can enter coordinates in **Admin → Locations**. The three original cafés also have default coordinates.
 
 For a fresh synthetic demo, use the isolated fixtures:
 
@@ -33,7 +27,7 @@ $env:TABLEQUEST_BUILD1_FIXTURE = 'populated'
 & $php @phpFlags -S 127.0.0.1:8086 -t public public/router.php
 ```
 
-The fixture command rebuilds only `var/build1/populated.sqlite` and `empty.sqlite`; do not run it while another fixture test/server is using those files. Production/configured databases are not used. These fixture paths are explicitly guarded in the public entry point and work only under PHP's CLI development server. The fixture seed is synthetic; normal HTTP startup does not seed games. Remove the fixture environment variable from the shell when finished. Use the existing [Build 2 walkthrough](BUILD2-WALKTHROUGH.md) for the retained administrator/pages workflow.
+The script resets the game lists in `var/build1/populated.sqlite` and `empty.sqlite`. It leaves your Wampoon database alone. Stop any other tests using those files first. When you finish, stop the PHP server with Ctrl+C and run `Remove-Item Env:TABLEQUEST_BUILD1_FIXTURE` in that terminal. See the [Build 2 walkthrough](BUILD2-WALKTHROUGH.md) for the staff pages.
 
 The optional `--mysql` run creates a separate `tq_build3_test_*` database with synthetic accounts and games. It leaves the test database available for inspection. Each run creates a new database.
 

@@ -182,7 +182,7 @@ MySQL schema changes are not one rollbackable transaction. Keep writes paused if
 
 The application creates `location_hours` on connection. Existing cafés keep the original noon to 10 p.m. schedule, with an 11 p.m. closing on Fridays and Saturdays, until an administrator saves their hours.
 
-Each location has one row per weekday after editing. Keys 1 through 7 mean Monday through Sunday. A YYYY-MM-DD key overrides the corresponding weekday for one date in Montréal time. Both time fields are empty on closed days. Past exceptions are ignored. The location's `deleted` column uses 0 for active, 1 for permanently closed and 2 for temporarily closed. Closing a location preserves its game links and reservation history.
+Each location has one row per weekday after editing. Keys 1 through 7 mean Monday through Sunday. A YYYY-MM-DD key overrides the corresponding weekday for one date in Montréal time. Both time fields are empty on closed days. Past exceptions are ignored. The location's `deleted` column uses 0 for active, 1 for permanently closed and 2 for temporarily closed. Closing a location keeps its game links and reservation history. **Delete location** removes the café, its hours, game links and table slots. Past reservations stay in the account history. Staff must move or cancel any ongoing or upcoming confirmed bookings first.
 
 ### Location and order payload migration
 

@@ -898,13 +898,6 @@ select {
   border-top: 1px solid var(--line);
   margin: 24px 0;
 }
-/* Give the booking form more room than the sidebar. */
-.booking-layout {
-  display: grid;
-  grid-template-columns: 1.5fr 1fr;
-  gap: 40px;
-  align-items: start;
-}
 .form-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -933,25 +926,6 @@ select {
 summary {
   cursor: pointer;
   font-weight: 600;
-}
-.booking-illustration {
-  background: #edc16e;
-  border-radius: 8px;
-  margin-bottom: 24px;
-  padding: 35px;
-  text-align: center;
-  font-size: 35px;
-  display: flex;
-  align-items: center;
-  justify-content: space-around;
-  gap: 15px;
-}
-.booking-illustration span {
-  font:
-    750 58px/0.9 'Segoe UI',
-    sans-serif;
-  letter-spacing: -3px;
-  transform: rotate(-7deg);
 }
 .reservation-list {
   display: grid;
@@ -1376,7 +1350,6 @@ summary {
     width: 100%;
   }
   .detail-grid,
-  .booking-layout,
   .cart-layout {
     grid-template-columns: 1fr;
     gap: 30px;
@@ -1395,14 +1368,6 @@ summary {
   }
   .location-art {
     height: 200px;
-  }
-  /* Stack the sidebar content and hide the extra illustration here. */
-  .booking-layout aside {
-    display: flex;
-    flex-direction: column;
-  }
-  .booking-illustration {
-    display: none;
   }
   .panel {
     padding: 22px;

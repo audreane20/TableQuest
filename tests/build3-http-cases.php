@@ -66,6 +66,9 @@ try {
     [$status, $body] = send2('GET', '/api/v1/session');
     $session = json_decode($body, true);
     httpCheck($status === 200 && ($session['role'] ?? '') === 'customer', 'Real customer session has no administrator role');
+    httpCheck(send2('GET', '/admin/locations/1')[0] === 403, 'Customers cannot open the location editor');
+    httpCheck(send2('POST', '/admin/locations/1', http_build_query(['csrf' => $session['csrf']]),
+        ['Content-Type: application/x-www-form-urlencoded'])[0] === 403, 'Customers cannot change a schedule');
     $customerHeaders = ['Content-Type: application/json', 'Accept: application/json', 'X-CSRF-Token: ' . $session['csrf']];
     httpCheck(send2('GET', '/api/v1/reservations/' . $rid)[0] === 404, 'Real cross-user reservation read denied');
     httpCheck(send2('PUT', '/api/v1/reservations/' . $rid, json_encode($booking), $customerHeaders)[0] === 404, 'Real cross-user reservation write denied');

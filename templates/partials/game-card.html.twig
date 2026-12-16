@@ -1,4 +1,4 @@
-<article class="game-card">
+<article class="game-card" data-game-id="{{ game.id }}">
   <div class="game-art {{ game.color }}">
     <span class="game-tag">{{ genres[game.genre]['name_' ~ lang]|default(t(game.genre)) }}</span>
     <form action="{{ url('/actions/wishlist') }}" method="post" class="heart-form"><input
@@ -26,7 +26,7 @@
     {{ t('minutes') }} <span aria-hidden="true">|</span> {{ game.age }}+</p>
   <div class="game-card-bottom"><span
       class="stock {{ game.stock == 0 ? 'sold-out' }}">{% if game.stock > 0 %}{{ game.stock }}
-      {{ t('stock') }}{% else %}{{ t('out_stock') }}{% endif %}</span>
+      {{ t(game.stock == 1 ? 'stock_one' : 'stock') }}{% else %}{{ t('out_stock') }}{% endif %}</span>
     <form action="{{ url('/actions/cart') }}" method="post"><input type="hidden" name="csrf"
         value="{{ csrf }}"><input type="hidden" name="id" value="{{ game.id }}"><input type="hidden"
         name="mode" value="add"><button class="text-button"

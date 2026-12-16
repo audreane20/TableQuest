@@ -34,7 +34,8 @@ class Weather
             throw new \InvalidArgumentException('invalid_booking');
         }
         $locations = Catalog::locations();
-        if (!isset($locations[(int) $location])) {
+        if (!isset($locations[(int) $location]) ||
+            !\App\Model\LocationHours::permits(Catalog::schedules()[(int) $location] ?? [], $date, $time)) {
             throw new \InvalidArgumentException('invalid_booking');
         }
         $base = [

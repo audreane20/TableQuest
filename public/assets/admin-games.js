@@ -354,9 +354,7 @@
         details[key] = String(data.get(key) || '').trim();
       details.age = Number(data.get('age'));
       const choices = [...editor.querySelectorAll('[name^="location_"]')];
-      details.locations = choices.length
-        ? choices.filter((field) => field.checked).map((field) => Number(field.name.slice(9)))
-        : locations;
+      details.locations = choices.filter((field) => field.checked).map((field) => Number(field.name.slice(9)));
       const payload = {
         name: String(data.get('name')).trim(),
         genre: String(data.get('genre') || 'family'),

@@ -26,7 +26,7 @@ Open these addresses in separate browser tabs, or send GET requests in Postman:
 
 If ID 1 was deliberately removed, choose an existing ID from the collection. Compare that game's ID, name, price and stock between phpMyAdmin, the collection and the individual response. The API calls price `priceCents`; the SQL column is `price`. For example 2500 means CAD 25.00.
 
-Also open the website shop and an individual game. The original /build1 page remains available for demonstrating the original JavaScript read flows; it is not the Build 2 game editor.
+Open the shop and select a game. In the Network tab, compare the list and item responses with the price and availability on the two pages. Use the Games tab in the admin dashboard for edits and pagination.
 
 An empty collection is different from a missing item. Step 4 tests an empty filtered collection without deleting data. The original isolated empty-table fixture is covered in saved Build 1 evidence.
 

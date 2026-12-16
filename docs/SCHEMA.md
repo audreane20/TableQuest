@@ -5,6 +5,25 @@ For a new MySQL database, import `db/tablequest-phpmyadmin.sql`. We use the same
 ```mermaid
 erDiagram
     games ||--o{ game_locations : available_at
+    locations ||--o{ location_hours : follows
+    locations {
+        integer id PK
+        text name
+        text area
+        text address
+        text color
+        integer patio
+        integer accessible
+        decimal latitude
+        decimal longitude
+        integer deleted
+    }
+    location_hours {
+        integer location_id PK,FK
+        varchar day_key PK
+        varchar opens
+        varchar closes
+    }
     users ||--o{ cart_items : owns
     users ||--o{ favorites : saves
     users ||--o{ orders : places
@@ -158,6 +177,12 @@ Use these steps for installations that still store game data in a JSON column. F
 5. Deploy the matching source files and verify games in phpMyAdmin before reopening writes.
 
 MySQL schema changes are not one rollbackable transaction. Keep writes paused if an upgrade is interrupted, retain the backup, and rerun the migration after resolving the error. Do not restore an old snapshot over newer orders.
+
+### Opening hours
+
+The application creates `location_hours` on connection. Existing cafés keep the original noon to 10 p.m. schedule, with an 11 p.m. closing on Fridays and Saturdays, until an administrator saves their hours.
+
+Each location has one row per weekday after editing. Keys 1 through 7 mean Monday through Sunday. A YYYY-MM-DD key overrides the corresponding weekday for one date in Montréal time. Both time fields are empty on closed days. Past exceptions are ignored. The location's `deleted` column uses 0 for active, 1 for permanently closed and 2 for temporarily closed. Closing a location preserves its game links and reservation history.
 
 ### Location and order payload migration
 

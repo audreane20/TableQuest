@@ -1,9 +1,7 @@
 <?php
 declare(strict_types=1);
-require __DIR__ . '/build2.php';
-// Build 2 already ran its checks. Count only the extra ones for the game editor here.
-$before = count($checks);
-App\Model\Catalog::seed($db);
+require __DIR__ . '/build2-setup.php';
+
 $original = App\Model\GameModel::find($db, 1);
 $details = array_intersect_key(
     $original,
@@ -138,4 +136,4 @@ check2(
     !in_array('data', App\Model\GameSchema::columns($db), true),
     'No JSON game data column in fresh schema',
 );
-echo 'Passed ' . (count($checks) - $before) . " admin game API checks.\n";
+echo 'Passed ' . (count($checks)) . " admin game API checks.\n";

@@ -464,7 +464,13 @@ final class CatalogApiController
                 $creating ? 201 : 200,
             );
         }
-        $id = LocationModel::save($this->database, $creating ? null : (int) $args['id'], $stored);
+        try {
+            $id = (new \App\Model\LocationManager($this->database))->save(
+                $creating ? null : (int) $args['id'], $stored,
+            );
+        } catch (\InvalidArgumentException $error) {
+            return $this->json($response, ['error' => $error->getMessage()], $error->getMessage() === 'not_found' ? 404 : 409);
+        }
         if ($creating) {
             $response = $response->withHeader(
                 'Location',
@@ -595,7 +601,13 @@ final class CatalogApiController
             GameModel::remove($this->database, (int) $args['id']);
             return $response->withStatus(204);
         }
-        LocationModel::remove($this->database, (int) $args['id']);
+        try {
+            (new \App\Model\LocationManager($this->database))->save((int) $args['id'], [], null, 'permanent');
+        } catch (\InvalidArgumentException $error) {
+            if ($error->getMessage() !== 'not_found') {
+                return $this->json($response, ['error' => 'location_conflict'], 409);
+            }
+        }
         return $response->withStatus(204);
     }
 

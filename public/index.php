@@ -152,6 +152,7 @@ $admin = new \App\Controller\AdminController(
     $reservationNotifier,
 );
 $app->get('/admin', [$admin, 'dashboard']);
+$app->map(['GET', 'POST'], '/admin/locations/{id:new|[0-9]+}', [$admin, 'location']);
 $app->get('/admin/booking-options/{option:customers|times}', [$admin, 'bookingOptions']);
 $app->post('/admin/reservations/cancel', [$admin, 'cancel']);
 $app->get('/admin/{kind:games|reservations|customers}/{id:new|[0-9]+}', [$admin, 'edit']);
@@ -229,26 +230,6 @@ $app->delete('/api/v1/{resource:games|locations}/{id:[0-9]+}', [$catalogApi, 'de
 $app->get('/api/v1/{resource:games|locations}/{id:[0-9]+}', [$catalogApi, 'show']);
 $outing = new \App\Controller\OutingController(new \App\Service\Weather());
 $app->get('/api/v1/outing', [$outing, 'show']);
-$app->get('/build1', function ($request, $response) use ($view) {
-    return $view->render($response, 'build1.twig');
-});
-// Serve only the demo page and its two assets from outside public/.
-$app->get('/client', function ($request, $response) {
-    $response->getBody()->write(file_get_contents(__DIR__ . '/../client/index.html'));
-
-    return $response->withHeader('Content-Type', 'text/html; charset=UTF-8');
-});
-
-$app->get('/client/{file:app\.js|styles\.css}', function ($request, $response, array $args) {
-    $file = $args['file'];
-
-    $response->getBody()->write(file_get_contents(__DIR__ . '/../client/' . $file));
-
-    $type =
-        $file === 'app.js' ? 'application/javascript; charset=UTF-8' : 'text/css; charset=UTF-8';
-
-    return $response->withHeader('Content-Type', $type);
-});
 $app->get('/{page}', [$controller, 'page']);
 $app->add(TwigMiddleware::create($app, $view));
 // The API reads the raw body itself to check its size and format.
@@ -295,7 +276,7 @@ $app->add(function ($request, $handler) {
             "default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
         );
 });
-// Set the browser permissions for the standalone API client.
+// Handle cross-origin requests to the versioned API.
 $app->add(function ($request, $handler) use ($app) {
     $path = $request->getUri()->getPath();
 

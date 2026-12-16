@@ -97,13 +97,22 @@ try {
         }
     }
     httpCheck(($ready[0] ?? 0) === 200, 'Public entry point boots');
-    [$status, $html] = send2('GET', '/client');
+    httpCheck(send2('GET', '/admin/locations/new')[0] === 303, 'Location editor requires login');
+    [$status, $html] = send2('GET', '/shop');
     httpCheck(
-        $status === 200 && str_contains($html, 'outing-form'),
-        'Client HTML and composite form served',
+        $status === 200 && str_contains($html, 'data-games-api="/api/v1/games"') &&
+            str_contains($html, 'href="/games/1"') && str_contains($html, 'Catan'),
+        'Shop uses the collection and links to the first game',
     );
-    [$status, $js] = send2('GET', '/client/app.js');
-    httpCheck($status === 200 && str_contains($js, 'Create new'), 'Client JavaScript served');
+    [$status, $html] = send2('GET', '/games/1');
+    httpCheck(
+        $status === 200 && str_contains($html, 'data-games-api="/api/v1/games/1"') &&
+            str_contains($html, 'data-game-id="1"') && str_contains($html, 'Catan'),
+        'Product page uses the matching item endpoint',
+    );
+    httpCheck(send2('GET', '/games/999999')[0] === 404, 'Unknown game shows the error page');
+    [$status, $js] = send2('GET', '/assets/app.js');
+    httpCheck($status === 200 && str_contains($js, 'fetch(catalog.dataset.gamesApi'), 'Shop script served');
     [$status, $html] = send2('GET', '/login');
     preg_match('/name="csrf"\s+value="([^"]+)"/', $html, $m);
     httpCheck($status === 200 && isset($m[1]), 'Login form supplies CSRF');
@@ -118,6 +127,11 @@ try {
         ['Content-Type: application/x-www-form-urlencoded'],
     );
     httpCheck($status === 303, 'Real session login succeeds');
+    [$status, $html] = send2('GET', '/book');
+    httpCheck(
+        $status === 200 && str_contains($html, 'data-api="/api/v1/outing"'),
+        'Booking page uses the outing forecast',
+    );
     [$status, $body] = send2('GET', '/api/v1/client-session');
     $token = json_decode($body, true)['csrf'] ?? '';
     httpCheck($status === 200 && $token !== '', 'Administrator token returned for cookie session');
@@ -126,6 +140,7 @@ try {
         'Accept: application/json',
         'X-CSRF-Token: ' . $token,
     ];
+    require __DIR__ . '/locations-http.php';
     [$status, $body] = send2(
         'POST',
         '/api/v1/games',

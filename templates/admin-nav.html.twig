@@ -1,5 +1,5 @@
 <nav class="admin-tabs" aria-label="{{ t('admin') }}">
-  {% for key in ['reservations','customers','games'] %}<a
+  {% for key in ['reservations','customers','games','locations'] %}<a
     class="button {{ tab != key ? 'outline' }}" href="{{ url('/admin') }}?tab={{ key }}"
     {% if tab == key %}aria-current="page" {% endif %}>{{ t('admin_' ~ key) }}</a>{% endfor %}
   {# Orders has its own route. The other tabs use the query string. #}

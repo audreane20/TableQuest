@@ -2,7 +2,8 @@
 {% block title %}{{ game.name }}{% endblock %}
 {% block content %}<section class="container section"><a class="underlined"
     href="{{ url('/shop') }}">← {{ t('shop') }}</a>
-  <div class="detail-grid">
+  <div class="detail-grid" data-games-api="{{ url('/api/v1/games/' ~ game.id) }}"
+      data-stock="{{ t('stock') }}" data-stock-one="{{ t('stock_one') }}" data-sold-out="{{ t('out_stock') }}">
     <div>{% include 'partials/game-card.html.twig' %}</div>
     <div>
       {# Use the saved category translation if it exists, then fall back to the language file. #}
@@ -11,7 +12,7 @@
       <h1 class="page-title">{{ game.name }}</h1>
       <p class="lead">{{ game['description_' ~ lang] }}</p>
       <p class="price">{{ money(game.price) }}</p>
-      <p>{{ game.stock }} {{ t('stock') }}</p>
+      <p data-game-stock>{{ game.stock }} {{ t(game.stock == 1 ? 'stock_one' : 'stock') }}</p>
       <dl class="specs">
         <div>
           <dt>{{ t('players') }}</dt>
@@ -33,8 +34,8 @@
       <h2>{{ t('contents') }}</h2>
       <p>{{ game['contents_' ~ lang] }}</p>
       <h2>{{ t('available_at') }}</h2>
-      <div class="chips">{% for id in game.locations %}<a
-          href="{{ url('/locations') }}#location-{{ id }}">{{ locations[id].name }}</a>{% endfor %}</div>
+      <div class="chips">{% for id in game.locations %}{% if locations[id] is defined %}<a
+          href="{{ url('/locations') }}#location-{{ id }}">{{ locations[id].name }}</a>{% endif %}{% endfor %}</div>
       <p class="fineprint muted">{{ t('demo') }}</p>
     </div>
   </div>

@@ -2,14 +2,16 @@
 
 Repository: https://github.com/audreane20/TableQuest
 
-Kiara Bartuccio and Audréane Deschênes; Branch `build2-deliverable`
+Kiara Bartuccio and Audréane Deschênes | Branch `build2-deliverable`
+
+The [November 5 tests](BUILD2-VERIFICATION.md) used a working copy based on `959bdd9b2bdc191fd5ad1626ab6880e8505bb416`. The table describes that build. The current site also supports location management in **Admin → Locations**.
 
 We used AI assistance during implementation. We grouped the Build 2 changes by requirement below. The [walkthrough](BUILD2-WALKTHROUGH.md) shows how to try each one in the browser and Postman.
 
 | ID | Requirement | Implemented and tested | Limits |
 |---|---|---|---|
-| B2-01 | Preserve Build 1 reads | Database-backed individual/list GETs; original bare list array; existing, missing, populated and isolated empty checks | Original demonstration page retained |
-| B2-02 | Broader operations and pages | Admin → Games uses API POST/GET/PUT/PATCH/DELETE; full descriptions, memberships and photo workflow; soft removal preserves receipt history. Locations API CRUD also implemented | Location changes use the API directly |
+| B2-01 | Keep both Build 1 reads | We tested a game that exists, a missing ID, a full list and an empty list. | Show both reads in the shop and game details page today. |
+| B2-02 | Add, edit and remove games | Admin → Games uses POST, GET, PUT, PATCH and DELETE. Staff can edit descriptions, locations and photos. Removing a game keeps old receipts intact. | In Build 2, staff changed locations through the API. |
 | B2-03 | Collections | Game filtering, allowed sorting with ID tie-break, bounded SQL pagination, preserved navigation, empty results and invalid-query checks | Offset pages may drift with concurrent changes; locations retain PHP-side collection processing |
 | B2-04 | Common rules | ApiPolicy, safe structured errors/logging, request IDs, prepared values, allowed sort fields, validation and focused role/session/CSRF checks | Full security/performance audit belongs to remaining QA |
 | B2-05 | Representations | JSON/XML/YAML input and output, bounded parsing, typed XML, Accept negotiation, Vary, 400/406/413/415/422 | Image upload remains multipart; unversioned routes keep their contracts; see REPRESENTATIONS.md |

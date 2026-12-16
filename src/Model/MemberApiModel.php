@@ -38,6 +38,7 @@ final class MemberApiModel
             $q->closeCursor();
             if ($status === false) { throw new \InvalidArgumentException('not_found'); }
             if ($status !== 'Confirmed') { throw new \InvalidArgumentException('reservation_state'); }
+            $bookings->checkSchedule($input);
             $this->db->prepare('DELETE FROM reservation_slots WHERE reservation_id=?')->execute([$id]);
             $tables = $bookings->available($input['location_id'], $input['seating'], $input['date'], $input['time']);
             if ($tables === []) { throw new \InvalidArgumentException('fully_booked'); }

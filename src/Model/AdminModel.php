@@ -9,6 +9,11 @@ final class AdminModel
 {
     public function __construct(private PDO $db) {}
 
+    public function locationManager(): LocationManager
+    {
+        return new LocationManager($this->db);
+    }
+
     public function reservation(int $id): ?array
     {
         $q = $this->db->prepare('SELECT * FROM reservations WHERE id=?');
@@ -64,6 +69,7 @@ final class AdminModel
         $owner = $user['owner_token'] ?? bin2hex(random_bytes(32));
         $this->db->beginTransaction();
         try {
+            $model->checkSchedule($data);
             if ($id && !$this->reservation($id)) {
                 throw new \InvalidArgumentException('not_found');
             }

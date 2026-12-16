@@ -15,6 +15,7 @@
     "test": "@php tests/run.php",
     "test:build3": "@php tests/build3.php",
     "test:api": [
+      "@php tests/build2.php",
       "@php tests/representations.php",
       "@php tests/admin-games-api.php",
       "@test:build3",

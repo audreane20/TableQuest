@@ -13,11 +13,25 @@
         <h2>{{ location.name }}</h2>
         <p>{{ location.address }}</p>
         <h3>{{ t('hours_title') }}</h3>
-        <p>{{ t('hours_weekdays') }}<br>{{ t('hours_weekend') }}<br>{{ t('hours_sunday') }}</p>
+        {% set schedule = schedules[location.id]|default({}) %}
+        <dl class="cafe-hours">
+          {% for day,normal in week %}
+            {% set hours = schedule[day] ?? normal %}
+            <div><dt>{{ t('weekday_' ~ day) }}</dt><dd>{{ hours[0] ? hours|join(' – ') : t('hours_closed') }}</dd></div>
+          {% endfor %}
+        </dl>
+        {% if schedule|length > 7 %}
+          <h3>{{ t('hours_special') }}</h3>
+          <dl class="cafe-hours special-hours">
+            {% for date,hours in schedule %}{% if date|length > 1 %}
+              <div><dt>{{ date }}</dt><dd>{{ hours[0] ? hours|join(' – ') : t('hours_closed') }}</dd></div>
+            {% endif %}{% endfor %}
+          </dl>
+        {% endif %}
         <div class="chips">
-          <span>{{ location.patio ? t('patio') : t('no_patio') }}</span><span>{{ t('accessible') }}</span>
+          <span>{{ location.patio ? t('patio') : t('no_patio') }}</span><span>{{ t(location.accessible ? 'accessible' : 'entrance_limited') }}</span>
         </div><a class="underlined"
           href="{{ url('/shop') }}?location={{ location.id }}">{{ t('available_at') }}</a>
       </div>
-    </article>{% endfor %}</div>
+    </article>{% else %}<p>{{ t('location_none') }}</p>{% endfor %}</div>
 </section>{% endblock %}

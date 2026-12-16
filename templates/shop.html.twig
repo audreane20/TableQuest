@@ -22,7 +22,8 @@
         {% endfor %}</select></label><label class="checkbox"><input type="checkbox" name="stock"
         value="1" {{ filters.stock ? 'checked' }}>{{ t('in_stock') }}</label><button
       class="button">{{ t('filter') }}</button></form>{% endif %}
-  <div class="games-grid catalog-grid">
+  <div class="games-grid catalog-grid" data-games-api="{{ url('/api/v1/games') }}"
+      data-stock="{{ t('stock') }}" data-stock-one="{{ t('stock_one') }}" data-sold-out="{{ t('out_stock') }}">
     {% for game in games %}{% include 'partials/game-card.html.twig' %}{% else %}<div class="empty">
       <h2>{{ is_wishlist ? t('empty') : t('empty_shop') }}</h2><a class="button"
         href="{{ url('/shop') }}">{{ t('all') }}</a>

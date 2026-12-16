@@ -38,12 +38,20 @@ final class LocationModel
             : '1=1';
     }
 
-    public static function all(PDO $db): array
+    public static function all(PDO $db, bool $includeClosed = false): array
     {
         $locations = [];
-        $statement = $db->query('SELECT * FROM locations WHERE ' . self::activeWhere($db) . ' ORDER BY id');
+        $where = $includeClosed ? '1=1' : self::activeWhere($db);
+        $statement = $db->query('SELECT * FROM locations WHERE ' . $where . ' ORDER BY id');
         while ($row = $statement->fetch(PDO::FETCH_ASSOC)) {
             $locations[(int) $row['id']] = self::readRow($row);
+            if ($includeClosed) {
+                $locations[(int) $row['id']]['status'] = match ((int) ($row['deleted'] ?? 0)) {
+                    1 => 'permanent',
+                    2 => 'temporary',
+                    default => 'open',
+                };
+            }
         }
         return $locations;
     }

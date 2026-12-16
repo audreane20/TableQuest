@@ -13,7 +13,7 @@ All paths below start with `/api/v1`. The [OpenAPI file](openapi.yaml) lists the
 | GET / POST | /games/{id}/editor or /games/{id}/image | Admin editor data or multipart image upload |
 | GET | /locations | Controlled paginated collection |
 | GET | /locations/{id} | 200 location or 404 |
-| POST / PUT / PATCH / DELETE | /locations or /locations/{id} | Create/edit/patio change/soft delete, same admin rules |
+| POST / PUT / PATCH / DELETE | /locations or /locations/{id} | Admins can create, edit, change patio access or close a location. A conflict with a confirmed reservation returns 409. Weekly and holiday hours are managed in the admin dashboard. |
 | GET | /client-session | Admin only; return CSRF for the existing cookie session |
 | GET | /session | Signed-in customer or admin session and CSRF token |
 | GET | /locations/{id}/games | Active games available at the location |

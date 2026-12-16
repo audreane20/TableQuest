@@ -2,12 +2,13 @@
 
 Follow the [setup instructions](../README.md) first. We used PHP 8.5.1, MariaDB 11.8.5 and SQLite 3.49.2. To repeat a run, check out the version in a separate folder and save its commit ID with `git rev-parse HEAD`.
 
-For the portable Wampoon setup, adjust the installation path in these commands.
+Run these commands from `Wampoon/htdocs/TableQuest`. If the project is elsewhere, set `$wampoon` to the Wampoon folder.
 
 ```powershell
-$php = 'E:/eCommerce/Wampoon/apps/php/php.exe'
-$phpFlags = @('-d', 'extension_dir=E:/eCommerce/Wampoon/apps/php/ext', '-d', 'browscap=')
-& $php @phpFlags 'E:/eCommerce/Wampoon/apps/composer/composer.phar' install --no-interaction --prefer-dist
+$wampoon = (Resolve-Path ../..).Path
+$php = "$wampoon/apps/php/php.exe"
+$phpFlags = @('-d', "extension_dir=$wampoon/apps/php/ext", '-d', 'browscap=')
+& $php @phpFlags "$wampoon/apps/composer/composer.phar" install --no-interaction --prefer-dist
 ```
 
 The local Wampoon site runs at `http://localhost/TableQuest/public/`. Update the Postman base URL if the folder or port changes.
@@ -40,6 +41,7 @@ The optional `--mysql` run creates a separate `tq_build3_test_*` database with s
 
 ```powershell
 & $php @phpFlags tests/run.php
+& $php @phpFlags tests/build2.php
 & $php @phpFlags tests/representations.php
 & $php @phpFlags tests/admin-games-api.php
 & $php @phpFlags tests/game-columns.php
@@ -65,7 +67,7 @@ The historical runs below include commands, exit codes and output. New reports g
 
 The MariaDB ownership test starts a second PHP process and checks for a lock wait in `information_schema.INNODB_LOCK_WAITS` and `INNODB_TRX`. It requires `proc_open` and permission to inspect those tables. The test fails if it cannot observe the lock wait. It passes connection details through standard input and removes its temporary event files.
 
-To regenerate the two OpenAPI copies and the Build 3 Postman collection, run `php bin/update-build3-contract.php`. Keep credentials and tokens in local Postman variables. Run the format matrix against disposable data because it creates and cancels reservations.
+To regenerate the OpenAPI file and the Build 3 Postman collection, run `php bin/update-build3-contract.php`. Keep credentials and tokens in local Postman variables. Run the format matrix against disposable data because it creates and cancels reservations.
 
 ## How to demo Build 3
 

@@ -6,7 +6,7 @@
   <div class="reservation-list">{% for reservation in reservations %}<article
       class="panel reservation">
       <div><span class="eyebrow">{{ reservation.confirmation }}</span>
-        <h2>{{ locations[reservation.location_id].name }}</h2>
+        <h2>{{ history_locations[reservation.location_id].name ?? t('location_missing') }}</h2>
         <p>{{ reservation.booking_date }} {{ lang == 'fr' ? 'à' : 'at' }} {{ reservation.booking_time }}<br>
           {{ reservation.guests }} {{ t('guests') }}, {{ t(reservation.seating) }}</p>
         {% if reservation.phone %}<p>{{ t('phone') }}: <a

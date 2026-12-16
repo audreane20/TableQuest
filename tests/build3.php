@@ -508,6 +508,7 @@ if ($mysql) {
     b3(call3($app, 'GET', '/api/v1/cart')[1] === [['game_id' => 1, 'quantity' => 1]], 'The cart keeps its items if the order fails');
     b3(call3($app, 'POST', '/api/v1/orders', ['token' => $quote['token']])[0] === 201, 'The order goes through after the test database recovers');
     b3($contractMessages > 180, 'Actual success and error messages match OpenAPI schemas across JSON XML YAML');
+    require __DIR__ . '/location-hours.php';
     $report = [
         'testedAt' => date(DATE_ATOM),
         'php' => PHP_VERSION,

@@ -57,7 +57,7 @@
             <details>
               <summary>{{ t('admin_requests') }}</summary>{{ r.requests }}
             </details>{% endif %}</td>
-          <td>{{ locations[r.location_id].name }}<br>{{ t('admin_' ~ r.seating) }},
+          <td>{{ history_locations[r.location_id].name ?? t('location_missing') }}<br>{{ t('admin_' ~ r.seating) }},
             #{{ r.table_number }}</td>
           <td>{{ t('admin_' ~ r.status) }}</td>
           <td><a class="button small outline"

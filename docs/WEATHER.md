@@ -24,7 +24,7 @@ The app adds missing coordinate columns at startup. Older databases that still s
 
 [The booking form](../templates/booking.html.twig) passes the date and time to [app.js](../public/assets/app.js). [OutingController](../src/Controller/OutingController.php) looks up the café and calls [Weather](../src/Service/Weather.php). The response fields are in [OpenAPI](openapi.yaml).
 
-On Wampoon, if PHP reports cURL error 77 for `/apps/php/extras/ssl/curl-ca-bundle.crt`, set `curl.cainfo` in the PHP configuration used by the web server to the full path of Wampoon's certificate bundle. For this installation the path is `E:/eCommerce/Wampoon/apps/php/extras/ssl/curl-ca-bundle.crt`. Restart Apache after changing its PHP configuration. For a command-line run, pass `-d 'curl.cainfo=E:/eCommerce/Wampoon/apps/php/extras/ssl/curl-ca-bundle.crt'` to PHP instead.
+If PHP reports cURL error 77, find `apps/php/extras/ssl/curl-ca-bundle.crt` inside your Wampoon folder. Set `curl.cainfo` in Apache's PHP configuration to the full path of that file, then restart Apache. In PowerShell, set `$wampoon` as shown in the [setup instructions](../README.md) and pass `-d "curl.cainfo=$wampoon/apps/php/extras/ssl/curl-ca-bundle.crt"` to PHP for a single run.
 
 ## Walkthrough
 

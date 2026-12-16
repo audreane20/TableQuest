@@ -21,6 +21,7 @@ final class DatabaseTransfer
         'favorites',
         'reservation_slots',
         'locations',
+        'location_hours',
         'game_locations',
         'genres',
         'orders',
@@ -53,6 +54,12 @@ final class DatabaseTransfer
                 }
             }
             foreach (self::TABLES as $table) {
+                // Older SQLite installations use the original hours for every location.
+                if ($table === 'location_hours' && $source->getAttribute(PDO::ATTR_DRIVER_NAME) === 'sqlite' &&
+                    !$source->query("SELECT 1 FROM sqlite_master WHERE type='table' AND name='location_hours'")->fetchColumn()) {
+                    $counts[$table] = 0;
+                    continue;
+                }
                 $rows = $source->query("SELECT * FROM `$table`")->fetchAll(PDO::FETCH_ASSOC);
                 $counts[$table] = count($rows);
                 foreach ($rows as $row) {

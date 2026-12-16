@@ -1,6 +1,6 @@
 <?php
 declare(strict_types=1);
-// Update both OpenAPI copies and the Postman examples together.
+// Update the OpenAPI file and the Postman examples together.
 $root = dirname(__DIR__);
 $api = json_decode(file_get_contents($root . '/docs/openapi.yaml'), true, 512, JSON_THROW_ON_ERROR);
 $api['info']['title'] = 'TableQuest Build 3 API';
@@ -104,7 +104,7 @@ $api['paths']['/locations/{id}/games']['get']['security'] = [];
 $api['paths']['/locations/{id}/games']['get']['description'] = 'Returns a bare array in stable game ID order. Missing/deleted location is 404. Empty memberships return 200 with an empty array. Unknown query parameters are 400.';
 $schemas['LocationGames'] = ['type' => 'array', 'items' => $ref('Game')];
 $text = json_encode($api, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) . "\n";
-foreach (['docs/openapi.yaml', 'openapi.yaml'] as $path) { file_put_contents($root . '/' . $path, $text); }
+file_put_contents($root . '/docs/openapi.yaml', $text);
 $collection = json_decode(file_get_contents($root . '/docs/TableQuest-Build2.postman_collection.json'), true, 512, JSON_THROW_ON_ERROR);
 $localVariables = [
     'baseUrl' => 'http://localhost/TableQuest/public',
@@ -169,4 +169,4 @@ foreach (['application/json','application/xml','application/yaml'] as $in) {
 $collection['item'][] = ['name' => 'Reservation 3 by 3 matrix (synthetic database only)', 'item' => $matrix];
 $collection['item'][] = $make('Public location membership games', 'GET', 'locations/1/games');
 file_put_contents($root . '/docs/TableQuest-Build3.postman_collection.json', json_encode($collection, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) . "\n");
-echo "Updated synchronized OpenAPI and Build 3 request collection.\n";
+echo "Updated OpenAPI and Build 3 request collection.\n";

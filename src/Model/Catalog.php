@@ -20,6 +20,10 @@ final class Catalog
         $games = GameModel::all(self::$db);
         // Subtract other shoppers' holds, but keep this customer's copies available.
         if ($availableOnly) {
+            $active = array_keys(self::locations());
+            foreach ($games as $id => $game) {
+                $games[$id]['locations'] = array_values(array_intersect($game['locations'], $active));
+            }
             $holds = self::$db->prepare(
                 'SELECT game_id,SUM(quantity) AS held FROM checkout_holds WHERE expires_at>? AND user_id<>? GROUP BY game_id',
             );
@@ -230,7 +234,12 @@ final class Catalog
         ];
     }
 
-    public static function locations(): array
+    public static function schedules(): array
+    {
+        return self::$db ? LocationHours::all(self::$db) : [];
+    }
+
+    public static function locations(bool $includeClosed = false): array
     {
         if (!self::$db) {
             return [
@@ -264,8 +273,6 @@ final class Catalog
             ];
         }
 
-        $locations = [];
-
-        return LocationModel::all(self::$db);
+        return LocationModel::all(self::$db, $includeClosed);
     }
 }

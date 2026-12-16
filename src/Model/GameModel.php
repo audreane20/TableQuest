@@ -284,6 +284,10 @@ final class GameModel
             if (isset($old['image'])) {
                 $game['image'] = $old['image'];
             }
+            // Closed locations have no checkboxes. Keep their games for reopening.
+            foreach (array_diff($old['locations'], array_keys(Catalog::locations())) as $hidden) {
+                $game['locations'][] = $hidden;
+            }
         }
         $imagePath = \App\Service\GameImage::save($image);
         if ($imagePath) {

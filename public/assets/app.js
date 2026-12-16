@@ -1,14 +1,78 @@
+// Refresh prices and stock when customers return to the shop with the back button.
+const catalog = document.querySelector('[data-games-api]');
+if (catalog) {
+  const french = document.documentElement.lang === 'fr';
+  const detailStock = catalog.querySelector('[data-game-stock]');
+  const detailPrice = catalog.querySelector('.price');
+  const price = new Intl.NumberFormat(french ? 'fr-CA' : 'en-US', {
+    minimumFractionDigits: 2, maximumFractionDigits: 2,
+  });
+  window.addEventListener('pageshow', async () => {
+    try {
+      const response = await fetch(catalog.dataset.gamesApi, {
+        headers: { Accept: 'application/json' }, cache: 'no-store',
+      });
+      if (!response.ok && !(detailStock && response.status === 404)) return;
+      const data = response.ok ? await response.json() : [];
+      const games = Array.isArray(data) ? data : [data];
+      const byId = new Map(games.map(game => [game.id, game]));
+      for (const card of catalog.querySelectorAll('[data-game-id]')) {
+        const game = byId.get(Number(card.dataset.gameId));
+        const available = game && game.stock > 0;
+        const stock = card.querySelector('.stock');
+        const unit = game?.stock === 1 ? catalog.dataset.stockOne : catalog.dataset.stock;
+        stock.textContent = available ? game.stock + ' ' + unit : catalog.dataset.soldOut;
+        stock.classList.toggle('sold-out', !available);
+        card.querySelector('.game-card-bottom button').disabled = !available;
+        if (detailStock) detailStock.textContent = stock.textContent;
+        if (!game) continue;
+        const amount = price.format(game.priceCents / 100);
+        const label = french ? amount + ' $' : '$' + amount;
+        card.querySelector('.game-card-title strong').textContent = label;
+        if (detailPrice) detailPrice.textContent = label;
+      }
+    } catch {
+      // Keep the prices and stock PHP rendered if the refresh fails.
+    }
+  });
+}
+
 const booking = document.querySelector('#booking-form');
 if (booking) {
   const location = booking.elements.location_id;
   const seating = booking.elements.seating;
   const result = document.querySelector('#availability-result');
   const check = document.querySelector('#check-availability');
+  const hoursLabel = booking.querySelector('[data-booking-hours]');
+  const time = booking.elements.time;
+  const starts = Array.from(time.options, option => option.value);
+  function refreshHours() {
+    // The admin form gets its time options directly from the reservation model.
+    if (!hoursLabel) return;
+    const date = booking.elements.date.value;
+    const schedule = JSON.parse(location.selectedOptions[0].dataset.hours);
+    const day = date && (new Date(date + 'T12:00:00').getDay() || 7);
+    const hours = date && (schedule[date] || schedule[day] || JSON.parse(booking.dataset.week)[day]);
+    const slots = starts.filter(start => {
+      if (!hours) return true;
+      const end = (parseInt(start, 10) + 2) + ':00';
+      return hours[0] && start >= hours[0] && end <= hours[1];
+    });
+    const selected = time.value;
+    time.replaceChildren(...slots.map(slot => new Option(slot, slot)));
+    if (slots.includes(selected)) time.value = selected;
+    time.disabled = !slots.length;
+    check.disabled = time.disabled;
+    booking.querySelector('[data-reserve]').disabled = time.disabled;
+    const note = schedule[date] ? booking.dataset.special + ': ' : '';
+    hoursLabel.textContent = hours
+      ? ' — ' + note + (hours[0] ? hours.join(' – ') : booking.dataset.closed) : '';
+  }
   let version = 0;
   function refresh() {
     version++;
     // Switch back to indoor seating when the new location has no patio.
-    const patio = location.selectedOptions[0].dataset.patio === '1';
+    const patio = location.selectedOptions[0]?.dataset.patio === '1';
     seating.querySelector('[value="outdoor"]').disabled = !patio;
     if (!patio) seating.value = 'indoor';
     const preference = booking.elements.seating_preference;
@@ -16,6 +80,11 @@ if (booking) {
     if (preference.disabled) preference.value = 'none';
     result.textContent = '';
     result.classList.remove('is-error');
+    refreshHours();
+    if (hoursLabel && time.disabled) {
+      result.textContent = booking.dataset.empty;
+      result.classList.add('is-error');
+    }
   }
   booking.addEventListener('change', refresh);
   refresh();
@@ -295,6 +364,10 @@ if (booking) {
     const requestVersion = ++weatherVersion;
     weatherRequest?.abort();
     weatherDays.hidden = true;
+    if (!time.value || !location.value) {
+      forecast.textContent = weather.dataset.choose;
+      return;
+    }
     if (!date.value || !date.validity.valid) {
       forecast.textContent = date.value ? weather.dataset.invalid : weather.dataset.choose;
       return;
@@ -351,7 +424,7 @@ if (booking) {
         result.textContent = booking.dataset.error;
       }
     } finally {
-      check.disabled = false;
+      check.disabled = time.disabled;
     }
   });
 }

@@ -1,10 +1,7 @@
 <?php
 declare(strict_types=1);
-require __DIR__ . '/build2.php';
+require __DIR__ . '/build2-setup.php';
 
-// Reuse the Build 2 test data so each format gets the same games.
-App\Model\Catalog::seed($db);
-$before = count($checks);
 $json = req2('GET', '/api/v1/games')[1];
 [$status, $yaml] = req2('GET', '/api/v1/games', null, ['Accept' => 'application/yaml']);
 check2($status === 200 && Symfony\Component\Yaml\Yaml::parse($yaml) === $json,
@@ -113,8 +110,8 @@ foreach (['application/json','application/xml','application/yaml'] as $mediaType
 $report = [
     'testedAt' => date(DATE_ATOM),
     'database' => 'isolated SQLite in memory',
-    'passed' => count($checks) - $before,
-    'checks' => array_slice($checks, $before),
+    'passed' => count($checks),
+    'checks' => $checks,
 ];
 saveTestReport('representations-current.json', $report);
 echo 'Passed ' . $report['passed'] . " representation and validation checks.\n";

@@ -4,7 +4,7 @@ Kiara Bartuccio and Audréane Deschênes | Web Services | Fall 2026
 
 We built TableQuest for our Web Services project. We started with a list of board games and a page that could look up a game by ID. By the last build, we were using that same catalogue in the shop, on the café pages and in the staff dashboard.
 
-Customers can book a table, check the patio forecast and order games in English or French. Staff can update stock and manage bookings and orders. Checkout uses a demo card and never charges anyone.
+Customers can book a table, check the patio forecast and order games in English or French. Staff can update stock, change café hours and manage bookings and orders. Checkout uses a demo card and never charges anyone.
 
 We used PHP, Slim 4, Twig and JavaScript. We ran the site on Wampoon with MySQL or MariaDB and used SQLite for the quick demo and most tests.
 
@@ -31,10 +31,10 @@ To try verification and password reset emails locally, copy `config.example.php`
 
 1. Start Apache and MySQL in Wampoon. In phpMyAdmin, import [the schema](db/tablequest-phpmyadmin.sql) for a fresh installation. For an existing database, back it up and follow the [migration instructions](docs/SCHEMA.md).
 2. If `config.local.php` doesn’t exist yet, copy `config.example.php` to that name. Set `dsn`, `db_user`, `db_password` and `app_url`. Our project folder was `htdocs/TableQuest`, so we used `http://localhost/TableQuest/public/`.
-3. Install dependencies and seed the demo catalogue. If you use the portable Wampoon installation, adjust the first line to point to your Wampoon folder.
+3. Install dependencies and seed the demo catalogue. If you use the portable Wampoon installation, the commands assume the project is in `Wampoon/htdocs/TableQuest`. For a different layout, set `$wampoon` to the Wampoon folder.
 
 ```powershell
-$wampoon = 'E:/eCommerce/Wampoon'
+$wampoon = (Resolve-Path ../..).Path
 $php = "$wampoon/apps/php/php.exe"
 $phpFlags = @('-d', "extension_dir=$wampoon/apps/php/ext", '-d', 'browscap=')
 & $php @phpFlags "$wampoon/apps/composer/composer.phar" install
@@ -48,10 +48,21 @@ When an admin uploads a game photo, PHP saves it in `public/assets/uploads/games
 
 ## What to try first
 
-1. Open `/build1` and select the first game. Compare the result with `GET /api/v1/games/1` for the first sample game. The [JavaScript client](client/app.js) at `/client` also lets you filter, sort and page through the catalogue.
+1. Open `/shop` and select a game. In the browser's Network tab, compare the price and stock from `GET /api/v1/games` with the response for the selected game, such as `GET /api/v1/games/1`. The [website script](public/assets/app.js) refreshes these values on both pages.
 2. Register at `/register` and sign in. Go to `/book`, choose a café with a patio and pick tomorrow’s date. You can still book if the [forecast](docs/WEATHER.md) is unavailable.
 3. Add a game from `/shop` to the cart and start [checkout](docs/CHECKOUT.md). Refresh the page to see that the 15-minute timer keeps counting down. Check My Orders and My Reservations from your account.
 4. To try the staff dashboard, register a separate demo account. Run `php bin/admin.php grant admin@example.test` with that account’s email, then sign in and open `/admin?tab=games`.
+5. Open **Admin → Locations** to add a café, edit its details or change its status. Use the Games tab to assign games to a new café. Set both coordinates for the weather forecast.
+
+### Hours and closures
+
+Set weekly hours for each café. Under **Holiday and special hours**, add a date, then enter its hours or check **Closed**. Save your changes. A date overrides just that day. Remove it and save to go back to the weekly schedule.
+
+Reservations start at noon, 2, 4, 6 or 8 p.m. The entire two-hour visit must fit before closing. If a change affects a confirmed reservation, the editor links to the booking and leaves the existing schedule in place.
+
+Temporary and permanent closures hide the café from public listings and booking choices. Both preserve its history and game assignments. Change the status to **Active** to reopen it.
+
+To remove a café permanently, open its editor and expand **Delete location** at the bottom. Check the confirmation box and click **Delete location**. Reschedule or cancel any ongoing or upcoming confirmed bookings first. Deletion removes the café, its hours and its game assignments. Games and past reservations remain, with the café shown as **Deleted location** in booking history.
 
 ## Course deliverables
 
@@ -60,8 +71,8 @@ When an admin uploads a game photo, PHP saves it in `public/assets/uploads/games
 | Build 1 | [Demo guide](docs/BUILD1-GUIDE.md), [manifest](docs/BUILD1-MANIFEST.md), [Postman collection](docs/TableQuest-Build1.postman_collection.json) |
 | Build 2 | [Demo walkthrough](docs/BUILD2-WALKTHROUGH.md), [manifest](docs/BUILD2-MANIFEST.md), [Postman collection](docs/TableQuest-Build2.postman_collection.json) |
 | Build 3 | [Manifest](docs/BUILD3-MANIFEST.md), [setup and demo sequence](docs/BUILD3-RELEASE.md), [Postman collection](docs/TableQuest-Build3.postman_collection.json) |
-| D4 QA | [Evidence index](docs/D4-EVIDENCE.md), [QA plan](docs/TableQuest_QA_Plan_.docx), [QA report](docs/TableQuest_QA_Report.docx), [D4 evidence document](docs/TableQuest_D4_Evidence.docx), [Postman collection](docs/TableQuest_D4_QA.postman_collection.json) |
-| API | [OpenAPI](openapi.yaml), [endpoint summary](docs/ENDPOINTS.md), [request and response formats](docs/REPRESENTATIONS.md) |
+| D4 QA | [Evidence index](docs/D4-EVIDENCE.md), [QA plan](docs/TableQuest_QA_Plan.docx), [QA report](docs/TableQuest_QA_Report.docx), [D4 evidence document](docs/TableQuest_D4_Evidence.docx), [Postman collection](docs/TableQuest_D4_QA.postman_collection.json) |
+| API | [OpenAPI](docs/openapi.yaml), [endpoint summary](docs/ENDPOINTS.md), [request and response formats](docs/REPRESENTATIONS.md) |
 | Database | [Schema and migrations](docs/SCHEMA.md), [schema drawing](FINALdatabseSchema.drawio), [ER diagram](FINALerDiagram.drawio) |
 
 The Build 1 collection uses separate populated and empty servers. Follow its demo guide for those two URLs. For Builds 2, 3, and D4, set the collection's `baseUrl` to `http://127.0.0.1:8085` for the SQLite demo. Use disposable demo data for requests that change records.
@@ -92,7 +103,6 @@ Each suite that writes a JSON report replaces its previous copy in `var/test-res
 | `public/` | Web entry point, router, CSS, JavaScript, and images |
 | `src/` | Controllers, database models, services, API middleware, and translations |
 | `templates/` | Twig pages and shared page components |
-| `client/` | Standalone JavaScript API demo |
 | `db/` | SQL schemas |
 | `bin/` | Database setup, migration, and demo scripts |
 | `tests/` | Automated checks and local weather fixtures |
@@ -107,5 +117,10 @@ Each suite that writes a JSON report replaces its previous copy in `var/test-res
 | --- | --- |
 | Menu | [Menu data](src/menu.php) holds both languages, the price and the photo. [Twig](templates/menus.html.twig) picks the current language. |
 | Game editor | [admin-games.js](public/assets/admin-games.js) sends changes to [CatalogApiController](src/Controller/CatalogApiController.php). [GameModel](src/Model/GameModel.php) saves the game and its locations. |
+| Café hours | [LocationHours](src/Model/LocationHours.php) checks whether a visit fits. [LocationManager](src/Model/LocationManager.php) checks existing bookings before saving changes or deleting a café. |
 | Patio bookings | [OutingController](src/Controller/OutingController.php) combines the café details with the forecast from [Weather](src/Service/Weather.php). |
 | Customer accounts | [MemberApiController](src/Controller/MemberApiController.php) handles reservations, the cart and orders. See the [access rules](docs/SECURITY-PLAN.md). |
+
+## AI assistance
+
+ChatGPT and Codex helped with implementation, debugging, tests and documentation, including the location editor and booking rules. The [QA evidence](docs/D4-EVIDENCE.md) separates the team's manual checks from automated runs. The November report predates the location editor. Its results don't cover that feature.

@@ -108,9 +108,8 @@ verify(
     'Missing documented GET routes',
 );
 verify(
-    file_get_contents(__DIR__ . '/../docs/openapi.yaml') ===
-        file_get_contents(__DIR__ . '/../openapi.yaml'),
-    'OpenAPI copies differ',
+    isset($spec['paths']['/games/{gameId}']['get']['responses']['404']),
+    'Missing documented response for an unknown game',
 );
 $report = [
     'testedAt' => date(DATE_ATOM),

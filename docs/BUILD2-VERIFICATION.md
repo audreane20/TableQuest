@@ -15,20 +15,22 @@ We tested the November 5, 2026 working copy of `build2-deliverable`, based on `9
 | tests/representations.php additional | 43 | Full CRUD in JSON/XML/YAML, nested values, parsing bounds and field validation |
 | Total without repeated Build 2 checks | 614 | Isolated fixtures |
 
-The admin and representation suites each include the 48 Build 2 checks. Count those 48 only once. Reports are in docs/responses/build2-current.json, build2-http.json and representations-current.json. The suites use in-memory SQLite or var/build1 fixtures. They do not validate live MySQL concurrency or current remote provider connectivity. Image tests use a synthetic upload and remove it afterwards.
+In the November run, the admin and representation suites each repeated the 48 Build 2 checks. The total counts them once. The current suites run separately. Reports are in docs/responses/build2-current.json, build2-http.json and representations-current.json. The suites use in-memory SQLite or var/build1 fixtures. They do not validate live MySQL concurrency or current remote provider connectivity. Image tests use a synthetic upload and remove it afterwards.
 
 ## Reproduce
 
 Use PHP 8.2 or later within PHP 8.x, Composer 2 and the locked dependencies. This run used PHP 8.5.1. Enable PDO SQLite for disposable tests, SimpleXML for XML, and cURL for weather and HTTP checks. For the deployed website enable PDO MySQL. Run composer install first.
 
-Wampoon's default CLI session path was missing. The regression run passed after specifying an existing disposable session folder. From the project root in PowerShell:
+Wampoon's default CLI session path was missing. The regression run passed after specifying an existing disposable session folder. Run these commands in PowerShell from `Wampoon/htdocs/TableQuest`.
 
 ```powershell
-$php = 'E:\eCommerce\Wampoon\apps\php\php.exe'
-$settings = @('-d','extension_dir=E:/eCommerce/Wampoon/apps/php/ext','-d','browscap=')
+$wampoon = (Resolve-Path ../..).Path
+$php = "$wampoon/apps/php/php.exe"
+$settings = @('-d',"extension_dir=$wampoon/apps/php/ext",'-d','browscap=')
 New-Item -ItemType Directory -Force var/test-sessions | Out-Null
 $sessions = 'session.save_path=' + (Join-Path (Get-Location) 'var/test-sessions')
 & $php @settings -d $sessions tests/run.php
+& $php @settings tests/build2.php
 & $php @settings tests/admin-games-api.php
 & $php @settings tests/game-columns.php
 & $php @settings tests/genre-codes.php

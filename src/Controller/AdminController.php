@@ -6,6 +6,7 @@ namespace App\Controller;
 use App\Model\AdminModel;
 use App\Model\UserModel;
 use App\Model\Catalog;
+use App\Model\LocationHours;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
 
@@ -43,6 +44,13 @@ final class AdminController
             return $denied;
         }
         $query = $request->getQueryParams();
+        if (($query['tab'] ?? '') === 'locations') {
+            return $this->pages->render($response, 'admin-locations', [
+                'tab' => 'locations',
+                'stats' => $this->admin->overview(),
+                'records' => Catalog::locations(true),
+            ]);
+        }
         $tab = in_array($query['tab'] ?? '', ['customers', 'games'], true)
             ? $query['tab']
             : 'reservations';
@@ -85,6 +93,63 @@ final class AdminController
             'page' => $page,
             'previous' => $page > 1 ? $link($page - 1) : null,
             'next' => count($rows) > 25 ? $link($page + 1) : null,
+        ]);
+    }
+
+    public function location(Request $request, Response $response, array $args): Response
+    {
+        if ($denied = $this->authorize($response)) {
+            return $denied;
+        }
+        $id = $args['id'] === 'new' ? null : (int) $args['id'];
+        $record = $id === null ? ['status' => 'open', 'accessible' => true] : (Catalog::locations(true)[$id] ?? null);
+        if (!$record) {
+            return $this->pages->render($response->withStatus(404), 'error', ['message' => 'not_found']);
+        }
+        $hours = [];
+        $schedule = $id === null ? [] : (Catalog::schedules()[$id] ?? []);
+        foreach ($schedule + LocationHours::defaults() as $key => [$open, $close]) {
+            $hours[] = ['day' => $key, 'open' => $open, 'close' => $close, 'closed' => $open === ''];
+        }
+        $manager = $this->admin->locationManager();
+        $errorKey = null;
+        if ($request->getMethod() === 'POST') {
+            $data = (array) $request->getParsedBody();
+            if (empty($_SESSION['csrf']) || !is_string($data['csrf'] ?? null) ||
+                !hash_equals($_SESSION['csrf'], $data['csrf'])) {
+                return $this->pages->render($response->withStatus(403), 'error', ['message' => 'security_error']);
+            }
+            $delete = ($data['action'] ?? '') === 'delete';
+            $hours = $delete ? $hours : ($data['hours'] ?? []);
+            unset($data['hours']);
+            if (!is_array($hours) || array_filter($data, 'is_array')) {
+                return $response->withStatus(400);
+            }
+            foreach ($hours as $row) {
+                if (!is_array($row) || array_filter($row, 'is_array')) {
+                    return $response->withStatus(400);
+                }
+            }
+            try {
+                if ($delete) {
+                    if ($id === null || ($data['confirm'] ?? '') !== 'yes') {
+                        throw new \InvalidArgumentException('admin_confirm');
+                    }
+                    $manager->delete($id);
+                } else {
+                    $record = $data;
+                    $manager->saveForm($id, $record + ['hours' => $hours]);
+                }
+                $_SESSION['flash'] = ['key' => $delete ? 'location_deleted' : 'admin_saved'];
+                return $response->withHeader('Location', $this->base . '/admin?tab=locations')->withStatus(303);
+            } catch (\InvalidArgumentException $error) {
+                $errorKey = $error->getMessage();
+                $response = $response->withStatus($manager->conflicts ? 409 : 422);
+            }
+        }
+        return $this->pages->render($response, 'admin-location-edit', [
+            'record' => $record, 'record_id' => $args['id'], 'today' => date('Y-m-d'),
+            'hours' => array_values($hours), 'conflicts' => $manager->conflicts, 'error' => $errorKey,
         ]);
     }
 

@@ -1143,6 +1143,9 @@
                     "404": {
                         "$ref": "#/components/responses/Error404"
                     },
+                    "409": {
+                        "description": "This change would affect a confirmed reservation. Resolve the booking before retrying."
+                    },
                     "406": {
                         "$ref": "#/components/responses/Error406"
                     },
@@ -1263,6 +1266,9 @@
                     "404": {
                         "$ref": "#/components/responses/Error404"
                     },
+                    "409": {
+                        "description": "This change would affect a confirmed reservation. Resolve the booking before retrying."
+                    },
                     "406": {
                         "$ref": "#/components/responses/Error406"
                     },
@@ -1307,6 +1313,9 @@
                     },
                     "403": {
                         "$ref": "#/components/responses/Error403"
+                    },
+                    "409": {
+                        "description": "This change would affect a confirmed reservation. Resolve the booking before retrying."
                     },
                     "406": {
                         "$ref": "#/components/responses/Error406"

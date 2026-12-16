@@ -1,0 +1,88 @@
+{% extends 'base.html.twig' %}
+{% set heading = t(record_id == 'new' ? 'location_create' : 'location_edit') %}
+{% block title %}{{ heading }}{% endblock %}
+{% macro row(index, row, special, today) %}
+  <div class="hours-row">
+    {% if special %}
+      <label>{{ t('date') }}<input type="date" name="hours[{{ index }}][day]" min="{{ today }}" value="{{ row.day }}" required></label>
+    {% else %}
+      <strong>{{ t('weekday_' ~ row.day) }}</strong>
+      <input type="hidden" name="hours[{{ index }}][day]" value="{{ row.day }}">
+    {% endif %}
+    <label>{{ t('hours_open') }}<input type="time" name="hours[{{ index }}][open]" value="{{ row.open }}"></label>
+    <label>{{ t('hours_close') }}<input type="time" name="hours[{{ index }}][close]" value="{{ row.close }}"></label>
+    <label class="location-check"><input type="checkbox" name="hours[{{ index }}][closed]" value="1" {{ row.closed ? 'checked' }}> {{ t('hours_closed') }}</label>
+    {% if special %}<button type="button" class="button small outline" data-remove-date>{{ t('hours_remove') }}</button>{% endif %}
+  </div>
+{% endmacro %}
+{% block content %}
+<section class="container admin-area location-editor">
+  <a class="underlined" href="{{ url('/admin') }}?tab=locations">← {{ t('admin_locations') }}</a>
+  <h1>{{ heading }}{% if record_id != 'new' %} — {{ record.name }}{% endif %}</h1>
+  {% if error %}
+    <div class="panel" role="alert"><strong>{{ t(error) }}</strong>
+      {% for booking in conflicts %}
+        <p><a class="underlined" href="{{ url('/admin/reservations/' ~ booking.id) }}">{{ booking.confirmation }} / {{ booking.booking_date }} / {{ booking.booking_time }}</a></p>
+      {% endfor %}
+    </div>
+  {% endif %}
+  <form method="post" action="{{ url('/admin/locations/' ~ record_id) }}" data-location-editor>
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <section class="panel">
+      <h2>{{ t('location_details') }}</h2>
+      <div class="location-fields">
+        {% for field,label in {name:'admin_name',area:'location_area',address:'location_address'} %}
+          <label>{{ t(label) }}<input name="{{ field }}" maxlength="255" value="{{ attribute(record, field) }}" required></label>
+        {% endfor %}
+        <label>{{ t('location_status') }}
+          <select name="status">{% for status in ['open','temporary','permanent'] %}
+            <option value="{{ status }}" {{ record.status == status ? 'selected' }}>{{ t('location_' ~ status) }}</option>
+          {% endfor %}</select>
+        </label>
+        {% for key in ['patio','accessible'] %}
+          <label class="location-check"><input type="checkbox" name="{{ key }}" value="1" {{ attribute(record, key) ? 'checked' }}> {{ t(key) }}</label>
+        {% endfor %}
+      </div>
+      <p class="muted fineprint">{{ t('location_help') }}</p>
+      <h3>{{ t('location_forecast') }}</h3>
+      <div class="location-fields">
+        {% for field,max in {latitude:90,longitude:180} %}
+          <label>{{ field|capitalize }}<input type="number" name="{{ field }}" step="any" min="-{{ max }}" max="{{ max }}" value="{{ attribute(record, field) }}"></label>
+        {% endfor %}
+      </div>
+      <p class="muted fineprint">{{ t('location_coords') }}</p>
+    </section>
+    <section class="panel">
+      <h2>{{ t('hours_regular') }}</h2>
+      <p class="muted">{{ t('hours_hint') }}</p>
+      {% for row in hours %}{% if row.day|length == 1 %}{{ _self.row(loop.index0, row, false, today) }}{% endif %}{% endfor %}
+    </section>
+    <section class="panel">
+      <h2>{{ t('hours_special') }}</h2>
+      <p class="muted">{{ t('hours_override') }}</p>
+      <div data-special-dates>
+        {% for row in hours %}{% if row.day|length != 1 %}{{ _self.row(loop.index0, row, true, today) }}{% endif %}{% endfor %}
+      </div>
+      <template id="special-date">{{ _self.row('INDEX', {day:'',open:'12:00',close:'22:00'}, true, today) }}</template>
+      <button type="button" class="button outline small" data-add-date>+ {{ t('hours_add') }}</button>
+    </section>
+    <input type="hidden" name="complete" value="1">
+    <div class="location-toolbar">
+      <a class="underlined" href="{{ url('/admin') }}?tab=locations">← {{ t('admin_locations') }}</a>
+      <button class="button">{{ t('admin_save') }}</button>
+    </div>
+  </form>
+  {% if record_id != 'new' %}
+    <details class="admin-delete">
+      <summary>{{ t('location_delete') }}</summary>
+      <p>{{ t('location_delete_help') }}</p>
+      <form method="post" action="{{ url('/admin/locations/' ~ record_id) }}">
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+        <label><input type="checkbox" name="confirm" value="yes" required> {{ t('admin_confirm') }}</label>
+        <button class="button" name="action" value="delete">{{ t('location_delete') }}</button>
+      </form>
+    </details>
+  {% endif %}
+</section>
+<script src="{{ url('/assets/admin-locations.js') }}" defer></script>
+{% endblock %}

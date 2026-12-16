@@ -16,7 +16,7 @@ Each build added to the previous one. The October 12 course guide gave us three 
 | Runnable PHP scaffold | #41 | Implemented; dependency/config files and README setup; final snapshot reproduction pending |
 | Database schema, keys and synthetic seed | #2, #41 | Schema and SCHEMA.md; isolated SQLite fixtures verified |
 | Database-backed item and list GET | #41, PR #39 | Both reads use GameModel and were verified against the database |
-| Basic page for both reads | #28, #41 | /build1 browser checks passed |
+| Pages for both reads | #28, #41 | The shop uses the collection and each game page uses the item endpoint |
 | OpenAPI and endpoint status | #41 | docs/openapi.yaml and ENDPOINTS.md; explicit item and list examples |
 | Four saved request checks | #38 | 4 requests, 12 Newman assertions; actual responses saved |
 | Build SHA, owners/reviewers, handoff | #41 | Partial; submitted SHA and actual ownership/review evidence pending |
@@ -29,7 +29,7 @@ Team: Kiara Bartuccio (`kiarabartuccio`) and Audréane Deschênes (`audreane20`)
 
 ## Changes in this first release
 
-Database-backed retrieval endpoints, bilingual API demo page, isolated seeded/empty fixtures, explicit seed command, saved Postman assertions, OpenAPI, ER diagram and reproducible evidence. There is no previous submitted build to compare against.
+We added the two game endpoints, sample data, an empty database for testing, Postman checks, OpenAPI and the ER diagram. In the current site, open the shop for the list and click a game to see its details.
 
 ## Named deferred tasks
 

@@ -26,7 +26,7 @@ final class ReservationModel
             $date < new \DateTimeImmutable('today') ||
             $date > new \DateTimeImmutable('today +90 days') ||
             !in_array($data['time'] ?? '', self::TIMES, true) ||
-            !self::withinHours($date, (string) ($data['time'] ?? '')) ||
+            !$this->withinHours((int) $data['location_id'], $data['date'], $data['time']) ||
             !in_array($data['seating'] ?? '', ['indoor', 'outdoor'], true) ||
             !in_array($data['seating_preference'] ?? 'none', self::SEATING_PREFERENCES, true) ||
             (($data['seating'] ?? '') === 'outdoor' && !$location['patio']) ||
@@ -50,13 +50,19 @@ final class ReservationModel
         }
     }
 
-    public static function withinHours(\DateTimeImmutable $date, string $time): bool
+    private function withinHours(int $id, string $date, string $time): bool
     {
-        // Bookings last two hours. On Fridays and Saturdays the café closes at 11 pm.
-        $closingHour = in_array((int) $date->format('w'), [5, 6], true) ? 23 : 22;
+        return LocationHours::permits(LocationHours::all($this->db, $id)[$id] ?? [], $date, $time);
+    }
 
-        return in_array($time, self::TIMES, true) &&
-            (int) substr($time, 0, 2) + 2 <= $closingHour;
+    public function checkSchedule(array $data): void
+    {
+        $id = (int) $data['location_id'];
+        $row = LocationHours::lock($this->db, $id);
+        if (($row && ($row['deleted'] || ($data['seating'] === 'outdoor' && !$row['patio']))) ||
+            !$this->withinHours($id, $data['date'], $data['time'])) {
+            throw new InvalidArgumentException('invalid_booking');
+        }
     }
 
     public function available(
@@ -68,6 +74,7 @@ final class ReservationModel
     ): array {
         if (
             !isset(Catalog::locations()[$location]) ||
+            !$this->withinHours($location, $date, $time) ||
             !in_array($seating, ['indoor', 'outdoor'], true) ||
             ($seating === 'outdoor' && !Catalog::locations()[$location]['patio'])
         ) {
@@ -139,6 +146,7 @@ final class ReservationModel
             $claimingSlot = false;
 
             try {
+                $this->checkSchedule($data);
                 $code = 'TQ-' . strtoupper(bin2hex(random_bytes(5)));
 
                 $query = $this->db->prepare(

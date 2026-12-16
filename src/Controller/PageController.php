@@ -36,6 +36,15 @@ final class PageController
     {
         $flash = $_SESSION['flash'] ?? null;
         unset($_SESSION['flash']);
+        if (in_array($template, ['booking', 'locations', 'admin-locations'], true)) {
+            $data['schedules'] = Catalog::schedules();
+            $data['week'] = \App\Model\LocationHours::defaults();
+            $data['today'] = date('Y-m-d');
+            $data['weekday'] = (int) date('N');
+        }
+        if (in_array($template, ['history', 'account', 'admin'], true)) {
+            $data['history_locations'] = Catalog::locations(true);
+        }
         return $this->view->render(
             $response,
             $template . '.html.twig',

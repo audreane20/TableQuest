@@ -1,6 +1,6 @@
 # TableQuest D4 QA evidence
 
-- [QA plan](TableQuest_QA_Plan_.docx)
+- [QA plan](TableQuest_QA_Plan.docx)
 - [QA report](TableQuest_QA_Report.docx)
 
 We recorded the November 22 manual tests and the later QA-32 weather check in the Word report. The automated suites below share some tests, so adding their totals would count those checks twice.

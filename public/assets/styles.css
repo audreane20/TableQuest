@@ -982,6 +982,26 @@ summary {
   gap: 25px;
   margin-top: 35px;
 }
+.cafe-hours {
+  font-size: .92rem;
+  font-variant-numeric: tabular-nums;
+}
+.cafe-hours div {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 5px 0;
+  border-bottom: 1px solid var(--line);
+}
+.cafe-hours dd {
+  margin: 0;
+  font-weight: 600;
+}
+.special-hours {
+  border-left: 3px solid #ad592f;
+  padding-left: 12px;
+}
 .location-card {
   background: var(--paper);
   border: 1px solid var(--line);

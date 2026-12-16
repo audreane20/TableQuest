@@ -78,8 +78,6 @@ To regenerate the OpenAPI file and the Build 3 Postman collection, run `php bin/
 5. Follow a page link and check that the filters stay in place. Try the [nine format combinations](REPRESENTATIONS.md), list the games at one café and show the patio forecast. Explain when the test simulates a weather outage.
 6. Show a full booking slot returning 409 or a failed transaction rolling back. Check the test rows afterwards. Attach the run reports and the peer results for the same commit. The Postman collection on its own only shows the requests.
 
-## Deployment checklist
+## Running the project in Wampoon
 
-The recorded tests ran locally. For a deployment, point the web server at `public/`, configure HTTPS and the application URL, disable debug output, and keep settings and backups outside the document root. Check session cookies, rewrite rules, email links and logs on the target server.
-
-Record the deployed URL, commit, reviewer, test results and rollback destination. Repeat the four Build 1 reads, sign-in and sign-out, role and ownership checks, a write with readback, the three response formats and the weather fallback.
+Use the [Wampoon setup instructions](../README.md#wampoon-with-mysql-or-mariadb) and open [TableQuest](http://localhost/TableQuest/public/) locally. The project has no hosted URL. Email is optional. To receive messages, configure your own [Brevo key and templates](BREVO_SETUP.md) in the private local settings.

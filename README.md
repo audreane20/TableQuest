@@ -6,13 +6,38 @@ We built TableQuest for our Web Services project. We started with a list of boar
 
 Customers can book a table, check the patio forecast and order games in English or French. Staff can update stock, change café hours and manage bookings and orders. Checkout uses a demo card and never charges anyone.
 
-We used PHP, Slim 4, Twig and JavaScript. We ran the site on Wampoon with MySQL or MariaDB and used SQLite for the quick demo and most tests.
+We used PHP, Slim 4, Twig and JavaScript. Run TableQuest locally in Wampoon with Apache and MySQL or MariaDB. There is no hosted version. We use SQLite for automated tests and sample data.
 
 ## Run it locally
 
 You’ll need PHP 8.2 or later in the 8.x series, Composer 2, cURL, mbstring and SimpleXML. Enable `pdo_sqlite` for the demo or `pdo_mysql` for Wampoon. PHP writes sessions and local data to `var/`.
 
-### Quick demo with SQLite
+### Wampoon with MySQL or MariaDB
+
+1. Put the project in `Wampoon/htdocs/TableQuest`. Start Apache and MySQL or MariaDB in Wampoon. In phpMyAdmin, import [the schema](db/tablequest-phpmyadmin.sql) for a fresh installation. For an existing database, back it up and follow the [migration instructions](docs/SCHEMA.md).
+2. If `config.local.php` doesn’t exist yet, copy `config.example.php` to that name. Set `dsn`, `db_user`, `db_password` and `app_url`. Our project folder was `htdocs/TableQuest`, so we used `http://localhost/TableQuest/public/`.
+3. Install dependencies and seed the demo catalogue. If you use the portable Wampoon installation, the commands assume the project is in `Wampoon/htdocs/TableQuest`. For a different layout, set `$wampoon` to the Wampoon folder.
+
+```powershell
+$wampoon = (Resolve-Path ../..).Path
+$php = "$wampoon/apps/php/php.exe"
+$phpFlags = @('-d', "extension_dir=$wampoon/apps/php/ext", '-d', 'browscap=')
+& $php @phpFlags "$wampoon/apps/composer/composer.phar" install
+& $php @phpFlags bin/build2-migrate.php
+& $php @phpFlags bin/seed-games.php
+```
+
+Open [TableQuest](http://localhost/TableQuest/public/) on the computer running Wampoon. Keep local configuration and credentials out of Git.
+
+When an admin uploads a game photo, PHP saves it in `public/assets/uploads/games/` and stores its path in `games.image`. Back up that folder along with the database.
+
+### Optional email delivery with Brevo
+
+Email is off by default. You can book a table and place a simulated order without an API key. To receive emails, set `mail.transport` to `brevo` in `config.local.php` and supply your own Brevo API key through `mail.brevo_api_key` or `TABLEQUEST_BREVO_API_KEY`.
+
+Follow the [Brevo setup guide](docs/BREVO_SETUP.md) to configure your sender and match the [email templates](docs/email-templates/README.md) to your account. Open verification and password reset links on the computer running Wampoon.
+
+### Optional SQLite setup for testing
 
 Run these commands from the project folder on a fresh checkout. If you already have a `config.local.php`, check its database settings first. Both setup scripts use the database selected there.
 
@@ -26,25 +51,6 @@ php -S 127.0.0.1:8085 -t public public/router.php
 Open [TableQuest](http://127.0.0.1:8085/). The scripts add three cafés and six games if their tables are empty.
 
 To try verification and password reset emails locally, copy `config.example.php` to `config.local.php`. Set `app_url` to `http://127.0.0.1:8085` and set `transport` to `file` inside `mail`. Open the message in `var/mail/` to follow the link. See [email setup](docs/EMAIL_SETUP.md) or [Brevo setup](docs/BREVO_SETUP.md) for other options.
-
-### Wampoon with MySQL or MariaDB
-
-1. Start Apache and MySQL in Wampoon. In phpMyAdmin, import [the schema](db/tablequest-phpmyadmin.sql) for a fresh installation. For an existing database, back it up and follow the [migration instructions](docs/SCHEMA.md).
-2. If `config.local.php` doesn’t exist yet, copy `config.example.php` to that name. Set `dsn`, `db_user`, `db_password` and `app_url`. Our project folder was `htdocs/TableQuest`, so we used `http://localhost/TableQuest/public/`.
-3. Install dependencies and seed the demo catalogue. If you use the portable Wampoon installation, the commands assume the project is in `Wampoon/htdocs/TableQuest`. For a different layout, set `$wampoon` to the Wampoon folder.
-
-```powershell
-$wampoon = (Resolve-Path ../..).Path
-$php = "$wampoon/apps/php/php.exe"
-$phpFlags = @('-d', "extension_dir=$wampoon/apps/php/ext", '-d', 'browscap=')
-& $php @phpFlags "$wampoon/apps/composer/composer.phar" install
-& $php @phpFlags bin/build2-migrate.php
-& $php @phpFlags bin/seed-games.php
-```
-
-Keep local configuration and credentials out of Git. Use `public/` as the web document root when setting up a separate virtual host.
-
-When an admin uploads a game photo, PHP saves it in `public/assets/uploads/games/` and stores its path in `games.image`. Back up that folder along with the database.
 
 ## What to try first
 

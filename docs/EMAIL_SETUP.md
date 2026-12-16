@@ -1,4 +1,6 @@
-# Gmail verification and password-reset emails
+# Email in Wampoon
+
+For order, reservation and account emails, follow the [Brevo setup instructions](BREVO_SETUP.md). The Gmail option below only covers account verification and password resets.
 
 ## Local Gmail setup
 
@@ -12,7 +14,7 @@ Google App Passwords require 2-Step Verification and may not be available on som
 
 ## Link origin
 
-`app_url` is currently `http://localhost/TableQuest/public`, matching Wampoon. Open links on the computer running Wampoon; localhost will not reach this site from your phone or another computer. Change this to your public HTTPS site origin before deployment. It must include the public subdirectory when applicable. Links deliberately do not use the request's Host header.
+Set `app_url` to `http://localhost/TableQuest/public` for the standard Wampoon folder. Open email links on that computer. If you renamed the project folder, update the URL to match.
 
 Use Wampoon for SMTP testing. A standalone `php -n` development server must load `openssl` as well as `pdo_sqlite` and `mbstring`. Never disable certificate verification to work around SMTP errors.
 

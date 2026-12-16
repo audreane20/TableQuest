@@ -16,7 +16,7 @@ We used AI assistance during implementation. This summary covers our November 20
 | B3-06 | Added transaction retries, rollback checks and protection against duplicate order confirmations. | [MariaDB concurrency results](responses/build3-mysql.json) |
 | B3-07 | Locations can store coordinates. The booking page still works if the forecast provider times out or returns invalid data. | [Weather tests](WEATHER.md) |
 | B3-08 | Updated the [API contract](openapi.yaml) and [Postman collection](TableQuest-Build3.postman_collection.json). | The automated tests cover all nine input and output format pairs. The manual checks covered selected requests, including a YAML response with status 200. |
-| B3-09 | Documented installation, the customer demo, database checks and deployment steps. | [Release guide](BUILD3-RELEASE.md) |
+| B3-09 | Documented installation, the customer demo, database checks and local Wampoon setup. | [Release guide](BUILD3-RELEASE.md) |
 
 ## What the tests cover
 
@@ -24,4 +24,4 @@ The November 16 runs recorded 460 application checks, 271 SQLite checks, 325 Mar
 
 For the ownership test, one connection changes the reservation owner while another tries to edit it. The writer locks the reservation before replacing its slots and checks ownership again. After the reassignment commits, the original owner's edit fails and the slots stay intact. The other two concurrency tests cover the last table and the last item in stock.
 
-The tests leave several cases open, including staff stock edits during checkout, simultaneous stock holds and repeated checkout deadlocks. Offset pagination can shift when rows change between requests. The provider tests use a local server. Live deployment, independent review, teacher access and the LEA receipt require separate confirmation.
+The tests leave several cases open, including staff stock edits during checkout, simultaneous stock holds and repeated checkout deadlocks. Offset pagination can shift when rows change between requests. The provider tests use a local server. Independent review, teacher access and the LEA receipt require separate confirmation.

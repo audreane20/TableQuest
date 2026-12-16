@@ -19,7 +19,7 @@ In the November run, the admin and representation suites each repeated the 48 Bu
 
 ## Reproduce
 
-Use PHP 8.2 or later within PHP 8.x, Composer 2 and the locked dependencies. This run used PHP 8.5.1. Enable PDO SQLite for disposable tests, SimpleXML for XML, and cURL for weather and HTTP checks. For the deployed website enable PDO MySQL. Run composer install first.
+Use PHP 8.2 or later within PHP 8.x, Composer 2 and the locked dependencies. This run used PHP 8.5.1. Enable PDO SQLite for disposable tests, SimpleXML for XML, and cURL for weather and HTTP checks. Enable PDO MySQL for Wampoon. Run composer install first.
 
 Wampoon's default CLI session path was missing. The regression run passed after specifying an existing disposable session folder. Run these commands in PowerShell from `Wampoon/htdocs/TableQuest`.
 

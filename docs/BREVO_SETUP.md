@@ -19,6 +19,10 @@ Reservation notices go to the email address on the booking. The admin and custom
 
 The session language determines which version to send. An unchanged edit or repeated cancellation sends no email. If delivery fails, the booking stays saved and the application logs the failure without personal details. Only order emails have a retry queue.
 
+## Prepare your Brevo account
+
+Use your own verified sender and create the [English and French templates](email-templates/README.md) in your Brevo account. Activate each template you plan to use and match its ID to the correct language and message in `mail.templates`. The key alone does not copy templates between accounts.
+
 ## Get your key
 
 In Brevo, open your account menu → Settings → SMTP & API → API Keys & MCP → Generate new API key. Name it TableQuest. A regular API key is sufficient; do not enable the MCP option. Copy it privately when shown. Keep it out of Git.

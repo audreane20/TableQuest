@@ -165,6 +165,6 @@ Locations store the name, area, address, colour, patio availability, accessibili
 
 For an existing database, pause application writes and restore a private full backup to a separate database to verify recovery. Run `php bin/migrate-payload-columns.php --verified-backup <backup-file>` using the application’s configured PHP environment. The migration validates both payload shapes, checks the converted values and row IDs, and then removes `locations.data` and `orders.details`. If interrupted, keep writes paused and rerun after resolving the failure. Verify the application against the migrated database before reopening writes.
 
-The category migration replaces old generated genre codes with readable codes such as classic-card-games while preserving both language labels and game references. New schemas already use the current fields. Importing `db/catalog.sql` shares game details, stock and memberships after the schema is ready; see [catalogue sharing](CATALOG-SHARING.md).
+The category migration replaces old generated genre codes with readable codes such as classic-card-games while preserving both language labels and game references. New schemas already use the current fields.
 
-Migration checks: `tests/game-columns.php`, `tests/genre-codes.php` and `tests/catalog-import.php`. Website/API checks are described in [the Build 2 walkthrough](BUILD2-WALKTHROUGH.md).
+Run `tests/game-columns.php` and `tests/genre-codes.php` to check the migration. The [Build 2 walkthrough](BUILD2-WALKTHROUGH.md) covers the website and API.

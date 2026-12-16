@@ -8,11 +8,11 @@ This walkthrough covers the seven groups in the [Build 2 manifest](BUILD2-MANIFE
 2. Open http://localhost/TableQuest/public/ and sign in with your administrator account.
 3. Open the [game editor](http://localhost/TableQuest/public/admin?tab=games).
 4. In phpMyAdmin, select tablequest > games > Browse. You should see separate fields such as name, price, stock and genre. Game details are no longer stored in one JSON data column.
-5. If you imported the shared catalogue, UNO's genre should be `classic-card-games`. In genres > Browse, that code has the readable English and French labels. A code connects each game to its translated category; the website displays the label.
+5. Check that Catan has the genre code `strategy`. In genres > Browse, find the English and French labels for that code.
 6. Open the schema and ER diagram in the repository. Explain the game primary key and the game_locations composite key and links. Existing order_items preserve receipt details independently of later catalogue edits.
 7. Press F12 > Network, select Fetch/XHR, and enable Preserve log. Keep this open during the website tests. Click a request to inspect its method, URL, status, payload and response.
 
-Do not empty the games table, reimport the full schema, or modify UNO to perform tests. Use a disposable demo game.
+Use a temporary game for edits and deletes. Leave the existing games and schema in place.
 
 ## Read the game list and one game (B2-01)
 
@@ -47,7 +47,7 @@ Removal is soft deletion. Previous receipt lines stay preserved; it does not del
 On Admin > Games:
 
 1. Search Catan, click Filter: only matching names appear.
-2. Reset the filters. Choose Strategy and confirm Catan appears. With the shared catalogue, try Classic Card Games and look for UNO.
+2. Reset the filters. Choose Strategy and confirm Catan appears.
 3. Reset. Select Price, Ascending, and 5 games per page. Click Filter. Prices must ascend. With more than five active games, click Next. Check that the filters, sorting and page size remain selected. The last page must not offer a further next page.
 4. Search `NO_MATCH_BUILD2`: the page must display its empty state. In Network, expect `200`, `data: []`, and metadata showing zero matches. Naming a Postman request “Empty list” does not make the database empty; the unmatched filter does.
 5. Send GET `/api/v1/games?limit=51` in Postman: expect `400` because the maximum is 50.

@@ -44,6 +44,8 @@ $phpFlags = @('-d', "extension_dir=$wampoon/apps/php/ext", '-d', 'browscap=')
 
 Keep local configuration and credentials out of Git. Use `public/` as the web document root when setting up a separate virtual host.
 
+When an admin uploads a game photo, PHP saves it in `public/assets/uploads/games/` and stores its path in `games.image`. Back up that folder along with the database.
+
 ## What to try first
 
 1. Open `/build1` and select the first game. Compare the result with `GET /api/v1/games/1` for the first sample game. The [JavaScript client](client/app.js) at `/client` also lets you filter, sort and page through the catalogue.
@@ -60,7 +62,7 @@ Keep local configuration and credentials out of Git. Use `public/` as the web do
 | Build 3 | [Manifest](docs/BUILD3-MANIFEST.md), [setup and demo sequence](docs/BUILD3-RELEASE.md), [Postman collection](docs/TableQuest-Build3.postman_collection.json) |
 | D4 QA | [Evidence index](docs/D4-EVIDENCE.md), [QA plan](docs/TableQuest_QA_Plan_.docx), [QA report](docs/TableQuest_QA_Report.docx), [D4 evidence document](docs/TableQuest_D4_Evidence.docx), [Postman collection](docs/TableQuest_D4_QA.postman_collection.json) |
 | API | [OpenAPI](openapi.yaml), [endpoint summary](docs/ENDPOINTS.md), [request and response formats](docs/REPRESENTATIONS.md) |
-| Database | [Schema and migrations](docs/SCHEMA.md), [schema drawing](FINALdatabseSchema.drawio), [ER diagram](FINALerDiagram.drawio), [catalogue sharing](docs/CATALOG-SHARING.md) |
+| Database | [Schema and migrations](docs/SCHEMA.md), [schema drawing](FINALdatabseSchema.drawio), [ER diagram](FINALerDiagram.drawio) |
 
 The Build 1 collection uses separate populated and empty servers. Follow its demo guide for those two URLs. For Builds 2, 3, and D4, set the collection's `baseUrl` to `http://127.0.0.1:8085` for the SQLite demo. Use disposable demo data for requests that change records.
 
@@ -91,7 +93,7 @@ Each suite that writes a JSON report replaces its previous copy in `var/test-res
 | `src/` | Controllers, database models, services, API middleware, and translations |
 | `templates/` | Twig pages and shared page components |
 | `client/` | Standalone JavaScript API demo |
-| `db/` | SQL schemas and shared catalogue data |
+| `db/` | SQL schemas |
 | `bin/` | Database setup, migration, and demo scripts |
 | `tests/` | Automated checks and local weather fixtures |
 | `docs/` | Course documents, API contracts, Postman collections and saved QA evidence |
